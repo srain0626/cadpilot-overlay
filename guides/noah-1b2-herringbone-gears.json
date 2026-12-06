@@ -1,7 +1,7 @@
 {
   "id": "noah-1b2-herringbone-gears",
   "title": "1B-2 · 7.0:1 전위 헤링본 기어 & 2분할 링",
-  "subtitle": "1단계 [시범] 1클릭 치형 생성 후 클램핑 칼라·MR105ZZ 포켓·링 다월/볼트 가공",
+  "subtitle": "1단계 [시범] 1클릭 치형 생성(Z=30.5..42.5) 후 로터 벨 직결·MR105ZZ·링 가공",
   "difficulty": "intermediate",
   "buildMode": "production",
   "estimatedMinutes": 20,
@@ -9,16 +9,22 @@
   "targetDimensionsMm": {
     "width": 85.0,
     "depth": 85.0,
-    "height": 17.0
+    "height": 12.0
   },
-  "summary": "1단계 [시범]으로 7.0:1 전위 헤링본 치형을 생성한 뒤 Sun 칼라·유성 베어링 포켓·2분할 링 볼트/다월 소켓을 완성합니다.",
+  "summary": "Act-B 50 mm 팬케이크 규격에 맞춰 1단계 [시범]으로 7.0:1 전위 헤링본 치형을 생성한 뒤 Sun 로터 벨 직결 플랜지·유성 베어링 포켓·2분할 링 볼트/다월 소켓을 완성합니다.",
   "units": "mm",
   "hardwareSpecs": [
     {
       "part": "7.0:1 전위 헤링본 치형",
-      "spec": "12T/30T/72T, mt=0.90, β=22°, b=5+5 mm, a'=19.125 mm",
+      "spec": "12T/30T/72T, mt=0.90, β=22°, b=5+5 mm, a'=19.125 mm (Z=30.5..42.5)",
       "qty": "1세트",
       "fitNote": "1단계 [시범] 버튼 자동 생성"
+    },
+    {
+      "part": "Sun_12T 로터 벨 직결 플랜지",
+      "spec": "Ø34×2 mm (Z=30.5..32.5), 4× M3 @ PCD Ø30.0",
+      "qty": "1개",
+      "fitNote": "5010 로터 벨 직결"
     },
     {
       "part": "유성 베어링 MR105ZZ",
@@ -30,7 +36,7 @@
       "part": "링 정렬 다월핀",
       "spec": "ISO 2338 Ø2×8 mm, 소켓 Ø2.08×4 @ R=38, 30°/210°",
       "qty": "2개",
-      "fitNote": "상/하 링기어 위상 정렬"
+      "fitNote": "Z=37.5 분할면 위상 정렬"
     },
     {
       "part": "스테이터 관통 볼트",
@@ -39,13 +45,13 @@
       "fitNote": "링 이뿌리 간섭 없음 (살두께 2.54 mm)"
     }
   ],
-  "ghostScript": "import adsk.core, adsk.fusion\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    cgs = root.customGraphicsGroups\n    for i in range(cgs.count - 1, -1, -1):\n        if cgs.item(i).id == '__CADPILOT_GHOST__':\n            cgs.item(i).deleteMe()\n    cg = cgs.add()\n    cg.id = '__CADPILOT_GHOST__'\n    tb = adsk.fusion.TemporaryBRepManager.get()\n\n    ring = tb.createCylinderOrCone(adsk.core.Point3D.create(0, 0, 3.8), 4.25, adsk.core.Point3D.create(0, 0, 5.4), 4.25)\n    bore = tb.createCylinderOrCone(adsk.core.Point3D.create(0, 0, 3.75), 3.24, adsk.core.Point3D.create(0, 0, 5.45), 3.24)\n    tb.booleanOperation(ring, bore, adsk.fusion.BooleanTypes.DifferenceBooleanType)\n    c_ring = adsk.core.Color.create(100, 160, 220, 38)\n    er = cg.addBRepBody(ring)\n    er.color = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_ring, c_ring, c_ring, c_ring, 0.2, 0.2)\n    er.isSelectable = False\n\n    sun = tb.createCylinderOrCone(adsk.core.Point3D.create(0, 0, 3.7), 0.65, adsk.core.Point3D.create(0, 0, 5.1), 0.65)\n    c_sun = adsk.core.Color.create(230, 140, 70, 58)\n    es = cg.addBRepBody(sun)\n    es.color = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_sun, c_sun, c_sun, c_sun, 0.2, 0.25)\n    es.isSelectable = False\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+  "ghostScript": "import adsk.core, adsk.fusion\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    cgs = root.customGraphicsGroups\n    for i in range(cgs.count - 1, -1, -1):\n        if cgs.item(i).id == '__CADPILOT_GHOST__':\n            cgs.item(i).deleteMe()\n    cg = cgs.add()\n    cg.id = '__CADPILOT_GHOST__'\n    tb = adsk.fusion.TemporaryBRepManager.get()\n\n    ring = tb.createCylinderOrCone(adsk.core.Point3D.create(0, 0, 3.05), 4.25, adsk.core.Point3D.create(0, 0, 4.25), 4.25)\n    bore = tb.createCylinderOrCone(adsk.core.Point3D.create(0, 0, 3.00), 3.24, adsk.core.Point3D.create(0, 0, 4.30), 3.24)\n    tb.booleanOperation(ring, bore, adsk.fusion.BooleanTypes.DifferenceBooleanType)\n    c_ring = adsk.core.Color.create(100, 160, 220, 38)\n    er = cg.addBRepBody(ring)\n    er.color = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_ring, c_ring, c_ring, c_ring, 0.2, 0.2)\n    er.isSelectable = False\n\n    sun = tb.createCylinderOrCone(adsk.core.Point3D.create(0, 0, 3.05), 0.65, adsk.core.Point3D.create(0, 0, 4.25), 0.65)\n    c_sun = adsk.core.Color.create(230, 140, 70, 58)\n    es = cg.addBRepBody(sun)\n    es.color = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_sun, c_sun, c_sun, c_sun, 0.2, 0.25)\n    es.isSelectable = False\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
   "steps": [
     {
       "id": "1b2-1-gear-teeth",
       "index": 0,
       "title": "[시범] 헤링본 기어 치형 생성",
-      "conceptWhy": "전위(+0.28)·헬리컬(22°)·내치(72T) 치형은 수동 스케치가 불가능하므로 [시범] 버튼으로 4개 기어를 한 번에 생성합니다.",
+      "conceptWhy": "전위(+0.28)·헬리컬(22°)·내치(72T) 치형은 수동 스케치가 불가능하므로 [시범] 버튼으로 Act-B Z=30.5..42.5 기어 4종을 한 번에 생성합니다.",
       "actionKorean": "코치 창의 [시범] 버튼을 눌러 기어 4종을 자동 생성하세요.",
       "menuPath": "CadPilot 코치 창 > [시범] 버튼 클릭",
       "englishTerm": "Auto-Generate 7.0:1 Shifted Herringbone Gears",
@@ -56,7 +62,7 @@
         },
         {
           "label": "Z 높이",
-          "value": "치형 41~51 · 링 38~54 mm"
+          "value": "치형 32.5~42.5 · 링 30.5~42.5"
         }
       ],
       "checklist": [
@@ -66,12 +72,12 @@
         },
         {
           "id": "c2",
-          "label": "Sun_12T · Planet_30T_1 · Ring 상/하 확인"
+          "label": "Sun_12T · Planet_30T_1 · Ring 상/하(Z=37.5 분할) 확인"
         }
       ],
       "spatialTarget": {
         "kind": "origin",
-        "label": "Z=38~54 mm 기어 세트"
+        "label": "Z=30.5~42.5 mm 기어 세트"
       },
       "toolbarHint": {
         "zone": "custom",
@@ -86,7 +92,7 @@
           "title": "[시범] 버튼 클릭 — 인벌류트 치형 생성",
           "tool": "[시범] 스크립트 실행",
           "toolPath": "CadPilot 코치 창 > [시범] 버튼",
-          "planeOrFace": "원점 (Z = 38 ~ 54 mm 자동 배치)",
+          "planeOrFace": "원점 (Z = 30.5 ~ 42.5 mm 자동 배치)",
           "params": [
             {
               "label": "치수 · 비틀림",
@@ -111,51 +117,51 @@
           "order": 0
         }
       ],
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _gear_pts_cm(z_teeth, mt_mm, xn, is_int=False, n_inv=10):\n    alpha_n = math.radians(20.0)\n    beta = math.radians(22.0)\n    mn = mt_mm * math.cos(beta)\n    alpha_t = math.atan(math.tan(alpha_n) / math.cos(beta))\n    rp = 0.5 * mt_mm * z_teeth\n    rb = rp * math.cos(alpha_t)\n    sign = -1.0 if is_int else 1.0\n    ra = rp + (1.0 + sign * xn) * mn\n    rf = rp - (1.25 - sign * xn) * mn\n    if is_int:\n        ra, rf = rf, ra\n    inv_a = math.tan(alpha_t) - alpha_t\n    half_t = (math.pi / (2.0 * z_teeth)) + (2.0 * xn * math.tan(alpha_n) / z_teeth)\n    if is_int:\n        half_t = (math.pi / z_teeth) - half_t\n    pts = []\n    for k in range(z_teeth):\n        ang0 = 2.0 * math.pi * k / z_teeth\n        r_start = max(rb + 0.02, rf if not is_int else ra)\n        r_end = ra if not is_int else rf\n        right = []\n        for i in range(n_inv):\n            r = r_start + (r_end - r_start) * i / (n_inv - 1)\n            phi = math.acos(min(1.0, rb / r))\n            inv_p = math.tan(phi) - phi\n            th = ang0 - half_t - (inv_p - inv_a)\n            right.append((r * 0.1 * math.cos(th), r * 0.1 * math.sin(th)))\n        left = [(x, -y) for x, y in reversed(right)]\n        for x, y in right:\n            pts.append(adsk.core.Point3D.create(x, y, 0))\n        if abs(r_start - (rf if not is_int else ra)) > 0.05:\n            r_root = (rf if not is_int else ra) * 0.1\n            pts.append(adsk.core.Point3D.create(r_root * math.cos(ang0 + half_t), r_root * math.sin(ang0 + half_t), 0))\n        for x, y in left:\n            c, s = math.cos(2.0 * ang0), math.sin(2.0 * ang0)\n            pts.append(adsk.core.Point3D.create(x * c - y * s, x * s + y * c, 0))\n    return pts\n\ndef _loft_half(root, z_teeth, mt_mm, xn, z0_mm, z1_mm, twist_deg, is_int=False, bore_mm=None, od_mm=None):\n    pts = _gear_pts_cm(z_teeth, mt_mm, xn, is_int=is_int)\n    def _mk(z_mm, rot_deg):\n        sk = root.sketches.add(_offset_plane(root, z_mm * 0.1))\n        oc = adsk.core.ObjectCollection.create()\n        rad = math.radians(rot_deg)\n        c, s = math.cos(rad), math.sin(rad)\n        for p in pts:\n            oc.add(adsk.core.Point3D.create(p.x * c - p.y * s, p.x * s + p.y * c, 0))\n        oc.add(oc.item(0))\n        sk.sketchCurves.sketchFittedSplines.add(oc)\n        if bore_mm:\n            sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), bore_mm * 0.05)\n        if od_mm:\n            sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), od_mm * 0.05)\n        return _ring_profile(sk)\n    p0 = _mk(z0_mm, 0.0)\n    p1 = _mk(z1_mm, twist_deg)\n    li = root.features.loftFeatures.createInput(adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    li.loftSections.add(p0)\n    li.loftSections.add(p1)\n    li.isSolid = True\n    return root.features.loftFeatures.add(li).bodies.item(0)\n\ndef _combine(root, target, tool):\n    tc = adsk.core.ObjectCollection.create()\n    tc.add(tool)\n    ci = root.features.combineFeatures.createInput(target, tc)\n    ci.operation = adsk.fusion.FeatureOperations.JoinFeatureOperation\n    root.features.combineFeatures.add(ci)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    tan_b = math.tan(math.radians(22.0))\n    tw_s = math.degrees(5.0 * tan_b / 5.4)\n    tw_p = -math.degrees(5.0 * tan_b / 13.5)\n    tw_r = math.degrees(5.0 * tan_b / 32.4)\n    s1 = _loft_half(root, 12, 0.90, 0.28, 41.0, 46.0, tw_s, bore_mm=5.05)\n    s2 = _loft_half(root, 12, 0.90, 0.28, 51.0, 46.0, tw_s, bore_mm=5.05)\n    _combine(root, s1, s2)\n    s1.name = 'Sun_12T'\n    p1 = _loft_half(root, 30, 0.90, 0.0, 41.0, 46.0, tw_p, bore_mm=5.05)\n    p2 = _loft_half(root, 30, 0.90, 0.0, 51.0, 46.0, tw_p, bore_mm=5.05)\n    _combine(root, p1, p2)\n    mv = adsk.core.ObjectCollection.create()\n    mv.add(p1)\n    xf = adsk.core.Matrix3D.create()\n    xf.translation = adsk.core.Vector3D.create(1.9125, 0, 0)\n    mi = root.features.moveFeatures.createInput2(mv)\n    mi.defineAsFreeMove(xf)\n    root.features.moveFeatures.add(mi)\n    p1.name = 'Planet_30T_1'\n    rl = _loft_half(root, 72, 0.90, 0.28, 38.0, 46.0, tw_r, is_int=True, od_mm=85.0)\n    rl.name = 'Ring_72T_Lower'\n    ru = _loft_half(root, 72, 0.90, 0.28, 54.0, 46.0, tw_r, is_int=True, od_mm=85.0)\n    ru.name = 'Ring_72T_Upper'\n    if app.activeViewport:\n        app.activeViewport.fit()\n",
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _gear_pts_cm(z_teeth, mt_mm, xn, is_int=False, n_inv=10):\n    alpha_n = math.radians(20.0)\n    beta = math.radians(22.0)\n    mn = mt_mm * math.cos(beta)\n    alpha_t = math.atan(math.tan(alpha_n) / math.cos(beta))\n    rp = 0.5 * mt_mm * z_teeth\n    rb = rp * math.cos(alpha_t)\n    sign = -1.0 if is_int else 1.0\n    ra = rp + (1.0 + sign * xn) * mn\n    rf = rp - (1.25 - sign * xn) * mn\n    if is_int:\n        ra, rf = rf, ra\n    inv_a = math.tan(alpha_t) - alpha_t\n    half_t = (math.pi / (2.0 * z_teeth)) + (2.0 * xn * math.tan(alpha_n) / z_teeth)\n    if is_int:\n        half_t = (math.pi / z_teeth) - half_t\n    pts = []\n    for k in range(z_teeth):\n        ang0 = 2.0 * math.pi * k / z_teeth\n        r_start = max(rb + 0.02, rf if not is_int else ra)\n        r_end = ra if not is_int else rf\n        right = []\n        for i in range(n_inv):\n            r = r_start + (r_end - r_start) * i / (n_inv - 1)\n            phi = math.acos(min(1.0, rb / r))\n            inv_p = math.tan(phi) - phi\n            th = ang0 - half_t - (inv_p - inv_a)\n            right.append((r * 0.1 * math.cos(th), r * 0.1 * math.sin(th)))\n        left = [(x, -y) for x, y in reversed(right)]\n        for x, y in right:\n            pts.append(adsk.core.Point3D.create(x, y, 0))\n        if abs(r_start - (rf if not is_int else ra)) > 0.05:\n            r_root = (rf if not is_int else ra) * 0.1\n            pts.append(adsk.core.Point3D.create(r_root * math.cos(ang0 + half_t), r_root * math.sin(ang0 + half_t), 0))\n        for x, y in left:\n            c, s = math.cos(2.0 * ang0), math.sin(2.0 * ang0)\n            pts.append(adsk.core.Point3D.create(x * c - y * s, x * s + y * c, 0))\n    return pts\n\ndef _loft_half(root, z_teeth, mt_mm, xn, z0_mm, z1_mm, twist_deg, is_int=False, bore_mm=None, od_mm=None):\n    pts = _gear_pts_cm(z_teeth, mt_mm, xn, is_int=is_int)\n    def _mk(z_mm, rot_deg):\n        sk = root.sketches.add(_offset_plane(root, z_mm * 0.1))\n        oc = adsk.core.ObjectCollection.create()\n        rad = math.radians(rot_deg)\n        c, s = math.cos(rad), math.sin(rad)\n        for p in pts:\n            oc.add(adsk.core.Point3D.create(p.x * c - p.y * s, p.x * s + p.y * c, 0))\n        oc.add(oc.item(0))\n        sk.sketchCurves.sketchFittedSplines.add(oc)\n        if bore_mm:\n            sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), bore_mm * 0.05)\n        if od_mm:\n            sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), od_mm * 0.05)\n        return _ring_profile(sk)\n    p0 = _mk(z0_mm, 0.0)\n    p1 = _mk(z1_mm, twist_deg)\n    li = root.features.loftFeatures.createInput(adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    li.loftSections.add(p0)\n    li.loftSections.add(p1)\n    li.isSolid = True\n    return root.features.loftFeatures.add(li).bodies.item(0)\n\ndef _combine(root, target, tool):\n    tc = adsk.core.ObjectCollection.create()\n    tc.add(tool)\n    ci = root.features.combineFeatures.createInput(target, tc)\n    ci.operation = adsk.fusion.FeatureOperations.JoinFeatureOperation\n    root.features.combineFeatures.add(ci)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    tan_b = math.tan(math.radians(22.0))\n    tw_s = math.degrees(5.0 * tan_b / 5.4)\n    tw_p = -math.degrees(5.0 * tan_b / 13.5)\n    tw_r = math.degrees(5.0 * tan_b / 32.4)\n    s1 = _loft_half(root, 12, 0.90, 0.28, 32.5, 37.5, tw_s, bore_mm=5.05)\n    s2 = _loft_half(root, 12, 0.90, 0.28, 42.5, 37.5, tw_s, bore_mm=5.05)\n    _combine(root, s1, s2)\n    s1.name = 'Sun_12T'\n    p1 = _loft_half(root, 30, 0.90, 0.0, 32.5, 37.5, tw_p, bore_mm=5.05)\n    p2 = _loft_half(root, 30, 0.90, 0.0, 42.5, 37.5, tw_p, bore_mm=5.05)\n    _combine(root, p1, p2)\n    mv = adsk.core.ObjectCollection.create()\n    mv.add(p1)\n    xf = adsk.core.Matrix3D.create()\n    xf.translation = adsk.core.Vector3D.create(1.9125, 0, 0)\n    mi = root.features.moveFeatures.createInput2(mv)\n    mi.defineAsFreeMove(xf)\n    root.features.moveFeatures.add(mi)\n    p1.name = 'Planet_30T_1'\n    rl = _loft_half(root, 72, 0.90, 0.28, 30.5, 37.5, tw_r, is_int=True, od_mm=85.0)\n    rl.name = 'Ring_72T_Lower'\n    ru = _loft_half(root, 72, 0.90, 0.28, 42.5, 37.5, tw_r, is_int=True, od_mm=85.0)\n    ru.name = 'Ring_72T_Upper'\n    if app.activeViewport:\n        app.activeViewport.fit()\n",
       "tips": [
         "이 단계는 직접 그리지 말고 반드시 코치 창의 [시범] 버튼을 눌러 1클릭으로 생성하세요."
       ]
     },
     {
-      "id": "1b2-2-sun-collar",
+      "id": "1b2-2-sun-bell-flange",
       "index": 1,
-      "title": "Sun_12T 클램핑 칼라 접합",
-      "conceptWhy": "선기어를 5010 모터축(Ø5)에 고정할 수 있도록 하단에 Ø13×4 mm 클램핑 칼라를 붙입니다.",
-      "actionKorean": "Sun_12T 바닥(Z=41)에 Ø13/Ø5.05 링을 -4 mm 접합하세요.",
-      "menuPath": "Sun_12T 바닥(Z=41) → 원(C) 2개 → 돌출 접합(-4 mm)",
-      "englishTerm": "Sun_12T Clamping Collar",
+      "title": "Sun_12T 로터 벨 직결 플랜지",
+      "conceptWhy": "Act-B 50 mm 팬케이크 구조에서는 별도 축 칼라 대신 Sun_12T 하단(Z=30.5..32.5)에 5010 로터 벨 직결 Ø34 플랜지를 붙입니다.",
+      "actionKorean": "Sun_12T 바닥(Z=32.5)에 Ø34/Ø8 링을 -2 mm 접합하세요.",
+      "menuPath": "Sun_12T 바닥(Z=32.5) → 원(C) 2개 → 돌출 접합(-2 mm)",
+      "englishTerm": "Sun_12T Rotor-Bell Direct Flange",
       "targetValues": [
         {
-          "label": "칼라 외경/내경",
-          "value": "Ø13.0 / Ø5.05 mm"
+          "label": "플랜지 외경/내경",
+          "value": "Ø34.0 / Ø8.0 mm"
         },
         {
           "label": "돌출 높이",
-          "value": "-4.0 mm (Z=41→37)"
+          "value": "-2.0 mm (Z=32.5→30.5)"
         }
       ],
       "checklist": [
         {
           "id": "c1",
-          "label": "Z=41 mm 바닥면 선택"
+          "label": "Z=32.5 mm 바닥면 선택"
         },
         {
           "id": "c2",
-          "label": "도넛 링 프로파일만 -4.0 mm 접합"
+          "label": "도넛 링 프로파일만 -2.0 mm 접합"
         }
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "Sun_12T 바닥 (Z=41)",
+        "label": "Sun_12T 바닥 (Z=32.5)",
         "point3dMm": [
           0.0,
           0.0,
-          41.0
+          32.5
         ]
       },
       "toolbarHint": {
         "zone": "solid_extrude",
-        "label": "Z=41 → Ø13/Ø5.05 (-4 mm 접합)"
+        "label": "Z=32.5 → Ø34/Ø8 (-2 mm 접합)"
       },
       "verify": {
         "kind": "manual_or_timeline",
@@ -167,18 +173,18 @@
       },
       "operations": [
         {
-          "title": "Ø13×4 mm 클램핑 칼라 접합",
+          "title": "Ø34×2 mm 로터 벨 직결 플랜지 접합",
           "tool": "중심 지름 원 + 돌출(접합)",
-          "toolPath": "Sun_12T 아랫면(Z=41) → 원(C) 2개 → 돌출(E, 접합)",
-          "planeOrFace": "Sun_12T 바닥면 (Z = 41.0 mm)",
+          "toolPath": "Sun_12T 아랫면(Z=32.5) → 원(C) 2개 → 돌출(E, 접합)",
+          "planeOrFace": "Sun_12T 바닥면 (Z = 32.5 mm)",
           "params": [
             {
-              "label": "외경 / 축홀",
-              "value": "Ø13.0 mm / Ø5.05 mm"
+              "label": "외경 / 중앙 보어",
+              "value": "Ø34.0 mm / Ø8.0 mm"
             },
             {
               "label": "돌출 거리",
-              "value": "-4.0 mm (Z=41 → 37)",
+              "value": "-2.0 mm (Z=32.5 → 30.5)",
               "emphasis": "primary"
             }
           ],
@@ -186,15 +192,15 @@
           "operationMode": "접합",
           "toolbarHint": {
             "zone": "solid_extrude",
-            "label": "Ø13×4 mm 클램핑 칼라 접합"
+            "label": "Ø34×2 mm 로터 벨 직결 플랜지 접합"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "Ø13×4 mm 클램핑 칼라 접합",
+            "label": "Ø34×2 mm 로터 벨 직결 플랜지 접합",
             "point3dMm": [
               0.0,
               0.0,
-              41.0
+              32.5
             ]
           },
           "id": "op-2-1",
@@ -202,51 +208,51 @@
         }
       ],
       "shortcut": "C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    sun = _find_body(root, 'Sun_12T')\n    sk = root.sketches.add(_offset_plane(root, 4.1))\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.65)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.2525)\n    ei = root.features.extrudeFeatures.createInput(_ring_profile(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.4))\n    ei.participantBodies = [sun]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    sun = _find_body(root, 'Sun_12T')\n    sk = root.sketches.add(_offset_plane(root, 3.25))\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 1.70)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.40)\n    ei = root.features.extrudeFeatures.createInput(_ring_profile(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.2))\n    ei.participantBodies = [sun]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
       "tips": [
-        "안쪽 Ø5.05 원은 선택하지 말고 바깥 링만 선택해 모터축 구멍을 남겨 두세요."
+        "안쪽 Ø8.0 원은 비워 두어야 후방 샤프트·자석 공간과 간섭하지 않습니다."
       ]
     },
     {
-      "id": "1b2-3-sun-setscrew",
+      "id": "1b2-3-sun-bell-bolts",
       "index": 2,
-      "title": "Sun_12T M3 세트스크류 홀",
-      "conceptWhy": "클램핑 칼라 측면에서 M3 무두볼트(세트스크류)로 모터축을 조일 반경방향 홀을 뚫습니다.",
-      "actionKorean": "X=+7 간격띄우기 평면 Z=39에 Ø3.0 홀을 -5 mm 파세요.",
-      "menuPath": "구성 > 간격띄우기 평면(YZ, +7) → 원(C) → 돌출 컷",
-      "englishTerm": "Radial M3 Set-Screw Hole",
+      "title": "Sun_12T 4× M3 벨 볼트홀",
+      "conceptWhy": "5010 로터 벨 상면의 4× M3 탭 홀(PCD Ø30.0 기준)에 Sun 직결 플랜지를 볼트로 고정할 관통홀을 뚫습니다.",
+      "actionKorean": "플랜지 바닥(Z=30.5) PCD Ø30에 4× Ø3.2 관통홀을 뚫으세요.",
+      "menuPath": "플랜지 바닥(Z=30.5) → PCD Ø30 4× Ø3.2 → 돌출 +2.0 컷",
+      "englishTerm": "Sun 4x M3 Rotor-Bell Bolt Holes",
       "targetValues": [
         {
-          "label": "평면 · 높이",
-          "value": "YZ +7.0 mm · Z=39.0 mm"
+          "label": "볼트원",
+          "value": "PCD Ø30.0 mm · 4× (45°+90°k)"
         },
         {
           "label": "홀 지름 · 깊이",
-          "value": "Ø3.0 × -5.0 mm"
+          "value": "Ø3.2 mm · +2.0 mm 관통"
         }
       ],
       "checklist": [
         {
           "id": "c1",
-          "label": "YZ 평면 +7 mm 오프셋 생성"
+          "label": "Z=30.5 mm 플랜지 바닥면 스케치"
         },
         {
           "id": "c2",
-          "label": "Z=39 위치에 Ø3.0 홀 잘라내기"
+          "label": "4× Ø3.2 mm +2.0 mm 잘라내기"
         }
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "칼라 측면 (Z=39)",
+        "label": "플랜지 바닥 (Z=30.5)",
         "point3dMm": [
-          6.5,
-          0.0,
-          39.0
+          10.6,
+          10.6,
+          30.5
         ]
       },
       "toolbarHint": {
-        "zone": "construct_plane",
-        "label": "YZ +7 mm → Ø3.0 측면 홀"
+        "zone": "solid_hole",
+        "label": "Z=30.5 → 4× Ø3.2 벨 볼트홀"
       },
       "verify": {
         "kind": "manual_or_timeline",
@@ -257,34 +263,34 @@
       },
       "operations": [
         {
-          "title": "반경방향 M3 세트스크류 홀 가공",
-          "tool": "간격띄우기 평면 + 원 + 돌출(잘라내기)",
-          "toolPath": "구성 > 간격띄우기 평면(YZ +7) → 원(C) → 돌출(E)",
-          "planeOrFace": "YZ 기준 +7.0 mm 간격띄우기 평면",
+          "title": "4× Ø3.2 mm 로터 벨 체결홀 가공",
+          "tool": "원 + 원형 패턴 + 돌출(잘라내기)",
+          "toolPath": "플랜지 바닥(Z=30.5) → PCD Ø30 4× Ø3.2 → 돌출(+2.0 컷)",
+          "planeOrFace": "Sun 직결 플랜지 바닥면 (Z = 30.5 mm)",
           "params": [
             {
-              "label": "중심 위치",
-              "value": "Z = 39.0 mm · Y = 0"
+              "label": "패턴",
+              "value": "4× @ PCD Ø30.0 mm (45°+90°k)"
             },
             {
               "label": "홀 지름 · 깊이",
-              "value": "Ø3.0 mm · -5.0 mm (중심까지)",
+              "value": "Ø3.2 mm · +2.0 mm 관통",
               "emphasis": "primary"
             }
           ],
           "shortcut": "C → E",
           "operationMode": "잘라내기",
           "toolbarHint": {
-            "zone": "construct_plane",
-            "label": "반경방향 M3 세트스크류 홀 가공"
+            "zone": "solid_hole",
+            "label": "4× Ø3.2 mm 로터 벨 체결홀 가공"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "반경방향 M3 세트스크류 홀 가공",
+            "label": "4× Ø3.2 mm 로터 벨 체결홀 가공",
             "point3dMm": [
-              6.5,
-              0.0,
-              39.0
+              10.6,
+              10.6,
+              30.5
             ]
           },
           "id": "op-3-1",
@@ -292,15 +298,15 @@
         }
       ],
       "shortcut": "C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    sun = _find_body(root, 'Sun_12T')\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(0.7))\n    sk = root.sketches.add(root.constructionPlanes.add(pi))\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(-3.9, 0, 0), 0.15)\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.5))\n    ei.participantBodies = [sun]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    sun = _find_body(root, 'Sun_12T')\n    sk = root.sketches.add(_offset_plane(root, 3.05))\n    for k in range(4):\n        a = math.radians(90.0 * k + 45.0)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.50 * math.cos(a), 1.50 * math.sin(a), 0), 0.16)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.2))\n    ei.participantBodies = [sun]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
     },
     {
       "id": "1b2-4-planet-pockets",
       "index": 3,
       "title": "Planet_30T MR105ZZ 포켓",
       "conceptWhy": "유성기어 1기당 MR105ZZ(폭 4 mm) 2개를 양쪽에 넣고 중앙 2.0 mm 단턱으로 베어링을 받칩니다.",
-      "actionKorean": "Planet_30T 상·하(Z=51, 41)에 Ø10.15×4 포켓을 파세요.",
-      "menuPath": "유성기어 상/하면(X=19.125) → Ø10.15/Ø5.05 → 돌출 4 mm 컷",
+      "actionKorean": "Planet_30T 상·하(Z=42.5, 32.5)에 Ø10.15×4 포켓을 파세요.",
+      "menuPath": "유성기어 상/하면(X=19.125) → Ø10.15/Ø8.4 → 돌출 4 mm 컷",
       "englishTerm": "Planet MR105ZZ Dual Bearing Pockets",
       "targetValues": [
         {
@@ -309,17 +315,17 @@
         },
         {
           "label": "중앙 단턱",
-          "value": "Ø8.4 / 두께 2.0 mm"
+          "value": "Ø8.4 / 두께 2.0 mm (Z=36.5..38.5)"
         }
       ],
       "checklist": [
         {
           "id": "c1",
-          "label": "윗면(Z=51) Ø10.15/Ø5.05 링 -4.0 mm 컷"
+          "label": "윗면(Z=42.5) Ø10.15/Ø8.4 링 -4.0 mm 컷"
         },
         {
           "id": "c2",
-          "label": "아랫면(Z=41) Ø10.15/Ø5.05 링 +4.0 mm 컷"
+          "label": "아랫면(Z=32.5) Ø10.15/Ø8.4 링 +4.0 mm 컷"
         }
       ],
       "spatialTarget": {
@@ -328,7 +334,7 @@
         "point3dMm": [
           19.125,
           0.0,
-          51.0
+          42.5
         ]
       },
       "toolbarHint": {
@@ -346,12 +352,12 @@
         {
           "title": "상/하면 MR105ZZ 포켓(4 mm) 컷",
           "tool": "중심 지름 원 + 돌출(잘라내기)",
-          "toolPath": "Planet 윗면(Z=51) & 아랫면(Z=41) → 원(C) → 돌출(E)",
+          "toolPath": "Planet 윗면(Z=42.5) & 아랫면(Z=32.5) → 원(C) → 돌출(E)",
           "planeOrFace": "Planet_30T_1 상·하면 (중심 X=19.125, Y=0)",
           "params": [
             {
-              "label": "외경 / 내경",
-              "value": "Ø10.15 mm / Ø5.05 mm"
+              "label": "외경 / 단턱 내경",
+              "value": "Ø10.15 mm / Ø8.4 mm"
             },
             {
               "label": "깊이 (양면)",
@@ -372,7 +378,7 @@
             "point3dMm": [
               19.125,
               0.0,
-              51.0
+              42.5
             ]
           },
           "id": "op-4-1",
@@ -380,7 +386,7 @@
         }
       ],
       "shortcut": "C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    pl_body = _find_body(root, 'Planet_30T_1')\n    for z_cm, dist in [(5.1, -0.4), (4.1, 0.4)]:\n        sk = root.sketches.add(_offset_plane(root, z_cm))\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.9125, 0, 0), 0.5075)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.9125, 0, 0), 0.2525)\n        ei = root.features.extrudeFeatures.createInput(_ring_profile(sk), adsk.fusion.FeatureOperations.CutFeatureOperation)\n        ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(dist))\n        ei.participantBodies = [pl_body]\n        root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    pl_body = _find_body(root, 'Planet_30T_1')\n    for z_cm, dist in [(4.25, -0.4), (3.25, 0.4)]:\n        sk = root.sketches.add(_offset_plane(root, z_cm))\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.9125, 0, 0), 0.5075)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.9125, 0, 0), 0.420)\n        ei = root.features.extrudeFeatures.createInput(_ring_profile(sk), adsk.fusion.FeatureOperations.CutFeatureOperation)\n        ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(dist))\n        ei.participantBodies = [pl_body]\n        root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
       "tips": [
         "10 mm 기어 폭에서 위 4 mm + 아래 4 mm를 파면 가운데 2.0 mm 단턱이 자동으로 남습니다."
       ]
@@ -419,7 +425,7 @@
         "point3dMm": [
           19.125,
           0.0,
-          46.0
+          37.5
         ]
       },
       "toolbarHint": {
@@ -453,7 +459,7 @@
             "point3dMm": [
               19.125,
               0.0,
-              46.0
+              37.5
             ]
           },
           "id": "op-5-1",
@@ -466,9 +472,9 @@
       "id": "1b2-6-ring-bolts",
       "index": 5,
       "title": "2분할 링기어 6× M3 볼트홀",
-      "conceptWhy": "헤링본 링기어는 조립을 위해 Z=46에서 상/하 2분할되며, PCD Ø76에 6× M3 볼트로 관통 체결됩니다.",
+      "conceptWhy": "헤링본 링기어는 조립을 위해 Z=37.5에서 상/하 2분할되며, PCD Ø76에 6× M3 볼트로 관통 체결됩니다.",
       "actionKorean": "상·하 링기어 PCD Ø76에 6× Ø3.4 관통홀을 뚫으세요.",
-      "menuPath": "Ring_Upper 윗면(Z=54) → 원형 스케치 패턴(6× Ø3.4) → 관통 컷",
+      "menuPath": "Ring_Upper 윗면(Z=42.5) → 원형 스케치 패턴(6× Ø3.4) → 관통 컷",
       "englishTerm": "Split Ring 6x M3 Bolt Holes",
       "targetValues": [
         {
@@ -477,7 +483,7 @@
         },
         {
           "label": "홀 지름 · 깊이",
-          "value": "6× Ø3.4 mm · -16.0 관통"
+          "value": "6× Ø3.4 mm · -12.0 관통"
         }
       ],
       "checklist": [
@@ -492,11 +498,11 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "링기어 볼트원 (R=38, Z=54)",
+        "label": "링기어 볼트원 (R=38, Z=42.5)",
         "point3dMm": [
           38.0,
           0.0,
-          54.0
+          42.5
         ]
       },
       "toolbarHint": {
@@ -515,8 +521,8 @@
         {
           "title": "6× Ø3.4 mm 스테이터 볼트홀 가공",
           "tool": "원 + 스케치 원형 패턴 + 돌출(잘라내기)",
-          "toolPath": "Ring_Upper(Z=54) → (38, 0) Ø3.4 → 6× 패턴 → 돌출(-16)",
-          "planeOrFace": "Ring_72T_Upper 윗면 (Z = 54.0 mm)",
+          "toolPath": "Ring_Upper(Z=42.5) → (38, 0) Ø3.4 → 6× 패턴 → 돌출(-12)",
+          "planeOrFace": "Ring_72T_Upper 윗면 (Z = 42.5 mm)",
           "params": [
             {
               "label": "볼트원 / 수량",
@@ -524,7 +530,7 @@
             },
             {
               "label": "홀 지름 · 깊이",
-              "value": "Ø3.4 mm · -16.0 mm 관통",
+              "value": "Ø3.4 mm · -12.0 mm 관통",
               "emphasis": "primary"
             }
           ],
@@ -540,7 +546,7 @@
             "point3dMm": [
               38.0,
               0.0,
-              54.0
+              42.5
             ]
           },
           "id": "op-6-1",
@@ -548,20 +554,20 @@
         }
       ],
       "shortcut": "C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    r1, r2 = _find_body(root, 'Ring_72T_Lower'), _find_body(root, 'Ring_72T_Upper')\n    sk = root.sketches.add(_offset_plane(root, 5.4))\n    for k in range(6):\n        a = math.radians(60.0 * k)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.8 * math.cos(a), 3.8 * math.sin(a), 0), 0.17)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-1.6))\n    ei.participantBodies = [r1, r2]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    r1, r2 = _find_body(root, 'Ring_72T_Lower'), _find_body(root, 'Ring_72T_Upper')\n    sk = root.sketches.add(_offset_plane(root, 4.25))\n    for k in range(6):\n        a = math.radians(60.0 * k)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.8 * math.cos(a), 3.8 * math.sin(a), 0), 0.17)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-1.2))\n    ei.participantBodies = [r1, r2]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
     },
     {
       "id": "1b2-7-ring-dowels",
       "index": 6,
       "title": "링 분할면 다월핀 정렬 소켓",
-      "conceptWhy": "상·하 링기어의 헬리컬 치형이 0.01°도 어긋나지 않게 분할면(Z=46)에 Ø2 다월핀 소켓 2개를 뚫습니다.",
-      "actionKorean": "Z=46 분할면 30°/210°(R=38)에 Ø2.08×±4 소켓을 파세요.",
-      "menuPath": "Z=46 간격띄우기 평면 → R=38(30°/210°) Ø2.08 → 상하 ±4 mm 컷",
+      "conceptWhy": "상·하 링기어의 헬리컬 치형이 어긋나지 않게 분할면(Z=37.5)에 Ø2 다월핀 소켓 2개를 뚫습니다.",
+      "actionKorean": "Z=37.5 분할면 30°/210°(R=38)에 Ø2.08×±4 소켓을 파세요.",
+      "menuPath": "Z=37.5 간격띄우기 평면 → R=38(30°/210°) Ø2.08 → 상하 ±4 mm 컷",
       "englishTerm": "Split Ring Dowel Alignment Sockets",
       "targetValues": [
         {
           "label": "위치(R, 각도)",
-          "value": "R=38.0 · 30° & 210° (Z=46)"
+          "value": "R=38.0 · 30° & 210° (Z=37.5)"
         },
         {
           "label": "소켓 치수",
@@ -571,7 +577,7 @@
       "checklist": [
         {
           "id": "c1",
-          "label": "Z=46.0 mm 분할 평면 스케치"
+          "label": "Z=37.5 mm 분할 평면 스케치"
         },
         {
           "id": "c2",
@@ -580,16 +586,16 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "분할면 Z=46 (30°/210°)",
+        "label": "분할면 Z=37.5 (30°/210°)",
         "point3dMm": [
           32.91,
           19.0,
-          46.0
+          37.5
         ]
       },
       "toolbarHint": {
         "zone": "construct_plane",
-        "label": "Z=46 → 2× Ø2.08×±4 다월 소켓"
+        "label": "Z=37.5 → 2× Ø2.08×±4 다월 소켓"
       },
       "verify": {
         "kind": "manual_or_timeline",
@@ -602,8 +608,8 @@
         {
           "title": "분할면 Ø2.08 다월 소켓 가공",
           "tool": "간격띄우기 평면 + 원 + 돌출(잘라내기)",
-          "toolPath": "구성 > 간격띄우기 평면(46) → 원(C) → 돌출(E)",
-          "planeOrFace": "Z = 46.0 mm 분할면",
+          "toolPath": "구성 > 간격띄우기 평면(37.5) → 원(C) → 돌출(E)",
+          "planeOrFace": "Z = 37.5 mm 분할면",
           "params": [
             {
               "label": "위치",
@@ -628,7 +634,7 @@
             "point3dMm": [
               32.91,
               19.0,
-              46.0
+              37.5
             ]
           },
           "id": "op-7-1",
@@ -636,7 +642,7 @@
         }
       ],
       "shortcut": "C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    r1, r2 = _find_body(root, 'Ring_72T_Lower'), _find_body(root, 'Ring_72T_Upper')\n    sk = root.sketches.add(_offset_plane(root, 4.6))\n    for deg in (30.0, 210.0):\n        a = math.radians(deg)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.8 * math.cos(a), 3.8 * math.sin(a), 0), 0.104)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    for target, dist in [(r1, -0.4), (r2, 0.4)]:\n        ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n        ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(dist))\n        ei.participantBodies = [target]\n        root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    r1, r2 = _find_body(root, 'Ring_72T_Lower'), _find_body(root, 'Ring_72T_Upper')\n    sk = root.sketches.add(_offset_plane(root, 3.75))\n    for deg in (30.0, 210.0):\n        a = math.radians(deg)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.8 * math.cos(a), 3.8 * math.sin(a), 0), 0.104)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    for target, dist in [(r1, -0.4), (r2, 0.4)]:\n        ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n        ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(dist))\n        ei.participantBodies = [target]\n        root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
     },
     {
       "id": "1b2-8-section-qa",

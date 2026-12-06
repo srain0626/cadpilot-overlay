@@ -4,6 +4,7 @@ dist/
 *.log
 guides/verify-*.png
 guides/latest-fusion.png
+guides/active-guide.json
 __pycache__/
 *.pyc
 .DS_Store
