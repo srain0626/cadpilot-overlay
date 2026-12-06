@@ -1,0 +1,11 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "script",
+  "author": "CadPilot",
+  "description": {
+    "": "Generate parametric epitrochoid cycloidal disc spline sketch directly inside Fusion 360"
+  },
+  "version": "1.0.0",
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

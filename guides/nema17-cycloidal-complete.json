@@ -1,0 +1,527 @@
+{
+  "id": "nema17-cycloidal-complete",
+  "title": "NEMA 17 10:1 사이클로이드 감속기",
+  "subtitle": "하이브리드 설계 → 하우징·11핀 → 디스크 → 편심 캠 → 출력 캐리어 → 접합·동작",
+  "difficulty": "intermediate",
+  "buildMode": "production",
+  "estimatedMinutes": 30,
+  "source": "antigravity",
+  "createdAt": 1764415000000,
+  "targetDimensionsMm": {
+    "width": 70,
+    "depth": 70,
+    "height": 22
+  },
+  "summary": "NEMA 17 10:1 사이클로이드 감속기 4개 핵심 부품과 10:1 회전 접합·동작 링크를 간섭 없이 한 번에 완성합니다.",
+  "units": "mm",
+  "hardwareSpecs": [
+    {
+      "part": "NEMA 17 스텝모터",
+      "spec": "42.3×42.3 mm · 축 Ø5 mm",
+      "qty": "1개",
+      "fitNote": "마운팅 홀 간격 31×31 mm (±15.5) · 축 홀 Ø5.2 mm"
+    },
+    {
+      "part": "6801 볼 베어링",
+      "spec": "12 × 21 × 5 mm",
+      "qty": "1개",
+      "fitNote": "편심 캠 외경 Ø12 mm 안착 · 디스크 중앙 홀 Ø21 mm 장착"
+    },
+    {
+      "part": "M3 소켓 렌치볼트",
+      "spec": "DIN 912 M3 × 10 mm",
+      "qty": "4개",
+      "fitNote": "하우징 바닥 마운팅 관통 홀 Ø3.4 mm"
+    },
+    {
+      "part": "M3 황동 열압 인서트 (상부 커버 확장용)",
+      "spec": "Ø4.6 × 5.7 mm",
+      "qty": "4개",
+      "fitNote": "보스 홀 Ø4.0 × 깊이 7.0 mm + 0.5 mm 리드인 모따기"
+    }
+  ],
+  "ghostScript": "import adsk.core, adsk.fusion, math\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    cgs = root.customGraphicsGroups\n    for i in range(cgs.count - 1, -1, -1):\n        cg_old = cgs.item(i)\n        if cg_old.id == '__CADPILOT_GHOST__':\n            cg_old.deleteMe()\n\n    cg = cgs.add()\n    cg.id = '__CADPILOT_GHOST__'\n    tb = adsk.fusion.TemporaryBRepManager.get()\n\n    base_cyl = tb.createCylinderOrCone(\n        adsk.core.Point3D.create(0, 0, 0), 3.5,\n        adsk.core.Point3D.create(0, 0, 0.6), 3.5\n    )\n    base_ent = cg.addBRepBody(base_cyl)\n    c_base = adsk.core.Color.create(135, 148, 156, 55)\n    base_ent.color = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_base, c_base, c_base, c_base, 0.2, 0.20)\n    base_ent.isSelectable = False\n\n    R, Rr_eff, E, N = 2.8, 0.265, 0.15, 11\n    c_pin = adsk.core.Color.create(191, 160, 116, 75)\n    eff_pin = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_pin, c_pin, c_pin, c_pin, 0.2, 0.26)\n    for k in range(N):\n        ang = 2.0 * math.pi * k / N\n        px, py = R * math.cos(ang), R * math.sin(ang)\n        pin_cyl = tb.createCylinderOrCone(\n            adsk.core.Point3D.create(px, py, 0.6), 0.25,\n            adsk.core.Point3D.create(px, py, 1.6), 0.25\n        )\n        pin_ent = cg.addBRepBody(pin_cyl)\n        pin_ent.color = eff_pin\n        pin_ent.isSelectable = False\n\n    steps = 120\n    ring = []\n    for i in range(steps):\n        t = 2.0 * math.pi * i / steps\n        cx = R * math.cos(t) - E * math.cos(N * t)\n        cy = R * math.sin(t) - E * math.sin(N * t)\n        dx = -R * math.sin(t) + N * E * math.sin(N * t)\n        dy = R * math.cos(t) - N * E * math.cos(N * t)\n        nlen = math.hypot(dx, dy)\n        x = cx - Rr_eff * (dy / nlen) + E\n        y = cy + Rr_eff * (dx / nlen)\n        ring.append((x, y))\n\n    coords = [E, 0.0, 0.62, E, 0.0, 1.42]\n    for x, y in ring:\n        coords.extend([x, y, 0.62])\n    for x, y in ring:\n        coords.extend([x, y, 1.42])\n\n    indices = []\n    b0 = 2\n    t0 = 2 + steps\n    for i in range(steps):\n        j = (i + 1) % steps\n        indices.extend([0, b0 + j, b0 + i])\n        indices.extend([1, t0 + i, t0 + j])\n        indices.extend([b0 + i, b0 + j, t0 + j])\n        indices.extend([b0 + i, t0 + j, t0 + i])\n\n    mesh = cg.addMesh(\n        adsk.fusion.CustomGraphicsCoordinates.create(coords),\n        indices,\n        [],\n        []\n    )\n    c_disc = adsk.core.Color.create(210, 220, 218, 70)\n    mesh.color = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_disc, c_disc, c_disc, c_disc, 0.2, 0.26)\n    mesh.isSelectable = False\n\n    line_coords = []\n    for x, y in ring:\n        line_coords.extend([x, y, 0.62])\n    for x, y in ring:\n        line_coords.extend([x, y, 1.42])\n    line_indices = []\n    for i in range(steps):\n        j = (i + 1) % steps\n        line_indices.extend([i, j, steps + i, steps + j])\n    lines = cg.addLines(\n        adsk.fusion.CustomGraphicsCoordinates.create(line_coords),\n        line_indices,\n        False\n    )\n    lines.color = adsk.fusion.CustomGraphicsSolidColorEffect.create(adsk.core.Color.create(232, 236, 234, 190))\n    lines.weight = 1.4\n    lines.isSelectable = False\n\n    cam_cyl = tb.createCylinderOrCone(\n        adsk.core.Point3D.create(E, 0, 0.62), 0.6,\n        adsk.core.Point3D.create(E, 0, 1.42), 0.6\n    )\n    cam_ent = cg.addBRepBody(cam_cyl)\n    c_cam = adsk.core.Color.create(111, 160, 135, 85)\n    cam_ent.color = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_cam, c_cam, c_cam, c_cam, 0.2, 0.30)\n    cam_ent.isSelectable = False\n\n    carrier_cyl = tb.createCylinderOrCone(\n        adsk.core.Point3D.create(0, 0, 1.52), 2.3,\n        adsk.core.Point3D.create(0, 0, 2.02), 2.3\n    )\n    carrier_ent = cg.addBRepBody(carrier_cyl)\n    c_car = adsk.core.Color.create(170, 182, 188, 38)\n    carrier_ent.color = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_car, c_car, c_car, c_car, 0.2, 0.14)\n    carrier_ent.isSelectable = False\n\n    if app.activeViewport:\n        app.activeViewport.refresh()\n    print('ghost_nema17_complete_ok')\n",
+  "steps": [
+    {
+      "id": "cyc-1-hybrid-flange",
+      "index": 0,
+      "title": "하이브리드 문서 & 밑판 스케치",
+      "conceptWhy": "처음부터 '새로운 하이브리드 디자인'에서 시작해야 나중에 회전 접합과 동작 링크가 비활성화되지 않습니다.",
+      "actionKorean": "새 하이브리드 디자인을 열고 XY 평면에 Ø70·Ø10 원과 M3 홀 4개를 그리세요.",
+      "menuPath": "새 탭 화살표 > 새로운 하이브리드 디자인 → XY 스케치",
+      "englishTerm": "New Hybrid Design + Sketch",
+      "shortcut": "S / C",
+      "targetValues": [
+        { "label": "외경 · 축 홀", "value": "Ø70 / Ø10 mm" },
+        { "label": "M3 홀 4개", "value": "Ø3.4 @ (±15.5, ±15.5)" }
+      ],
+      "checklist": [
+        { "id": "c1", "label": "Ø70 · Ø10 원 스케치" },
+        { "id": "c2", "label": "닫힌 프로파일 형성" },
+        { "id": "c3", "label": "스케치 마무리 완료" }
+      ],
+      "spatialTarget": {
+        "kind": "xy_plane",
+        "label": "XY 평면에 Ø70 밑판 스케치",
+        "sublabel": "새로운 하이브리드 디자인"
+      },
+      "toolbarHint": {
+        "zone": "sketch_create",
+        "label": "작성 > 스케치 작성",
+        "relativeXRatio": 0.055
+      },
+      "verify": {
+        "kind": "sketch_profile",
+        "minProfiles": 1,
+        "minCircles": 2,
+        "requireFinished": true,
+        "approxWidthMm": 70,
+        "approxHeightMm": 70,
+        "toleranceMm": 6
+      },
+      "showMeScript": "import adsk.core, adsk.fusion\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    root = design.rootComponent\n    sk = root.sketches.add(root.xYConstructionPlane)\n    sk.name = 'Housing_Base_Sketch'\n    cc = sk.sketchCurves.sketchCircles\n    cc.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.5)\n    cc.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.5)\n    for sx in (-1.55, 1.55):\n        for sy in (-1.55, 1.55):\n            cc.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.17)\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('cyc_step1_sketch_done')\n",
+      "tips": [
+        "일반 부품 디자인에서는 어셈블리 접합 메뉴가 잠기므로 반드시 새로운 하이브리드 디자인에서 시작하세요."
+      ]
+    },
+    {
+      "id": "cyc-2-housing-base",
+      "index": 1,
+      "title": "하우징 밑판 돌출 (6 mm)",
+      "conceptWhy": "모터 플랜지와 11개 고정 링 핀을 지지할 바닥 본체를 먼저 세웁니다.",
+      "actionKorean": "밑판 도넛 면을 선택해 위로 6 mm [새 본체] 돌출하세요.",
+      "menuPath": "작성 > 돌출 (새 본체)",
+      "englishTerm": "Extrude New Body",
+      "shortcut": "E",
+      "targetValues": [
+        { "label": "돌출 거리", "value": "+6.0 mm" },
+        { "label": "작업 옵션", "value": "새 본체" }
+      ],
+      "checklist": [
+        { "id": "c1", "label": "돌출 실행" },
+        { "id": "c2", "label": "Ø70 × 6 mm 본체 생성" }
+      ],
+      "spatialTarget": {
+        "kind": "active_profile",
+        "label": "밑판 도넛 면 선택",
+        "sublabel": "+6 mm 새 본체"
+      },
+      "toolbarHint": {
+        "zone": "solid_extrude",
+        "label": "작성 > 돌출 (E)",
+        "relativeXRatio": 0.085
+      },
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 1,
+        "approxSizeMm": [70, 70, 6],
+        "toleranceMm": 3
+      },
+      "showMeScript": "import adsk.core, adsk.fusion\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    sk = root.sketches.item(root.sketches.count - 1)\n    base_prof = max(sk.profiles, key=lambda p: p.areaProperties().area)\n    root.features.extrudeFeatures.addSimple(base_prof, adsk.core.ValueInput.createByReal(0.6), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('cyc_step2_base_done')\n",
+      "tips": [
+        "중앙 Ø10 구멍과 M3 구멍 4개는 비워두고 바깥 도넛 면만 클릭하세요."
+      ]
+    },
+    {
+      "id": "cyc-3-ring-pins",
+      "index": 2,
+      "title": "링 핀 11개 돌출 & 원형 패턴",
+      "conceptWhy": "첫 핀을 +X(+28, 0)에 두고 객체 유형을 [피처]로 패턴해야 하우징 중복 생성과 위상 간섭이 발생하지 않습니다.",
+      "actionKorean": "윗면 (+28, 0)에 Ø5 핀을 10 mm [접합] 돌출한 뒤 [피처] 원형 패턴 11개로 복제하세요.",
+      "menuPath": "윗면 스케치 → 돌출(접합) → 작성 > 패턴 > 원형 패턴(피처)",
+      "englishTerm": "Extrude Join + Circular Pattern (Features)",
+      "shortcut": "C → E",
+      "targetValues": [
+        { "label": "첫 핀 위치 · 치수", "value": "(+28, 0) · Ø5 × 10 mm" },
+        { "label": "원형 패턴", "value": "피처(Features) · 11개" }
+      ],
+      "checklist": [
+        { "id": "c1", "label": "핀 접합 돌출 및 피처 패턴" },
+        { "id": "c2", "label": "Ø70 × 16 mm 단일 하우징 완성" }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [28, 0, 11],
+        "label": "첫 핀 위치 (+28, 0)",
+        "sublabel": "원형 패턴 객체 유형 = 피처"
+      },
+      "toolbarHint": {
+        "zone": "solid_extrude",
+        "label": "돌출(접합) · 원형 패턴(피처)",
+        "relativeXRatio": 0.085
+      },
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 1,
+        "approxSizeMm": [70, 70, 16],
+        "minFaces": 16,
+        "toleranceMm": 5
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    housing = root.bRepBodies.item(0)\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(0.6))\n    pl = root.constructionPlanes.add(pi)\n    sk_p = root.sketches.add(pl)\n    sk_p.name = 'Ring_Pins_Sketch'\n    for k in range(11):\n        ang = 2.0 * math.pi * k / 11.0\n        sk_p.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(2.8 * math.cos(ang), 2.8 * math.sin(ang), 0), 0.25)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk_p.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(1.0))\n    ei.participantBodies = [housing]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('cyc_step3_pins_done')\n",
+      "tips": [
+        "원형 패턴 기본값이 [본체]이면 밑판이 11개 겹쳐집니다. 반드시 [피처]로 바꾸고 핀 돌출만 선택하세요."
+      ]
+    },
+    {
+      "id": "cyc-4-disc-curve",
+      "index": 3,
+      "title": "사이클로이드 곡선 생성",
+      "conceptWhy": "바닥(Z=6 mm)에서 0.2 mm 띄운 Z=6.2 mm 평면에 생성해 마찰 여유를 확보하고 하우징과의 접합 실수를 차단합니다.",
+      "actionKorean": "아래 [사이클로이드 곡선 생성기 열기]를 눌러 기본값(Z=6.2 mm) 그대로 생성하세요.",
+      "menuPath": "오버레이 > 사이클로이드 곡선 생성기",
+      "englishTerm": "Cycloidal Curve Generator",
+      "shortcut": "생성기 실행",
+      "targetValues": [
+        { "label": "평면 높이 Z", "value": "6.2 mm (+1.5 편심)" },
+        { "label": "포함 구멍", "value": "Ø21 + 5×Ø7.2" }
+      ],
+      "checklist": [
+        { "id": "c1", "label": "10-로브 스플라인 생성" },
+        { "id": "c2", "label": "닫힌 디스크 프로파일 확인" }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [1.5, 0, 6.2],
+        "label": "디스크 중심 (1.5, 0, 6.2)",
+        "sublabel": "축방향 간극 0.2 mm"
+      },
+      "toolbarHint": {
+        "zone": "custom",
+        "label": "사이클로이드 곡선 생성기",
+        "relativeXRatio": 0.14
+      },
+      "verify": {
+        "kind": "sketch_profile",
+        "minProfiles": 1,
+        "minSplines": 1,
+        "requireFinished": true,
+        "approxWidthMm": 52,
+        "approxHeightMm": 54,
+        "toleranceMm": 8
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(0.62))\n    plane = root.constructionPlanes.add(pi)\n    sk = root.sketches.add(plane)\n    sk.name = 'Cycloidal_Disc_Sketch'\n    R, Rr_eff, E, N, samples = 2.8, 0.265, 0.15, 11, 120\n    pts = adsk.core.ObjectCollection.create()\n    for i in range(samples):\n        t = 2.0 * math.pi * i / samples\n        cx = R * math.cos(t) - E * math.cos(N * t)\n        cy = R * math.sin(t) - E * math.sin(N * t)\n        dx = -R * math.sin(t) + N * E * math.sin(N * t)\n        dy = R * math.cos(t) - N * E * math.cos(N * t)\n        nlen = math.hypot(dx, dy)\n        x = cx - Rr_eff * (dy / nlen) + E\n        y = cy + Rr_eff * (dx / nlen)\n        pts.add(adsk.core.Point3D.create(x, y, 0))\n    sp = sk.sketchCurves.sketchFittedSplines.add(pts)\n    sp.isClosed = True\n    cc = sk.sketchCurves.sketchCircles\n    cc.addByCenterRadius(adsk.core.Point3D.create(E, 0, 0), 1.05)\n    for j in range(5):\n        ang = 2.0 * math.pi * j / 5.0\n        cc.addByCenterRadius(adsk.core.Point3D.create(E + 1.7 * math.cos(ang), 1.7 * math.sin(ang), 0), 0.36)\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('cyc_step4_disc_sketch_done')\n",
+      "tips": [
+        "기본값이 이미 NEMA 17 10:1 규격으로 맞춰져 있어 바로 생성 버튼만 누르면 됩니다."
+      ]
+    },
+    {
+      "id": "cyc-5-disc-extrude",
+      "index": 4,
+      "title": "사이클로이드 디스크 돌출 (8 mm)",
+      "conceptWhy": "내부 구멍 6개를 제외한 디스크 몸통만 독립 본체로 돌출해야 회전 접합이 가능합니다.",
+      "actionKorean": "구멍 6개를 제외한 디스크 면만 선택해 위로 8 mm [새 본체] 돌출하세요.",
+      "menuPath": "작성 > 돌출 (새 본체)",
+      "englishTerm": "Extrude Disc (New Body)",
+      "shortcut": "E",
+      "targetValues": [
+        { "label": "돌출 거리", "value": "+8.0 mm" },
+        { "label": "작업 옵션", "value": "새 본체" }
+      ],
+      "checklist": [
+        { "id": "c1", "label": "새 본체 돌출 실행" },
+        { "id": "c2", "label": "독립 본체 2개 확인" }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [1.5, 0, 10.2],
+        "label": "디스크 몸통 돌출 (+8 mm)",
+        "sublabel": "작업 = 새 본체"
+      },
+      "toolbarHint": {
+        "zone": "solid_extrude",
+        "label": "작성 > 돌출 (E)",
+        "relativeXRatio": 0.085
+      },
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 2,
+        "approxSizeMm": [52, 54, 8],
+        "minFaces": 8,
+        "toleranceMm": 6
+      },
+      "showMeScript": "import adsk.core, adsk.fusion\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    disc_sk = None\n    for i in range(root.sketches.count - 1, -1, -1):\n        s = root.sketches.item(i)\n        if s.sketchCurves.sketchFittedSplines.count > 0 and s.profiles.count > 0:\n            disc_sk = s\n            break\n    if not disc_sk:\n        raise RuntimeError('Cycloidal disc sketch not found')\n    prof = max(disc_sk.profiles, key=lambda p: p.areaProperties().area)\n    root.features.extrudeFeatures.addSimple(prof, adsk.core.ValueInput.createByReal(0.8), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('cyc_step5_disc_extrude_done')\n",
+      "tips": [
+        "확인 전에 작업 옵션이 [접합]이 아닌 [새 본체]인지 꼭 확인하세요."
+      ]
+    },
+    {
+      "id": "cyc-6-eccentric-cam",
+      "index": 5,
+      "title": "편심 캠 돌출 (Ø12 / Ø5.2)",
+      "conceptWhy": "캠 외경 Ø12와 디스크 중앙 홀 Ø21 사이의 4.5 mm 공간은 6801 볼 베어링(12×21×5 mm) 장착 자리입니다.",
+      "actionKorean": "Z=6.2 mm 평면에 (1.5, 0) Ø12 원과 (0, 0) Ø5.2 원을 그려 도넛 면만 8 mm [새 본체] 돌출하세요.",
+      "menuPath": "Z=6.2 평면 스케치 → 돌출 (새 본체)",
+      "englishTerm": "Eccentric Cam (New Body)",
+      "shortcut": "C → E",
+      "targetValues": [
+        { "label": "캠 외경 · 축 홀", "value": "Ø12 @(1.5,0) · Ø5.2 @(0,0)" },
+        { "label": "돌출 · 작업", "value": "+8.0 mm · 새 본체" }
+      ],
+      "checklist": [
+        { "id": "c1", "label": "편심 캠 새 본체 돌출" },
+        { "id": "c2", "label": "독립 본체 3개 확인" }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [1.5, 0, 10.2],
+        "label": "편심 캠 (1.5, 0)",
+        "sublabel": "6801 베어링 내륜 자리"
+      },
+      "toolbarHint": {
+        "zone": "solid_extrude",
+        "label": "작성 > 돌출 (E)",
+        "relativeXRatio": 0.085
+      },
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 3,
+        "approxSizeMm": [12, 12, 8],
+        "minFaces": 4,
+        "toleranceMm": 4
+      },
+      "showMeScript": "import adsk.core, adsk.fusion\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(0.62))\n    pl = root.constructionPlanes.add(pi)\n    sk = root.sketches.add(pl)\n    sk.name = 'Eccentric_Cam_Sketch'\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0.15, 0, 0), 0.6)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.26)\n    prof = max(sk.profiles, key=lambda p: p.areaProperties().area)\n    root.features.extrudeFeatures.addSimple(prof, adsk.core.ValueInput.createByReal(0.8), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('cyc_step6_cam_done')\n",
+      "tips": [
+        "베어링 없이 3D 프린팅 부품만 직결할 때는 Ø12 대신 Ø20.6 mm로 그리면 바로 맞물립니다."
+      ]
+    },
+    {
+      "id": "cyc-7-carrier-plate",
+      "index": 6,
+      "title": "출력 캐리어 원판 돌출 (Z=15.2)",
+      "conceptWhy": "디스크 윗면(Z=14.2 mm)에서 1.0 mm 띄운 Z=15.2 mm에서 시작해 핀 뿌리 필렛까지 간섭 없이 확보합니다.",
+      "actionKorean": "Z=15.2 mm 간격띄우기 평면에 Ø46·Ø22 도넛을 그려 위로 5 mm [새 본체] 돌출하세요.",
+      "menuPath": "구성 > 간격띄우기 평면(15.2) → 스케치 → 돌출(새 본체)",
+      "englishTerm": "Offset Plane + Extrude Carrier",
+      "shortcut": "C → E",
+      "targetValues": [
+        { "label": "평면 높이 · 도넛", "value": "Z=15.2 mm · Ø46 / Ø22" },
+        { "label": "돌출 · 작업", "value": "+5.0 mm · 새 본체" }
+      ],
+      "checklist": [
+        { "id": "c1", "label": "출력 원판 새 본체 돌출" },
+        { "id": "c2", "label": "독립 본체 4개 확인" }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [0, 0, 17.7],
+        "label": "출력 원판 (Z=15.2 mm)",
+        "sublabel": "디스크 대비 1.0 mm 간극"
+      },
+      "toolbarHint": {
+        "zone": "solid_extrude",
+        "label": "작성 > 돌출 (E)",
+        "relativeXRatio": 0.085
+      },
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 4,
+        "approxSizeMm": [46, 46, 5],
+        "toleranceMm": 4
+      },
+      "showMeScript": "import adsk.core, adsk.fusion\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(1.52))\n    pl = root.constructionPlanes.add(pi)\n    sk = root.sketches.add(pl)\n    sk.name = 'Output_Carrier_Sketch'\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.3)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 1.1)\n    ring_prof = max(sk.profiles, key=lambda p: p.areaProperties().area)\n    root.features.extrudeFeatures.addSimple(ring_prof, adsk.core.ValueInput.createByReal(0.5), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('cyc_step7_carrier_plate_done')\n",
+      "tips": [
+        "중앙 Ø22 mm 창을 비워두면 조립 후 내부 사이클로이드 맞물림이 잘 보입니다."
+      ]
+    },
+    {
+      "id": "cyc-8-carrier-pins",
+      "index": 7,
+      "title": "출력 핀 5개 양면 접합",
+      "conceptWhy": "디스크 눈을 끄고 원판 속으로 +1 mm 파고드는 양면 돌출을 쓰면 핀이 새 본체로 떨어지거나 디스크에 붙지 않습니다.",
+      "actionKorean": "디스크 눈을 끄고 (+17, 0) 기준 Ø4 핀 5개를 양면(+1 / -8.5 mm) [접합] 돌출하세요.",
+      "menuPath": "Z=15.2 스케치 원형 패턴(5개) → 양면 돌출(접합)",
+      "englishTerm": "Two-Sides Extrude Join",
+      "shortcut": "E",
+      "targetValues": [
+        { "label": "핀 배치", "value": "(+17, 0) 원형 패턴 5개 · Ø4" },
+        { "label": "양면 돌출", "value": "위 +1 / 아래 -8.5 mm (접합)" }
+      ],
+      "checklist": [
+        { "id": "c1", "label": "양면 접합 돌출 실행" },
+        { "id": "c2", "label": "본체 총 4개 유지 확인" }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [17, 0, 12],
+        "label": "출력 핀 (+17, 0)",
+        "sublabel": "디스크 숨김 후 양면 접합"
+      },
+      "toolbarHint": {
+        "zone": "solid_extrude",
+        "label": "양면 돌출 (+1 / -8.5 mm)",
+        "relativeXRatio": 0.085
+      },
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 4,
+        "footprintMm": [46, 46],
+        "minHeightMm": 10,
+        "maxHeightMm": 18,
+        "minFaces": 8,
+        "toleranceMm": 6
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    carrier = None\n    for b in root.bRepBodies:\n        for f in b.faces:\n            g = f.geometry\n            if isinstance(g, adsk.core.Cylinder) and abs(g.radius * 10.0 - 23.0) < 0.5:\n                carrier = b\n                break\n    if not carrier:\n        carrier = root.bRepBodies.item(root.bRepBodies.count - 1)\n    pi_in = root.constructionPlanes.createInput()\n    pi_in.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(1.62))\n    pl_in = root.constructionPlanes.add(pi_in)\n    sk_p = root.sketches.add(pl_in)\n    sk_p.name = 'Output_Pins_Sketch'\n    for j in range(5):\n        ang = 2.0 * math.pi * j / 5.0\n        sk_p.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.7 * math.cos(ang), 1.7 * math.sin(ang), 0), 0.2)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk_p.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.95))\n    ei.participantBodies = [carrier]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('cyc_step8_carrier_pins_done')\n",
+      "tips": [
+        "접합 완료 후에는 브라우저에서 디스크의 눈 아이콘을 다시 켜주세요."
+      ]
+    },
+    {
+      "id": "cyc-9-components-ground",
+      "index": 8,
+      "title": "본체 4개 구성요소 변환 & 고정",
+      "conceptWhy": "회전 접합은 구성요소 단위로 동작하며, 기준이 되는 하우징 1개만 고정해야 나머지 부품이 회전합니다.",
+      "actionKorean": "본체 4개를 각각 우클릭해 [본체에서 구성요소 작성]으로 변환하고 하우징만 [고정]하세요.",
+      "menuPath": "브라우저 본체 우클릭 > 본체에서 구성요소 작성 / 상위 항목으로 고정",
+      "englishTerm": "Create Components & Ground",
+      "shortcut": "시범 실행 가능",
+      "targetValues": [
+        { "label": "구성요소 수", "value": "4개" },
+        { "label": "고정 대상", "value": "하우징만 고정" }
+      ],
+      "checklist": [
+        { "id": "c1", "label": "구성요소 4개 변환" },
+        { "id": "c2", "label": "하우징 고정 완료" }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [0, 0, 3],
+        "label": "하우징 고정 & 4개 구성요소",
+        "sublabel": "하단 [시범]으로 자동 정렬 가능"
+      },
+      "toolbarHint": {
+        "zone": "custom",
+        "label": "본체에서 구성요소 작성",
+        "relativeXRatio": 0.25
+      },
+      "verify": {
+        "kind": "timeline_feature",
+        "featureTypeIncludes": "Occurrence",
+        "minCount": 4,
+        "expectedCommandIds": [
+          "FusionCreateNewCompCmdFromBody",
+          "GroundToParentCommand",
+          "FusionGroundComponentsCommand"
+        ]
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _find_occ_by_radius(root, r_mm, tol=0.45):\n    for o in root.occurrences:\n        for b in o.component.bRepBodies:\n            for f in b.faces:\n                g = f.geometry\n                if isinstance(g, adsk.core.Cylinder) and abs(g.radius * 10.0 - r_mm) <= tol:\n                    return o\n    return None\n\ndef _world_cyl_centers(occ, r_mm, tol=0.35):\n    pts = []\n    for b in occ.bRepBodies:\n        for f in b.faces:\n            g = f.geometry\n            if isinstance(g, adsk.core.Cylinder) and abs(g.radius * 10.0 - r_mm) <= tol:\n                pts.append((g.origin.x * 10.0, g.origin.y * 10.0))\n    return pts\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    if root.bRepBodies.count > 0:\n        for b in list(root.bRepBodies):\n            b.createComponent()\n    occ_h = _find_occ_by_radius(root, 35.0)\n    occ_d = _find_occ_by_radius(root, 10.5)\n    occ_c = _find_occ_by_radius(root, 6.0)\n    occ_o = _find_occ_by_radius(root, 23.0)\n    if not (occ_h and occ_d and occ_c and occ_o):\n        raise RuntimeError('4개 구성요소(하우징/디스크/캠/출력)를 모두 찾지 못했습니다.')\n    for o in (occ_h, occ_d, occ_c, occ_o):\n        o.isGrounded = False\n    pins = _world_cyl_centers(occ_h, 2.5)\n    has_neg28 = any(abs(px + 28.0) < 0.6 and abs(py) < 0.6 for px, py in pins)\n    has_pos28 = any(abs(px - 28.0) < 0.6 and abs(py) < 0.6 for px, py in pins)\n    if has_neg28 and not has_pos28:\n        coll_h = adsk.core.ObjectCollection.create()\n        for b in occ_h.component.bRepBodies:\n            coll_h.add(b)\n        rot_h = adsk.core.Matrix3D.create()\n        rot_h.setToRotation(math.pi, adsk.core.Vector3D.create(0, 0, 1), adsk.core.Point3D.create(0, 0, 0))\n        mv_h = occ_h.component.features.moveFeatures.createInput2(coll_h)\n        mv_h.defineAsFreeMove(rot_h)\n        occ_h.component.features.moveFeatures.add(mv_h)\n    out_pins = _world_cyl_centers(occ_o, 2.0)\n    ang0 = 0.0\n    if out_pins:\n        p0 = min(out_pins, key=lambda p: abs(math.atan2(p[1], p[0])))\n        ang0 = math.atan2(p0[1], p0[0])\n    disc_max_z = occ_d.boundingBox.maxPoint.z * 10.0\n    fillet_z_list = []\n    for b in occ_o.bRepBodies:\n        for f in b.faces:\n            if isinstance(f.geometry, adsk.core.Torus):\n                fz = f.boundingBox.minPoint.z * 10.0\n                if fz > disc_max_z - 2.0:\n                    fillet_z_list.append(fz)\n    dz_mm = max(0.0, (disc_max_z + 0.05) - min(fillet_z_list)) if fillet_z_list else 0.0\n    if abs(ang0) > 1e-4 or dz_mm > 0.01:\n        coll_o = adsk.core.ObjectCollection.create()\n        for b in occ_o.component.bRepBodies:\n            coll_o.add(b)\n        rot_o = adsk.core.Matrix3D.create()\n        rot_o.setToRotation(-ang0, adsk.core.Vector3D.create(0, 0, 1), adsk.core.Point3D.create(0, 0, 0))\n        rot_o.translation = adsk.core.Vector3D.create(0.0, 0.0, dz_mm / 10.0)\n        mv_o = occ_o.component.features.moveFeatures.createInput2(coll_o)\n        mv_o.defineAsFreeMove(rot_o)\n        occ_o.component.features.moveFeatures.add(mv_o)\n    occ_h.isGrounded = True\n    try:\n        occ_o.component.opacity = 0.35\n    except Exception:\n        pass\n    print('cyc_step9_components_grounded_ok')\n",
+      "tips": [
+        "하단 독의 [시범]을 누르면 구성요소 변환·위상 정렬·하우징 고정이 한 번에 완료됩니다."
+      ]
+    },
+    {
+      "id": "cyc-10-revolute-joints",
+      "index": 9,
+      "title": "회전 접합 3개 연결",
+      "conceptWhy": "입력캠은 (0,0), 디스크는 편심 중심 (1.5,0), 출력 캐리어는 (0,0) 수직 Z축을 기준으로 회전합니다.",
+      "actionKorean": "수평 윗면 원 중심을 스냅해 입력캠·디스크·출력 회전 접합 3개를 연결하세요.",
+      "menuPath": "조립 > 현재 위치에서 접합 × 3",
+      "englishTerm": "As-Built Revolute Joints",
+      "shortcut": "Shift + J",
+      "targetValues": [
+        { "label": "회전1 · 회전3", "value": "캠↔하우징 · 출력↔하우징 @(0,0)" },
+        { "label": "회전2", "value": "디스크↔캠 @(1.5, 0)" }
+      ],
+      "checklist": [
+        { "id": "c1", "label": "회전 접합 실행" },
+        { "id": "c2", "label": "회전 접합 3개 완료" }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [1.5, 0, 10],
+        "label": "회전 접합 3개 (Z축)",
+        "sublabel": "하단 [시범]으로 자동 연결 가능"
+      },
+      "toolbarHint": {
+        "zone": "custom",
+        "label": "조립 > 현재 위치에서 접합",
+        "relativeXRatio": 0.26
+      },
+      "verify": {
+        "kind": "timeline_feature",
+        "featureTypeIncludes": "Joint",
+        "minCount": 3,
+        "expectedCommandIds": ["JointAsBuiltCmd", "JointAssembleCmdNew"]
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _find_occ_by_radius(root, r_mm, tol=0.45):\n    for o in root.occurrences:\n        for b in o.component.bRepBodies:\n            for f in b.faces:\n                g = f.geometry\n                if isinstance(g, adsk.core.Cylinder) and abs(g.radius * 10.0 - r_mm) <= tol:\n                    return o\n    return None\n\ndef _find_top_face_edge(occ, target_r_mm, tol=0.35):\n    for b in occ.component.bRepBodies:\n        for f in b.faces:\n            fg = f.geometry\n            if isinstance(fg, adsk.core.Plane) and fg.normal.z > 0.99:\n                for e in f.edges:\n                    eg = e.geometry\n                    if isinstance(eg, adsk.core.Circle3D) and abs(eg.radius * 10.0 - target_r_mm) <= tol:\n                        return f.createForAssemblyContext(occ), e.createForAssemblyContext(occ)\n    return None, None\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    for i in range(root.motionLinks.count - 1, -1, -1):\n        root.motionLinks.item(i).deleteMe()\n    for i in range(root.asBuiltJoints.count - 1, -1, -1):\n        root.asBuiltJoints.item(i).deleteMe()\n    for i in range(root.joints.count - 1, -1, -1):\n        root.joints.item(i).deleteMe()\n    occ_h = _find_occ_by_radius(root, 35.0)\n    occ_d = _find_occ_by_radius(root, 10.5)\n    occ_c = _find_occ_by_radius(root, 6.0)\n    occ_o = _find_occ_by_radius(root, 23.0)\n    if not (occ_h and occ_d and occ_c and occ_o):\n        raise RuntimeError('4개 구성요소가 먼저 필요합니다.')\n    occ_h.isGrounded = True\n    kp = adsk.fusion.JointKeyPointTypes.CenterKeyPoint\n    fc1, es = _find_top_face_edge(occ_c, 2.6)\n    fc2, ec = _find_top_face_edge(occ_c, 6.0)\n    fo, eo = _find_top_face_edge(occ_o, 11.0)\n    if not (fc1 and es and fc2 and ec and fo and eo):\n        raise RuntimeError('수평 윗면 원형 모서리(Ø5.2, Ø12, Ø22)를 찾지 못했습니다.')\n    ji1 = root.asBuiltJoints.createInput(occ_c, occ_h, adsk.fusion.JointGeometry.createByPlanarFace(fc1, es, kp))\n    ji1.setAsRevoluteJointMotion(adsk.fusion.JointDirections.ZAxisJointDirection)\n    j1 = root.asBuiltJoints.add(ji1); j1.name = '회전1_입력캠'\n    ji2 = root.asBuiltJoints.createInput(occ_d, occ_c, adsk.fusion.JointGeometry.createByPlanarFace(fc2, ec, kp))\n    ji2.setAsRevoluteJointMotion(adsk.fusion.JointDirections.ZAxisJointDirection)\n    j2 = root.asBuiltJoints.add(ji2); j2.name = '회전2_디스크'\n    ji3 = root.asBuiltJoints.createInput(occ_o, occ_h, adsk.fusion.JointGeometry.createByPlanarFace(fo, eo, kp))\n    ji3.setAsRevoluteJointMotion(adsk.fusion.JointDirections.ZAxisJointDirection)\n    j3 = root.asBuiltJoints.add(ji3); j3.name = '회전3_출력캐리어'\n    for j, exp in ((j1, (0.0, 0.0)), (j2, (1.5, 0.0)), (j3, (0.0, 0.0))):\n        orig = j.geometry.origin\n        ax = j.jointMotion.rotationAxisVector\n        if math.hypot(orig.x * 10.0 - exp[0], orig.y * 10.0 - exp[1]) > 0.15 or abs(ax.z) <= 0.99:\n            raise RuntimeError(f'{j.name} 축/원점 검증 실패')\n    print('cyc_step10_joints_ok')\n",
+      "tips": [
+        "원통 옆면이 아닌 수평 윗면의 원형 모서리 중심을 찍어야 회전축이 눕지 않습니다. 어려우면 하단 [시범]을 누르세요."
+      ]
+    },
+    {
+      "id": "cyc-11-motion-links",
+      "index": 10,
+      "title": "10:1 동작 링크 2개 연결",
+      "conceptWhy": "입력캠 +360° 회전 시 디스크는 캠 대비 -396°(월드 -36°), 출력축은 -36° 회전해 10:1 감속을 구현합니다.",
+      "actionKorean": "[동작 링크]로 회전1↔회전2(360°:396°)와 회전1↔회전3(360°:36°)을 연결하세요.",
+      "menuPath": "조립 > 동작 링크 × 2",
+      "englishTerm": "Motion Link × 2",
+      "shortcut": "시범 실행 가능",
+      "targetValues": [
+        { "label": "링크 1 (디스크)", "value": "360° : 396° (반전)" },
+        { "label": "링크 2 (출력축)", "value": "360° : 36° (반전)" }
+      ],
+      "checklist": [
+        { "id": "c1", "label": "동작 링크 실행" },
+        { "id": "c2", "label": "동작 링크 2개 완료" }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [0, 0, 15],
+        "label": "10:1 동작 링크 동기화",
+        "sublabel": "하단 [시범]으로 간섭 검증 포함"
+      },
+      "toolbarHint": {
+        "zone": "custom",
+        "label": "조립 > 동작 링크",
+        "relativeXRatio": 0.28
+      },
+      "verify": {
+        "kind": "timeline_feature",
+        "featureTypeIncludes": "MotionLink",
+        "minCount": 2,
+        "expectedCommandIds": ["FusionMotionRelationshipCommand"]
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _world_ang(occ):\n    v = adsk.core.Vector3D.create(1.0, 0.0, 0.0)\n    v.transformBy(occ.transform2)\n    return math.degrees(math.atan2(v.y, v.x))\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    for i in range(root.motionLinks.count - 1, -1, -1):\n        root.motionLinks.item(i).deleteMe()\n    j1 = root.asBuiltJoints.itemByName('회전1_입력캠') or (root.asBuiltJoints.item(0) if root.asBuiltJoints.count >= 3 else None)\n    j2 = root.asBuiltJoints.itemByName('회전2_디스크') or (root.asBuiltJoints.item(1) if root.asBuiltJoints.count >= 3 else None)\n    j3 = root.asBuiltJoints.itemByName('회전3_출력캐리어') or (root.asBuiltJoints.item(2) if root.asBuiltJoints.count >= 3 else None)\n    if not (j1 and j2 and j3):\n        raise RuntimeError('3개의 회전 접합이 먼저 필요합니다.')\n    ml1_in = root.motionLinks.createInput(j1, j2)\n    ml1_in.valueOne = adsk.core.ValueInput.createByString('360 deg')\n    ml1_in.valueTwo = adsk.core.ValueInput.createByString('396 deg')\n    ml1_in.isReversed = True\n    ml1 = root.motionLinks.add(ml1_in); ml1.name = '동작링크1_디스크'\n    ml2_in = root.motionLinks.createInput(j1, j3)\n    ml2_in.valueOne = adsk.core.ValueInput.createByString('360 deg')\n    ml2_in.valueTwo = adsk.core.ValueInput.createByString('36 deg')\n    ml2_in.isReversed = True\n    ml2 = root.motionLinks.add(ml2_in); ml2.name = '동작링크2_출력'\n    occ_d = j2.occurrenceOne\n    occ_o = j3.occurrenceOne\n    j1.jointMotion.rotationValue = math.radians(180.0); adsk.doEvents()\n    if abs(_world_ang(occ_d) - (-18.0)) > 1.0:\n        ml1.isReversed = not ml1.isReversed\n        j1.jointMotion.rotationValue = math.radians(180.0); adsk.doEvents()\n    if abs(_world_ang(occ_o) - (-18.0)) > 1.0:\n        ml2.isReversed = not ml2.isReversed\n        j1.jointMotion.rotationValue = math.radians(180.0); adsk.doEvents()\n    coll = adsk.core.ObjectCollection.create()\n    for i in range(root.occurrences.count):\n        coll.add(root.occurrences.item(i))\n    for deg in range(0, 360, 30):\n        j1.jointMotion.rotationValue = math.radians(float(deg)); adsk.doEvents()\n        res = design.analyzeInterference(design.createInterferenceInput(coll))\n        for r in res:\n            if r.interferenceBody.volume * 1000.0 > 0.001:\n                raise RuntimeError(f'{deg}deg 위치에서 간섭 발생({r.interferenceBody.volume*1000.0:.2f}mm3)')\n    j1.jointMotion.rotationValue = 0.0; adsk.doEvents()\n    print('cyc_step11_motion_links_verified_zero_interference')\n",
+      "tips": [
+        "하단 [시범]을 누르면 반전 방향 자동 교정과 360° 전 구간 간섭 0건 검증까지 한 번에 수행합니다."
+      ]
+    },
+    {
+      "id": "cyc-12-animate",
+      "index": 11,
+      "title": "10:1 감속 작동 애니메이션",
+      "conceptWhy": "단일 접합이 아닌 [접합 관계 애니메이트]를 실행해야 연결된 모든 동작 링크가 함께 10:1로 회전합니다.",
+      "actionKorean": "브라우저 [접합]에서 회전1을 우클릭해 [접합 관계 애니메이트]를 실행하세요.",
+      "menuPath": "브라우저 > 접합 > 회전1 우클릭 > 접합 관계 애니메이트",
+      "englishTerm": "Animate Joint Relationships",
+      "shortcut": "ESC 정지",
+      "targetValues": [
+        { "label": "감속비", "value": "입력 10회전 = 출력 1회전" },
+        { "label": "정지", "value": "ESC" }
+      ],
+      "checklist": [
+        { "id": "c1", "label": "접합 관계 애니메이트 실행" },
+        { "id": "c2", "label": "10:1 감속 구동 확인" }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [0, 0, 18],
+        "label": "10:1 실시간 작동 확인",
+        "sublabel": "맨 위(TOP) 뷰 관찰 권장"
+      },
+      "toolbarHint": {
+        "zone": "custom",
+        "label": "접합 관계 애니메이트",
+        "relativeXRatio": 0.22
+      },
+      "verify": {
+        "kind": "active_command",
+        "commandIds": ["AnimateModelCmd", "AnimateJointCmd", "FusionMoveJointsCommand"]
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math, time\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    j1 = root.asBuiltJoints.itemByName('회전1_입력캠') or (root.asBuiltJoints.item(0) if root.asBuiltJoints.count > 0 else None)\n    if not j1:\n        raise RuntimeError('회전1_입력캠 접합이 없습니다.')\n    vp = app.activeViewport\n    for deg in range(0, 721, 10):\n        j1.jointMotion.rotationValue = math.radians(float(deg))\n        if vp:\n            vp.refresh()\n        adsk.doEvents()\n        time.sleep(0.012)\n    j1.jointMotion.rotationValue = 0.0\n    if vp:\n        vp.refresh()\n    adsk.doEvents()\n    try:\n        app.userInterface.activeSelections.clear()\n        app.userInterface.activeSelections.add(j1)\n    except Exception:\n        pass\n    print('cyc_step12_animate_done')\n",
+      "tips": [
+        "뷰큐브 [맨 위(TOP)]를 누르면 11개 링 핀과 10-로브 디스크의 맞물림이 한눈에 보입니다."
+      ]
+    }
+  ]
+}

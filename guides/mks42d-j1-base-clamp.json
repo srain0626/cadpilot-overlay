@@ -1,0 +1,2402 @@
+{
+  "id": "mks42d-j1-base-clamp",
+  "title": "Module 2 · MKS SERVO42D J1 플레어 베이스 15:1 & C-클램프",
+  "subtitle": "데스크 C-클램프 → 플레어 베이스(15:1 · ESP32/I/O) → Module 1 직결 J1→J2 요크",
+  "difficulty": "intermediate",
+  "buildMode": "production",
+  "estimatedMinutes": 45,
+  "source": "antigravity",
+  "createdAt": 1764470000000,
+  "targetDimensionsMm": {
+    "width": 102,
+    "depth": 96,
+    "height": 218
+  },
+  "summary": "MKS SERVO42D J1 수직 선회(15:1) 감속기, ESP32/CAN 제어기 내장형 유선형 플레어 베이스, 후면 24V·USB·CAN 단자함, 책상 고정 C-클램프, 그리고 Module 1(J2 숄더 파드)와 0 mm 오차로 직결되는 오프셋 숄더 요크를 통합 모델링합니다.",
+  "units": "mm",
+  "cycloidParams": {
+    "lobes": 15,
+    "pitchRadiusMm": 25.5,
+    "pinDiameterMm": 5.0,
+    "eccentricityMm": 0.8,
+    "clearanceMm": 0.12,
+    "zOffsetMm": 6.35,
+    "applyEccentricShift": true,
+    "samplePoints": 150,
+    "includeHoles": true,
+    "centerHoleDiameterMm": 15.15,
+    "outputPinCount": 6,
+    "outputPitchRadiusMm": 15.0,
+    "outputPinDiameterMm": 5.0
+  },
+  "hardwareSpecs": [
+    {
+      "part": "MKS SERVO42D 클로즈드루프 모터",
+      "spec": "42×42×54 mm (모터40+CAN드라이버14) · 축 Ø5×23 mm",
+      "qty": "1세트 (J1 베이스용)",
+      "fitNote": "보스 Ø22×2 · M3 탭 ±15.5 · +Y 배선 아치 R35.5 홈 반영"
+    },
+    {
+      "part": "스테인리스 평행핀 (다월 핀)",
+      "spec": "ISO 2338 Ø2.0 × 12 mm",
+      "qty": "22개 (링 16개 + 출력 6개 단일 규격 통일)",
+      "fitNote": "양단 소켓 Ø2.08 mm (베이스·커버·터렛)"
+    },
+    {
+      "part": "구름 롤러 볼 베어링",
+      "spec": "MR52ZZ (2 × 5 × 2.5 mm)",
+      "qty": "66개 (링 48개 + 출력 18개 · 핀당 3열 7.5 mm)",
+      "fitNote": "Ø3.4 내륜 단턱 안착으로 100% 구름 접촉"
+    },
+    {
+      "part": "편심 캠 & 모터 선단 베어링",
+      "spec": "6700ZZ (10×15×4 mm) 2개 + MR105ZZ (5×10×4 mm) 1개",
+      "qty": "3개",
+      "fitNote": "싱글 디스크 2열 지지(6700ZZ×2) + 모터축 끝단 양단 지지(MR105ZZ)"
+    },
+    {
+      "part": "주축 모멘트 박형 베어링",
+      "spec": "6706ZZ (30 × 37 × 4 mm)",
+      "qty": "2개 (2열 8 mm)",
+      "fitNote": "터렛 Ø30 저널(Ø32.2 단턱) + 커버 내측 Ø37.15 포켓 & Ø33.4 걸림턱"
+    },
+    {
+      "part": "황동 열압 인서트 & M3 볼트",
+      "spec": "M3 인서트 Ø4.6×5.7(17개) · M3×8(4)·M3×10(12)·M3×12(4)·M3×16(4)",
+      "qty": "1세트",
+      "fitNote": "커버(6)·터렛(6)·클램프(4)·캠(1) 인서트 홀 Ø4.0 mm"
+    },
+    {
+      "part": "데스크 C-클램프 조임 철물",
+      "spec": "M8 × 70 mm 볼트 + M8 육각 너트(이면폭 13 mm) 1조",
+      "qty": "1세트",
+      "fitNote": "하부 조임 턱 외접 6각(반지름 6.60 mm) 너트 트랩 삽입"
+    }
+  ],
+  "ghostScript": "import adsk.core, adsk.fusion, math\n\ndef _make_box(tb, cx, cy, z0, z1, w, d):\n    return tb.createBox(\n        adsk.core.OrientedBoundingBox3D.create(\n            adsk.core.Point3D.create(cx, cy, (z0 + z1) * 0.5),\n            adsk.core.Vector3D.create(1, 0, 0),\n            adsk.core.Vector3D.create(0, 1, 0),\n            w, d, abs(z1 - z0)\n        )\n    )\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    cgs = root.customGraphicsGroups\n    for i in range(cgs.count - 1, -1, -1):\n        cg_old = cgs.item(i)\n        if cg_old.id == '__CADPILOT_GHOST__':\n            cg_old.deleteMe()\n\n    cg = cgs.add()\n    cg.id = '__CADPILOT_GHOST__'\n    tb = adsk.fusion.TemporaryBRepManager.get()\n\n    # 1. Flared Pedestal Cone (Z=-86..0, R4.5->R3.8)\n    ped = tb.createCylinderOrCone(adsk.core.Point3D.create(0, 0, -8.6), 4.5, adsk.core.Point3D.create(0, 0, 0.0), 3.8)\n    p_ent = cg.addBRepBody(ped)\n    c_pod = adsk.core.Color.create(90, 98, 108, 34)\n    p_ent.color = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_pod, c_pod, c_pod, c_pod, 0.2, 0.14)\n    p_ent.isSelectable = False\n\n    # 2. Desk C-Clamp silhouette (Z=-156..-86.2)\n    clamp_top = _make_box(tb, 0, 0, -9.62, -8.62, 9.6, 9.6)\n    clamp_spine = _make_box(tb, -3.9, 0, -15.6, -9.62, 1.8, 7.2)\n    clamp_jaw = _make_box(tb, -1.5, 0, -15.6, -14.2, 6.6, 7.2)\n    c_blk = adsk.core.Color.create(38, 42, 46, 56)\n    eff_blk = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_blk, c_blk, c_blk, c_blk, 0.2, 0.18)\n    for b in (clamp_top, clamp_spine, clamp_jaw):\n        e = cg.addBRepBody(b)\n        e.color = eff_blk\n        e.isSelectable = False\n\n    # 3. Signature Cobot Orange Ring (OD 76 mm, Z=20.6..27.6)\n    org_cyl = tb.createCylinderOrCone(adsk.core.Point3D.create(0, 0, 2.06), 3.80, adsk.core.Point3D.create(0, 0, 2.76), 3.80)\n    org_in = tb.createCylinderOrCone(adsk.core.Point3D.create(0, 0, 2.04), 3.415, adsk.core.Point3D.create(0, 0, 2.78), 3.415)\n    tb.booleanOperation(org_cyl, org_in, adsk.fusion.BooleanTypes.DifferenceBooleanType)\n    o_ent = cg.addBRepBody(org_cyl)\n    c_org = adsk.core.Color.create(228, 108, 36, 95)\n    o_ent.color = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_org, c_org, c_org, c_org, 0.3, 0.36)\n    o_ent.isSelectable = False\n\n    # 4. 16x MR52ZZ Ring Rollers (R=25.5 mm, Z=6.35..13.85)\n    R, N = 2.55, 16\n    c_brg = adsk.core.Color.create(196, 168, 122, 82)\n    eff_brg = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_brg, c_brg, c_brg, c_brg, 0.2, 0.28)\n    for k in range(N):\n        ang = 2.0 * math.pi * k / N\n        px, py = R * math.cos(ang), R * math.sin(ang)\n        be = cg.addBRepBody(tb.createCylinderOrCone(adsk.core.Point3D.create(px, py, 0.635), 0.25, adsk.core.Point3D.create(px, py, 1.385), 0.25))\n        be.color = eff_brg\n        be.isSelectable = False\n\n    # 5. J1->J2 Yoke silhouette (Z=28.65..62.0)\n    yoke = _make_box(tb, 0, -0.3, 2.865, 6.20, 4.4, 6.6)\n    ye = cg.addBRepBody(yoke)\n    c_tur = adsk.core.Color.create(118, 168, 145, 52)\n    ye.color = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_tur, c_tur, c_tur, c_tur, 0.2, 0.22)\n    ye.isSelectable = False\n\n    if app.activeViewport:\n        app.activeViewport.refresh()\n    print('ghost_mks42d_j1_base_ok')\n",
+  "steps": [
+    {
+      "id": "j1-1-servo42d-dummy",
+      "index": 0,
+      "title": "하이브리드 & J1 SERVO42D 더미",
+      "conceptWhy": "J1 수직 선회용 SERVO42D(54 mm 전장 + 23 mm 축 + 상단 4색 배선 아치)를 Z=0 기준면 아래에 먼저 배치해 플레어 베이스 간섭을 검증합니다.",
+      "actionKorean": "새 하이브리드 XY에 42×42(-54 mm)와 보스·23mm 축·배선아치를 만드세요.",
+      "menuPath": "새 하이브리드 디자인 → 몸통(-54) → 보스·Ø5×23축·탭·배선아치",
+      "englishTerm": "Hybrid Design + J1 SERVO42D Dummy",
+      "shortcut": "R → C → E",
+      "targetValues": [
+        {
+          "label": "모터 몸통",
+          "value": "42×42(모따기3) · -54.0 mm (새 본체)"
+        },
+        {
+          "label": "보스 · 축 · 아치",
+          "value": "Ø22×2 · Ø5×23 원기둥 · Z=-50 아치(+22)"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "label": "새로운 하이브리드 디자인 전환 & 몸통(-54 mm)"
+        },
+        {
+          "id": "c2",
+          "label": "Ø22 보스, Ø5×23 축, M3 탭, +Y 배선 아치 접합"
+        }
+      ],
+      "spatialTarget": {
+        "kind": "xy_plane",
+        "label": "XY(Z=0) J1 SERVO42D 더미",
+        "sublabel": "몸통 -54 · 축 +23 · 배선아치(+Y)"
+      },
+      "toolbarHint": {
+        "zone": "solid_extrude",
+        "label": "작성 > 돌출 (새 본체 / 접합)",
+        "relativeXRatio": 0.085
+      },
+      "operations": [
+        {
+          "id": "op-1-1",
+          "title": "하이브리드 문서 열기 & 42×42 몸통(-54 mm)",
+          "tool": "중심 직사각형 + 모따기 + 돌출",
+          "toolPath": "새 탭 옆 화살표 > 새로운 하이브리드 디자인 → 중심 직사각형(R) → 모따기 3 → 돌출(E)",
+          "planeOrFace": "XY 바닥 평면 (Z = 0 mm)",
+          "params": [
+            {
+              "label": "사각형 / 모따기",
+              "value": "원점 (0,0) · 42.0 × 42.0 mm · 4모서리 모따기 3.0 mm"
+            },
+            {
+              "label": "돌출 거리 / 작업",
+              "value": "-54.0 mm (아래 방향) · 새 본체(New Body)",
+              "emphasis": "primary"
+            },
+            {
+              "label": "본체 이름",
+              "value": "SERVO42D_J1모터"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "sketch_rect",
+            "label": "새 하이브리드 → 42×42(-54 mm)"
+          },
+          "shortcut": "R → E",
+          "operationMode": "새 본체",
+          "caution": "반드시 '새로운 하이브리드 디자인'에서 시작해야 14·15단계 회전 접합이 잠기지 않습니다.",
+          "spatialTarget": {
+            "kind": "xy_plane",
+            "label": "SERVO42D 몸통 (-54 mm)",
+            "sublabel": "Z = 0 ~ -54 mm"
+          }
+        },
+        {
+          "id": "op-1-2",
+          "title": "전면 Ø22 보스(+2) & Ø5×23 mm 원기둥 축(+23)",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "모터 윗면(Z=0) 스케치 → Ø22(+2) 접합 → Ø5(+23) 접합",
+          "planeOrFace": "모터 윗면 (Z = 0 mm)",
+          "params": [
+            {
+              "label": "파일럿 보스",
+              "value": "원점 (0,0) · Ø22.0 mm · +2.0 mm · 접합"
+            },
+            {
+              "label": "모터 샤프트",
+              "value": "원점 (0,0) · Ø5.0 mm (원기둥 그대로) · +23.0 mm · 접합",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "sketch_circle",
+            "label": "Ø22(+2) & Ø5(+23) 접합"
+          },
+          "shortcut": "C → E",
+          "operationMode": "접합",
+          "caution": "실물 축은 4.5 mm D컷이지만 여기서는 간섭 확인용 기준 더미이므로 D컷 가공 없이 Ø5.0 원기둥 그대로 돌출하세요.",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              0,
+              14
+            ],
+            "label": "Ø22 보스 & Ø5×23 원기둥",
+            "sublabel": "D컷 가공 불필요"
+          }
+        },
+        {
+          "id": "op-1-3",
+          "title": "코너 M3 탭 4개 뚫기",
+          "tool": "중심 직사각형(X) + 원 + 돌출(잘라내기)",
+          "toolPath": "모터 윗면(Z=0) → 31×31(X 구성선) 꼭짓점 4×Ø3.0 → 돌출(잘라내기)",
+          "planeOrFace": "모터 윗면 (Z = 0 mm)",
+          "params": [
+            {
+              "label": "구성선 사각형",
+              "value": "원점 (0,0) 31.0 × 31.0 mm (X 키로 점선)"
+            },
+            {
+              "label": "4개 홀 / 깊이",
+              "value": "(±15.5, ±15.5) Ø3.0 mm · -5.5 mm · 잘라내기",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "sketch_rect",
+            "label": "31×31(X) → 4×Ø3.0×5.5 컷"
+          },
+          "shortcut": "R → X → C → E",
+          "operationMode": "잘라내기",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              15.5,
+              15.5,
+              0
+            ],
+            "label": "M3 탭 4홀 (±15.5)",
+            "sublabel": "Z = 0 → -5.5 mm"
+          }
+        },
+        {
+          "id": "op-1-4",
+          "title": "상단(+Y) 코일 배선 아치 더미 추가",
+          "tool": "간격띄우기 평면 + 2점 직사각형 + 돌출",
+          "toolPath": "구성 > 간격띄우기 평면(-50) → 2점 직사각형(R) → 돌출(E)",
+          "planeOrFace": "XY 평면에서 아래로 -50.0 mm 간격띄우기 평면 (Z = -50 mm)",
+          "params": [
+            {
+              "label": "직사각형 X / Y",
+              "value": "X = -8.5 ~ +8.5 (폭 17) · Y = +19.5 ~ +33.0 (세로 13.5)"
+            },
+            {
+              "label": "돌출 거리 / 작업",
+              "value": "위로 +22.0 mm (Z=-50~-28) · 접합(Join)",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "construct_plane",
+            "label": "Z=-50 → +Y 배선아치(+22)"
+          },
+          "shortcut": "R → E",
+          "operationMode": "접합",
+          "caution": "SERVO42D 상단 흰 커넥터 위로 솟은 4색 전선 다발(R33 mm)이 베이스 내벽에 눌리지 않도록 확인하는 더미 블록입니다.",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              26.5,
+              -39
+            ],
+            "label": "+Y 배선 아치 더미",
+            "sublabel": "Z = -50 ~ -28 mm · R33.0 확인용"
+          }
+        }
+      ],
+      "verifyCheckNote": "SERVO42D_J1모터가 단일 본체(1개)이고 전체 높이 77 mm(Z=-54~+23), +Y 측 배선 아치 블록이 붙어 있는지 확인하세요.",
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 1,
+        "maxBodies": 1,
+        "approxSizeMm": [
+          42.0,
+          54.0,
+          77.0
+        ],
+        "toleranceMm": 5.0
+      },
+      "showMeScript": "import adsk.core, adsk.fusion\n\ndef _add_chamfered_sq(sk, half, ch):\n    d = half - ch\n    pts = [(d, -half), (half, -d), (half, d), (d, half), (-d, half), (-half, d), (-half, -d), (-d, -half)]\n    lines = sk.sketchCurves.sketchLines\n    for i in range(8):\n        x1, y1 = pts[i]\n        x2, y2 = pts[(i + 1) % 8]\n        lines.addByTwoPoints(adsk.core.Point3D.create(x1, y1, 0), adsk.core.Point3D.create(x2, y2, 0))\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    root = design.rootComponent\n    sk = root.sketches.add(root.xYConstructionPlane)\n    sk.name = 'SERVO42D_J1_Body'\n    _add_chamfered_sq(sk, 2.10, 0.30)\n    prof = max(sk.profiles, key=lambda p: p.areaProperties().area)\n    ext = root.features.extrudeFeatures.addSimple(prof, adsk.core.ValueInput.createByReal(-5.40), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    motor = ext.bodies.item(0)\n    motor.name = 'SERVO42D_J1모터'\n\n    sk1 = root.sketches.add(root.xYConstructionPlane)\n    sk1.name = 'SERVO42D_J1_Boss'\n    sk1.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 1.10)\n    ei1 = root.features.extrudeFeatures.createInput(sk1.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei1.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.20))\n    ei1.participantBodies = [motor]\n    root.features.extrudeFeatures.add(ei1)\n\n    sk2 = root.sketches.add(root.xYConstructionPlane)\n    sk2.name = 'SERVO42D_J1_Shaft'\n    sk2.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.25)\n    ei2 = root.features.extrudeFeatures.createInput(sk2.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei2.setDistanceExtent(False, adsk.core.ValueInput.createByReal(2.30))\n    ei2.participantBodies = [motor]\n    root.features.extrudeFeatures.add(ei2)\n\n    sk3 = root.sketches.add(root.xYConstructionPlane)\n    sk3.name = 'SERVO42D_J1_Taps'\n    for sx in (-1.55, 1.55):\n        for sy in (-1.55, 1.55):\n            sk3.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.15)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk3.profiles:\n        coll.add(p)\n    ei3 = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei3.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.55))\n    ei3.participantBodies = [motor]\n    root.features.extrudeFeatures.add(ei3)\n\n    pi_w = root.constructionPlanes.createInput()\n    pi_w.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(-5.00))\n    pl_w = root.constructionPlanes.add(pi_w)\n    sk_w = root.sketches.add(pl_w)\n    sk_w.name = 'SERVO42D_J1_WireArch'\n    sk_w.sketchCurves.sketchLines.addTwoPointRectangle(adsk.core.Point3D.create(-0.85, 1.95, 0), adsk.core.Point3D.create(0.85, 3.30, 0))\n    ei_w = root.features.extrudeFeatures.createInput(sk_w.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei_w.setDistanceExtent(False, adsk.core.ValueInput.createByReal(2.20))\n    ei_w.participantBodies = [motor]\n    root.features.extrudeFeatures.add(ei_w)\n\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('j1_step1_servo42d_dummy_ok')\n",
+      "tips": [
+        "1단계는 [시범] 버튼으로 한 번에 생성한 뒤 2단계 편심캠부터 직접 그리셔도 빠르고 정확합니다."
+      ]
+    },
+    {
+      "id": "j1-2-eccentric-cam",
+      "index": 1,
+      "title": "싱글 편심 입력 캠 (+0.80)",
+      "conceptWhy": "J1 베이스는 중력을 직접 들지 않는 수직 Yaw 축이므로 싱글 디스크(7.5 mm 폭)용 편심량 E=0.80 mm 편심캠을 Z=6.35에 배치합니다.",
+      "actionKorean": "Z=6.35에 캠(Ø10@+0.8)·축홀(Ø5.15) 도넛을 +7.5 mm 돌출하세요.",
+      "menuPath": "Z=6.35 간격띄우기 평면 → 원 2개(C) → 돌출(새 본체)",
+      "englishTerm": "Single Eccentric Cam (New Body)",
+      "shortcut": "C → E",
+      "targetValues": [
+        {
+          "label": "캠 외경 · 편심",
+          "value": "Ø10.0 @ (+0.80, 0)"
+        },
+        {
+          "label": "관통 축홀 · 높이",
+          "value": "Ø5.15 @ (0, 0) · +7.5 mm (Z=6.35~13.85)"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "label": "J1_편심입력캠 새 본체(+7.5 mm)"
+        },
+        {
+          "id": "c2",
+          "label": "중앙 Ø5.15 관통 홀 확인"
+        }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [
+          0.8,
+          0,
+          10.1
+        ],
+        "label": "J1 편심캠 (+0.80, 0)",
+        "sublabel": "Z = 6.35 ~ 13.85 mm (+7.5)"
+      },
+      "toolbarHint": {
+        "zone": "construct_plane",
+        "label": "평면 Z=6.35 → 도넛 돌출(+7.5)",
+        "relativeXRatio": 0.42
+      },
+      "visibilityPrep": {
+        "hide": [
+          "SERVO42D_J1모터"
+        ],
+        "reason": "모터 샤프트에 실수로 붙지 않도록 SERVO42D_J1모터 눈을 끄고 돌출하세요."
+      },
+      "operations": [
+        {
+          "id": "op-2-1",
+          "title": "Z=6.35 싱글 편심캠 도넛(+7.5 mm) 돌출",
+          "tool": "간격띄우기 평면 + 원 + 돌출",
+          "toolPath": "구성 > 간격띄우기 평면(Z=6.35) → 원 2개(C) → 돌출(E)",
+          "planeOrFace": "XY 평면에서 위로 +6.35 mm 간격띄우기 평면 (Z = 6.35 mm)",
+          "params": [
+            {
+              "label": "외경 원",
+              "value": "중심 (+0.80, 0) · 지름 Ø10.0 mm"
+            },
+            {
+              "label": "내부 축 홀",
+              "value": "중심 (0, 0) · 지름 Ø5.15 mm",
+              "emphasis": "warn"
+            },
+            {
+              "label": "돌출 / 작업",
+              "value": "도넛 면만 +7.5 mm (Z=6.35~13.85) · 새 본체",
+              "emphasis": "primary"
+            },
+            {
+              "label": "본체 이름",
+              "value": "J1_편심입력캠"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "construct_plane",
+            "label": "평면 Z=6.35 → +7.5 (새 본체)"
+          },
+          "shortcut": "C → E",
+          "operationMode": "새 본체",
+          "selectionNote": "안쪽 Ø5.15 작은 원은 빼고 바깥 도넛 면만 선택하세요.",
+          "hardwareRef": "6700ZZ (10×15×4 mm) 2열 장착부 · 측면 M3 무두볼트 잠금",
+          "caution": "작은 원까지 돌출해 구멍이 막히면 체적이 0.50 cm³를 넘어 오류가 납니다!",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0.8,
+              0,
+              10.1
+            ],
+            "label": "J1 편심캠 (+0.80, 0)",
+            "sublabel": "Ø5.15 관통 홀 필수"
+          }
+        }
+      ],
+      "verifyCheckNote": "아래에서 올려다봐 Ø5.15 mm 축 구멍이 끝까지 뚫려 있는지 확인하세요(정상 체적 0.43 cm³).",
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 2,
+        "maxBodies": 2,
+        "approxSizeMm": [
+          10.0,
+          10.0,
+          7.5
+        ],
+        "maxVolumeCm3": 0.5,
+        "toleranceMm": 2.0
+      },
+      "showMeScript": "import adsk.core, adsk.fusion\n\ndef _outer_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(0.635))\n    pl = root.constructionPlanes.add(pi)\n    sk = root.sketches.add(pl)\n    sk.name = 'J1_Eccentric_Cam_Sketch'\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0.08, 0, 0), 0.50)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.2575)\n    ext = root.features.extrudeFeatures.addSimple(_outer_profile(sk), adsk.core.ValueInput.createByReal(0.75), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    ext.bodies.item(0).name = 'J1_편심입력캠'\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('j1_step2_cam_ok')\n",
+      "tips": [
+        "실제 출력 시 캠 측면에 M3 열압 인서트(Ø4.0)를 박아 무두볼트로 SERVO42D D컷 축에 잠급니다."
+      ]
+    },
+    {
+      "id": "j1-3-cycloid-sketch",
+      "index": 2,
+      "title": "15:1 사이클로이드 곡선 생성",
+      "conceptWhy": "J1 베이스 선회축은 R=25.5 mm 16핀 MR52ZZ와 15로브 치형(K=1.99)으로 백래시 없는 15:1 감속비를 구현합니다.",
+      "actionKorean": "오버레이 [사이클로이드 곡선 생성기]를 열어 15:1 치형을 생성하세요.",
+      "menuPath": "오버레이 > 사이클로이드 곡선 생성기",
+      "englishTerm": "15:1 Cycloidal Curve Generator",
+      "shortcut": "생성기 실행",
+      "targetValues": [
+        {
+          "label": "감속비 · R · Dr",
+          "value": "15:1 · R25.5 · Dr5.0(MR52ZZ)"
+        },
+        {
+          "label": "편심 · 내부홀",
+          "value": "E0.80 · Ø15.15 + 6×Ø6.8@R15.0"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "label": "15-로브 닫힌 스플라인 생성"
+        },
+        {
+          "id": "c2",
+          "label": "중앙 홀(Ø15.15) 및 출력 홀 6개 확인"
+        }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [
+          0.8,
+          0,
+          6.35
+        ],
+        "label": "15:1 치형 생성 (Z=6.35)",
+        "sublabel": "외곽 16핀 · 출력 6핀 MR52ZZ 대응"
+      },
+      "toolbarHint": {
+        "zone": "custom",
+        "label": "사이클로이드 곡선 생성기",
+        "relativeXRatio": 0.14
+      },
+      "operations": [
+        {
+          "id": "op-3-1",
+          "title": "내장 사이클로이드 곡선 생성기 실행",
+          "tool": "사이클로이드 곡선 생성기",
+          "toolPath": "코치 카드 하단 [사이클로이드 곡선 생성기 열기] 버튼 → Fusion 360에 생성",
+          "planeOrFace": "Z = 6.35 mm 간격띄우기 평면 자동 생성",
+          "params": [
+            {
+              "label": "로브(감속비) / 링핀",
+              "value": "15 로브 / 16핀 (R=25.5 mm, Dr=5.0 mm)"
+            },
+            {
+              "label": "편심량 E / 공차",
+              "value": "E = 0.80 mm (+X 이동) · 공차 0.12 mm"
+            },
+            {
+              "label": "중앙 · 출력 홀",
+              "value": "중앙 Ø15.15 (6700ZZ) · 6× Ø6.80 @ R15.0"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "custom",
+            "label": "사이클로이드 곡선 생성기 열기"
+          },
+          "shortcut": "생성기 버튼",
+          "hardwareRef": "6700ZZ(10×15×4) × 2 · MR52ZZ(2×5×2.5)",
+          "caution": "곡선 생성 후 스케치 편집 중이면 [스케치 마무리]를 눌러 닫아주세요.",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0.8,
+              0,
+              6.35
+            ],
+            "label": "15:1 치형 생성 (Z=6.35)",
+            "sublabel": "46.9 × 47.1 mm 닫힌 스플라인"
+          }
+        }
+      ],
+      "verify": {
+        "kind": "sketch_profile",
+        "minProfiles": 1,
+        "minSplines": 1,
+        "requireFinished": true,
+        "approxWidthMm": 46.9,
+        "approxHeightMm": 47.1,
+        "toleranceMm": 5.0
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(0.635))\n    pl = root.constructionPlanes.add(pi)\n    sk = root.sketches.add(pl)\n    sk.name = 'Cycloid_15T_R25.5_E0.80'\n    R, Rr, E, N, samples = 2.55, 0.262, 0.08, 16, 150\n    pts = adsk.core.ObjectCollection.create()\n    for i in range(samples):\n        t = 2.0 * math.pi * i / samples\n        psi = math.atan2(math.sin((1 - N) * t), (R / (E * N)) - math.cos((1 - N) * t))\n        x = R * math.cos(t) - Rr * math.cos(t + psi) - E * math.cos(N * t) + E\n        y = -R * math.sin(t) + Rr * math.sin(t + psi) + E * math.sin(N * t)\n        pts.add(adsk.core.Point3D.create(x, y, 0.0))\n    sp = sk.sketchCurves.sketchFittedSplines.add(pts)\n    sp.isClosed = True\n    cc = sk.sketchCurves.sketchCircles\n    cc.addByCenterRadius(adsk.core.Point3D.create(E, 0.0, 0.0), 0.7575)\n    for k in range(6):\n        ang = 2.0 * math.pi * k / 6.0\n        cc.addByCenterRadius(adsk.core.Point3D.create(E + 1.50 * math.cos(ang), 1.50 * math.sin(ang), 0.0), 0.340)\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('j1_step3_cycloid_sketch_ok')\n",
+      "tips": [
+        "생성기를 열면 J1 베이스용 15:1 치형 파라미터가 자동으로 세팅됩니다."
+      ]
+    },
+    {
+      "id": "j1-4-disc-extrude",
+      "index": 3,
+      "title": "15:1 싱글 디스크 돌출 (+7.5)",
+      "conceptWhy": "3열 MR52ZZ 베어링 적층 폭(7.5 mm)과 동일하게 디스크를 7.5 mm 두께로 돌출해 기둥 전체 폭으로 하중을 받습니다.",
+      "actionKorean": "구멍 7개를 제외한 디스크 면을 +7.5 mm [새 본체]로 돌출하세요.",
+      "menuPath": "작성 > 돌출 (새 본체)",
+      "englishTerm": "Extrude 15:1 Single Disc (New Body)",
+      "shortcut": "E",
+      "targetValues": [
+        {
+          "label": "돌출 두께",
+          "value": "+7.5 mm (Z = 6.35 ~ 13.85 mm)"
+        },
+        {
+          "label": "작업 옵션",
+          "value": "새 본체 (New Body)"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "label": "J1_사이클로이드디스크 +7.5 mm 새 본체"
+        },
+        {
+          "id": "c2",
+          "label": "독립 본체 3개 확인"
+        }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [
+          0.8,
+          0,
+          10.1
+        ],
+        "label": "J1 디스크 (+7.5 mm)",
+        "sublabel": "내부 구멍 7개 제외 선택"
+      },
+      "toolbarHint": {
+        "zone": "solid_extrude",
+        "label": "작성 > 돌출 (E)",
+        "relativeXRatio": 0.085
+      },
+      "visibilityPrep": {
+        "hide": [
+          "SERVO42D_J1모터",
+          "J1_편심입력캠"
+        ],
+        "reason": "캠과 겹친 중앙 홀이 잘못 클릭되지 않도록 스케치만 켜고 돌출하세요."
+      },
+      "operations": [
+        {
+          "id": "op-4-1",
+          "title": "15:1 사이클로이드 디스크 +7.5 mm 돌출",
+          "tool": "돌출 (Extrude)",
+          "toolPath": "솔리드 > 작성 > 돌출 (E)",
+          "planeOrFace": "3단계에서 만든 Cycloid_15T 스케치 (Z = 6.35 mm)",
+          "params": [
+            {
+              "label": "돌출 거리",
+              "value": "+7.5 mm (Z = 6.35 ~ 13.85 mm)",
+              "emphasis": "primary"
+            },
+            {
+              "label": "작업",
+              "value": "새 본체 (New Body)",
+              "emphasis": "primary"
+            },
+            {
+              "label": "본체 이름",
+              "value": "J1_사이클로이드디스크"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "돌출 +7.5 mm (새 본체)"
+          },
+          "shortcut": "E",
+          "operationMode": "새 본체",
+          "selectionNote": "중앙 홀(Ø15.15)과 주변 6개 출력 홀(Ø6.80)은 빼고 바깥 톱니 도넛 면 1장만 클릭하세요.",
+          "hardwareRef": "3열 MR52ZZ (2.5×3 = 7.5 mm) · 2열 6700ZZ 장착",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0.8,
+              0,
+              10.1
+            ],
+            "label": "J1 디스크 (+7.5 mm)",
+            "sublabel": "구멍 7개 제외 외곽 도넛만"
+          }
+        }
+      ],
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 3,
+        "maxBodies": 3,
+        "approxSizeMm": [
+          46.9,
+          47.1,
+          7.5
+        ],
+        "minFaces": 9,
+        "toleranceMm": 4.0
+      },
+      "showMeScript": "import adsk.core, adsk.fusion\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    disc_sk = None\n    for i in range(root.sketches.count - 1, -1, -1):\n        s = root.sketches.item(i)\n        if s.sketchCurves.sketchFittedSplines.count > 0 and s.profiles.count > 0:\n            disc_sk = s\n            break\n    if not disc_sk:\n        raise RuntimeError('15:1 사이클로이드 스케치를 먼저 생성하세요.')\n    prof = max(disc_sk.profiles, key=lambda p: p.areaProperties().area)\n    ext = root.features.extrudeFeatures.addSimple(prof, adsk.core.ValueInput.createByReal(0.75), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    ext.bodies.item(0).name = 'J1_사이클로이드디스크'\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('j1_step4_disc_ok')\n",
+      "tips": [
+        "중앙 Ø15.15 구멍에 6700ZZ(10×15×4) 2개를 넣으면 0.5 mm 여유 내에서 부드럽게 지지됩니다."
+      ]
+    },
+    {
+      "id": "j1-5-turret-flange-journal",
+      "index": 4,
+      "title": "출력 터렛 플랜지·저널·포켓",
+      "conceptWhy": "상부 로봇팔 무게와 모멘트를 버티는 빠짐방지 플랜지(Ø34.6), 2열 6706ZZ 축(Ø30), 모터축 끝단 MR105ZZ 포켓, 요크 볼트 인서트 6홀을 완성합니다.",
+      "actionKorean": "Z=14.6에 빠짐방지 플랜지·단턱·Ø30 축과 상하면 포켓·홀을 만드세요.",
+      "menuPath": "Z=14.6 플랜지(+2.3) → 단턱(+0.7) → 저널·캡(+11) → 하면·상면 컷",
+      "englishTerm": "J1 Output Turret, Bearing Pockets & Inserts",
+      "shortcut": "C → E",
+      "targetValues": [
+        {
+          "label": "하단 플랜지·단턱",
+          "value": "Z=14.6 Ø34.6(+2.3) → Z=16.9 Ø32.2(+0.7)"
+        },
+        {
+          "label": "저널·상하면 컷",
+          "value": "Z=17.6 Ø30(+11) · 하면Ø10.12 · 상면6×Ø4"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "label": "Ø34.6 플랜지·Ø32.2 단턱·Ø30 저널(Z=14.6~28.6)"
+        },
+        {
+          "id": "c2",
+          "label": "하면 MR105ZZ 포켓 및 상면 M3 인서트 6홀"
+        }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [
+          0,
+          0,
+          28.6
+        ],
+        "label": "J1 출력 터렛 (Z=14.6~28.6)",
+        "sublabel": "상부 커버보다 +0.8 mm 돌출"
+      },
+      "toolbarHint": {
+        "zone": "solid_extrude",
+        "label": "돌출 (새 본체 / 접합 / 컷)",
+        "relativeXRatio": 0.085
+      },
+      "visibilityPrep": {
+        "hide": [
+          "SERVO42D_J1모터",
+          "J1_편심입력캠",
+          "J1_사이클로이드디스크"
+        ],
+        "reason": "Z=14.6 이상 작업 및 상하면 컷 중 아래 본체가 잘리지 않도록 기존 본체를 숨기세요."
+      },
+      "operations": [
+        {
+          "id": "op-5-1",
+          "title": "1층 빠짐방지 플랜지(Ø34.6) & 2층 내륜 단턱(Ø32.2)",
+          "tool": "간격띄우기 평면 + 원 + 돌출",
+          "toolPath": "Z=14.6 평면 Ø34.6/Ø6.2(+2.3 새 본체) → Z=16.9 윗면 Ø32.2/Ø6.2(+0.7 접합)",
+          "planeOrFace": "1층 Z=14.6 간격띄우기 평면 → 2층 방금 만든 Z=16.9 윗면 클릭",
+          "params": [
+            {
+              "label": "1층 플랜지",
+              "value": "Z=14.6 · Ø34.6/Ø6.2 도넛 +2.3 mm · 새 본체 ('J1_출력터렛')"
+            },
+            {
+              "label": "2층 내륜 단턱",
+              "value": "Z=16.9 윗면 · Ø32.2/Ø6.2 도넛 +0.7 mm (Z=17.6) · 접합",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "construct_plane",
+            "label": "Z=14.6 → 플랜지(+2.3) · 단턱(+0.7)"
+          },
+          "shortcut": "C → E",
+          "operationMode": "새 본체→접합",
+          "hardwareRef": "6706ZZ(30×37×4) 2열 베어링 내륜만 받쳐 외륜과 0.7 mm 분리",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              0,
+              16.0
+            ],
+            "label": "플랜지 & 내륜 단턱",
+            "sublabel": "Z=14.6 → 16.9 → 17.6 mm"
+          }
+        },
+        {
+          "id": "op-5-2",
+          "title": "3층 Ø30 저널(Z=17.6→24.2) & 4층 막힌 캡(→28.6)",
+          "tool": "원 + 돌출",
+          "toolPath": "Z=17.6 윗면 Ø30/Ø6.2(+6.6) → Z=24.2 윗면 Ø30(+4.4)",
+          "planeOrFace": "Z=17.6 단턱 윗면 → Z=24.2 저널 윗면",
+          "params": [
+            {
+              "label": "하부 저널",
+              "value": "Z=17.6 윗면 · Ø30.0 / Ø6.2 도넛 +6.6 mm (Z=24.2) · 접합"
+            },
+            {
+              "label": "상단 막힌 캡",
+              "value": "Z=24.2 윗면 · Ø30.0 원 1개(구멍 없음) +4.4 mm (Z=28.6) · 접합",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Z=17.6 → Ø30 저널+캡(Z=28.6)"
+          },
+          "shortcut": "C → E",
+          "operationMode": "접합",
+          "caution": "모터 축 끝(Z=23.0)보다 1.2 mm 위(Z=24.2)부터 구멍 없이 채워야 요크 볼트가 튼튼히 박힙니다.",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              0,
+              23.0
+            ],
+            "label": "Ø30 저널 & 상단 캡",
+            "sublabel": "Z=17.6 → 24.2 → 28.6 mm"
+          }
+        },
+        {
+          "id": "op-5-3",
+          "title": "바닥면 MR105ZZ 포켓(Z=14.6→19.1) 파기",
+          "tool": "원 + 돌출(잘라내기)",
+          "toolPath": "화면 돌려 터렛 바닥(Z=14.6) 클릭 > 원(C) → 돌출(잘라내기)",
+          "planeOrFace": "터렛 맨 바닥면 (Z = 14.6 mm)",
+          "params": [
+            {
+              "label": "포켓 크기 / 깊이",
+              "value": "원점 (0,0) Ø10.12 mm · 터렛 안쪽(+Z) 4.5 mm · 잘라내기",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "바닥 Z=14.6 → Ø10.12×4.5 컷"
+          },
+          "shortcut": "C → E",
+          "operationMode": "잘라내기",
+          "hardwareRef": "MR105ZZ (5×10×4 mm) — 23 mm 모터 축 끝단 양단 지지",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              0,
+              14.6
+            ],
+            "label": "MR105ZZ 선단 베어링 포켓",
+            "sublabel": "Z=14.6 → 안쪽 +4.5 mm 컷"
+          }
+        },
+        {
+          "id": "op-5-4",
+          "title": "상면 요크 체결 M3 인서트 6홀 파기 (3시 시작)",
+          "tool": "원 + 스케치 원형 패턴 + 돌출(잘라내기)",
+          "toolPath": "터렛 맨 윗면(Z=28.6) 클릭 > 원(C) → 원형 패턴 6개 → 돌출(잘라내기)",
+          "planeOrFace": "터렛 맨 윗면 (Z = 28.6 mm)",
+          "params": [
+            {
+              "label": "시작 위치 / 크기",
+              "value": "3시 방향 (+10.5, 0) · Ø4.0 mm · 원형 패턴 6개"
+            },
+            {
+              "label": "컷 깊이 / 작업",
+              "value": "-6.5 mm (Z=28.6→22.1) · 잘라내기",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "sketch_pattern",
+            "label": "Z=28.6 상면 → 3시 6×Ø4.0×6.5 컷"
+          },
+          "shortcut": "C → E",
+          "operationMode": "잘라내기",
+          "hardwareRef": "M3 황동 열압 인서트 (Ø4.6 × 5.7 mm) 6개 — J1_숄더요크 직결",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              10.5,
+              0,
+              28.6
+            ],
+            "label": "상면 M3 인서트 6홀",
+            "sublabel": "R=10.5 (3시 시작) · Ø4.0×6.5 컷"
+          }
+        }
+      ],
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 4,
+        "maxBodies": 4,
+        "approxSizeMm": [
+          34.6,
+          34.6,
+          14.0
+        ],
+        "toleranceMm": 2.5
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _outer_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n\n    pi1 = root.constructionPlanes.createInput()\n    pi1.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(1.46))\n    pl1 = root.constructionPlanes.add(pi1)\n    sk1 = root.sketches.add(pl1)\n    sk1.name = 'J1_Turret_Flange'\n    sk1.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 1.73)\n    sk1.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.31)\n    ext1 = root.features.extrudeFeatures.addSimple(_outer_profile(sk1), adsk.core.ValueInput.createByReal(0.23), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    turret = ext1.bodies.item(0)\n    turret.name = 'J1_출력터렛'\n\n    pi2 = root.constructionPlanes.createInput()\n    pi2.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(1.69))\n    pl2 = root.constructionPlanes.add(pi2)\n    sk2 = root.sketches.add(pl2)\n    sk2.name = 'J1_Turret_Step'\n    sk2.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 1.61)\n    sk2.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.31)\n    ei2 = root.features.extrudeFeatures.createInput(_outer_profile(sk2), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei2.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.07))\n    ei2.participantBodies = [turret]\n    root.features.extrudeFeatures.add(ei2)\n\n    pi3 = root.constructionPlanes.createInput()\n    pi3.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(1.76))\n    pl3 = root.constructionPlanes.add(pi3)\n    sk3 = root.sketches.add(pl3)\n    sk3.name = 'J1_Turret_Journal'\n    sk3.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 1.50)\n    sk3.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.31)\n    ei3 = root.features.extrudeFeatures.createInput(_outer_profile(sk3), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei3.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.66))\n    ei3.participantBodies = [turret]\n    root.features.extrudeFeatures.add(ei3)\n\n    pi4 = root.constructionPlanes.createInput()\n    pi4.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(2.42))\n    pl4 = root.constructionPlanes.add(pi4)\n    sk4 = root.sketches.add(pl4)\n    sk4.name = 'J1_Turret_Cap'\n    sk4.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 1.50)\n    ei4 = root.features.extrudeFeatures.createInput(sk4.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei4.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.44))\n    ei4.participantBodies = [turret]\n    root.features.extrudeFeatures.add(ei4)\n\n    sk_b = root.sketches.add(pl1)\n    sk_b.name = 'J1_Turret_MR105ZZ'\n    sk_b.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.506)\n    ei_b = root.features.extrudeFeatures.createInput(sk_b.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_b.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.45))\n    ei_b.participantBodies = [turret]\n    root.features.extrudeFeatures.add(ei_b)\n\n    pi_t = root.constructionPlanes.createInput()\n    pi_t.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(2.86))\n    pl_t = root.constructionPlanes.add(pi_t)\n    sk_t = root.sketches.add(pl_t)\n    sk_t.name = 'J1_Turret_6xM3'\n    for k in range(6):\n        ang = 2.0 * math.pi * k / 6.0\n        sk_t.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.05 * math.cos(ang), 1.05 * math.sin(ang), 0), 0.20)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk_t.profiles:\n        coll.add(p)\n    ei_t = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_t.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.65))\n    ei_t.participantBodies = [turret]\n    root.features.extrudeFeatures.add(ei_t)\n\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('j1_step5_turret_ok')\n",
+      "tips": [
+        "터렛 상면(Z=28.6 mm)이 상부 커버(Z=27.8 mm)보다 0.8 mm 위로 나와 있어 J1→J2 요크가 커버에 쓸리지 않습니다."
+      ]
+    },
+    {
+      "id": "j1-6-turret-output-pins",
+      "index": 5,
+      "title": "출력 롤러 핀 6조 접합",
+      "conceptWhy": "15:1 디스크의 출력 홀 6개(Ø6.80 @ R=15.0)와 구름 접촉하는 Ø3.4 내륜 단턱 + Ø5.0 롤러 기둥 6조를 터렛 바닥에 붙입니다.",
+      "actionKorean": "디스크 눈을 끄고 R=15.0 6곳에 Ø3.4 단턱과 Ø5.0 롤러를 아래로 접합하세요.",
+      "menuPath": "Z=14.6 바닥 → 6×Ø3.4 단턱(양면) → Z=13.95 끝면 6×Ø5.0 롤러(접합)",
+      "englishTerm": "6x Output Roller Pins (Two Sides Join)",
+      "shortcut": "C → E",
+      "targetValues": [
+        {
+          "label": "1단 내륜 단턱",
+          "value": "3시(+15.0,0) 6×Ø3.4 · 양면(안쪽1 / 아래0.65)"
+        },
+        {
+          "label": "2단 롤러 기둥",
+          "value": "Z=13.95 끝면 6×Ø5.0 · 아래 7.5 mm (Z=6.45)"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "label": "Ø3.4 내륜 단턱 6개 양면(둘 다 양수) 접합"
+        },
+        {
+          "id": "c2",
+          "label": "Ø5.0 출력 롤러 6개 접합 및 4본체 유지"
+        }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [
+          15.0,
+          0,
+          10.2
+        ],
+        "label": "출력 롤러 6조 (+15.0, 0)",
+        "sublabel": "1단 Ø3.4 단턱 + 2단 Ø5.0 롤러"
+      },
+      "toolbarHint": {
+        "zone": "solid_extrude",
+        "label": "양면 돌출 (두 칸 모두 양수!)",
+        "relativeXRatio": 0.085
+      },
+      "visibilityPrep": {
+        "show": [
+          "J1_출력터렛"
+        ],
+        "hide": [
+          "J1_사이클로이드디스크",
+          "J1_편심입력캠",
+          "SERVO42D_J1모터"
+        ],
+        "reason": "J1_사이클로이드디스크 눈을 꺼야 기둥이 디스크에 붙지 않습니다!"
+      },
+      "operations": [
+        {
+          "id": "op-6-1",
+          "title": "1단 Ø3.4 내륜 단턱 6개 (양면 돌출)",
+          "tool": "원 + 원형 패턴 + 양면 돌출",
+          "toolPath": "터렛 바닥(Z=14.6) 클릭 > 원(C) → 원형 패턴 → 돌출(방향: 양면)",
+          "planeOrFace": "J1_출력터렛 맨 바닥면 (Z = 14.6 mm)",
+          "params": [
+            {
+              "label": "원 위치 / 크기",
+              "value": "3시 (+15.0, 0) · Ø3.4 mm · 패턴 6개"
+            },
+            {
+              "label": "측면 1(안쪽+Z) / 측면 2(아래-Z)",
+              "value": "1.0 mm / 0.65 mm (둘 다 양수! · 접합)",
+              "emphasis": "warn"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "양면 돌출 (1.0 / 0.65 양수)"
+          },
+          "shortcut": "C → E",
+          "operationMode": "양면(둘다 양수)·접합",
+          "caution": "양면 돌출 창에서는 두 칸 모두 양수(+)를 입력하세요! 음수를 넣으면 본체가 쪼개집니다.",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              15.0,
+              0,
+              14.3
+            ],
+            "label": "1단 Ø3.4 단턱 6개",
+            "sublabel": "Z = 14.6 → 13.95 mm"
+          }
+        },
+        {
+          "id": "op-6-2",
+          "title": "2단 Ø5.0 출력 롤러 기둥 6개 내리기",
+          "tool": "원 + 원형 패턴 + 돌출",
+          "toolPath": "단턱 끝면(Z=13.95) 클릭 > 원(C) → 원형 패턴 → 돌출(접합)",
+          "planeOrFace": "방금 만든 Ø3.4 단턱 중 1개의 아래 끝면 (Z = 13.95 mm)",
+          "params": [
+            {
+              "label": "원 위치 / 크기",
+              "value": "3시 (+15.0, 0) · Ø5.0 mm · 패턴 6개"
+            },
+            {
+              "label": "돌출 거리 / 작업",
+              "value": "아래(-Z) 7.5 mm (끝 Z=6.45) · 접합",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Z=13.95 → Ø5.0×7.5 접합"
+          },
+          "shortcut": "C → E",
+          "operationMode": "접합",
+          "hardwareRef": "MR52ZZ (2×5×2.5) 3열 롤러 외경 대응 (출력 시 Ø2.08 홀 + Ø2×12 핀)",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              15.0,
+              0,
+              10.2
+            ],
+            "label": "2단 Ø5.0 롤러 6개",
+            "sublabel": "Z = 13.95 → 6.45 mm"
+          }
+        }
+      ],
+      "verifyCheckNote": "브라우저 본체 개수가 여전히 4개인지 확인하세요(분리됐으면 [수정 > 결합] 실행).",
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 4,
+        "maxBodies": 4,
+        "approxSizeMm": [
+          35.0,
+          34.6,
+          22.15
+        ],
+        "minFaces": 14,
+        "toleranceMm": 3.0
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    turret = root.bRepBodies.itemByName('J1_출력터렛') or root.bRepBodies.item(root.bRepBodies.count - 1)\n\n    pi1 = root.constructionPlanes.createInput()\n    pi1.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(1.56))\n    pl1 = root.constructionPlanes.add(pi1)\n    sk1 = root.sketches.add(pl1)\n    sk1.name = 'J1_Turret_Shoulders'\n    for k in range(6):\n        ang = 2.0 * math.pi * k / 6.0\n        sk1.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.50 * math.cos(ang), 1.50 * math.sin(ang), 0), 0.17)\n    coll1 = adsk.core.ObjectCollection.create()\n    for p in sk1.profiles:\n        coll1.add(p)\n    ei1 = root.features.extrudeFeatures.createInput(coll1, adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei1.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.165))\n    ei1.participantBodies = [turret]\n    root.features.extrudeFeatures.add(ei1)\n\n    pi2 = root.constructionPlanes.createInput()\n    pi2.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(1.395))\n    pl2 = root.constructionPlanes.add(pi2)\n    sk2 = root.sketches.add(pl2)\n    sk2.name = 'J1_Turret_Rollers'\n    for k in range(6):\n        ang = 2.0 * math.pi * k / 6.0\n        sk2.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.50 * math.cos(ang), 1.50 * math.sin(ang), 0), 0.25)\n    coll2 = adsk.core.ObjectCollection.create()\n    for p in sk2.profiles:\n        coll2.add(p)\n    ei2 = root.features.extrudeFeatures.createInput(coll2, adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei2.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.75))\n    ei2.participantBodies = [turret]\n    root.features.extrudeFeatures.add(ei2)\n\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('j1_step6_output_pins_ok')\n",
+      "tips": [
+        "실물 조립 시 터렛 하면에 Ø2.08×4 mm 소켓을 파서 Ø2×12 철핀 6개 + MR52ZZ 18개를 끼웁니다."
+      ]
+    },
+    {
+      "id": "j1-7-flared-pedestal-loft",
+      "index": 6,
+      "title": "플레어 베이스 스커트 & I/O 함",
+      "conceptWhy": "레퍼런스 코봇 사진처럼 아래로 넓어지는 플레어 스커트(Loft) 안에 J1 모터실과 ESP32/CAN 베이, 후면 24V·USB·CAN 단자함을 일체 성형합니다.",
+      "actionKorean": "Z=-86~0 구간에 96×96 플랜지·Ø90→Ø76 로프트·내부베이·후면 I/O함을 만드세요.",
+      "menuPath": "Z=-86 플랜지(새 본체) → Z=-78↔0 로프트 → 바닥 내부 컷 → +X I/O 박스",
+      "englishTerm": "Flared Pedestal Skirt (Loft) & Rear I/O Box",
+      "shortcut": "R → C → E",
+      "targetValues": [
+        {
+          "label": "플랜지 · 로프트",
+          "value": "Z=-86 96×96(+8) · Z=-78 Ø90↔Z=0 Ø76 로프트"
+        },
+        {
+          "label": "내부 · 후면 I/O",
+          "value": "바닥 Ø74×30+Ø68관통 · +X 박스(24V/USB/CAN)"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "label": "96×96 하단 플랜지 및 Ø90→Ø76 로프트 스커트"
+        },
+        {
+          "id": "c2",
+          "label": "모터·ESP32 내부 공동 및 +X I/O 단자함 가공"
+        }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [
+          45,
+          0,
+          -65
+        ],
+        "label": "플레어 베이스 & 후면 I/O 박스",
+        "sublabel": "Z = -86 ~ 0 mm · ESP32 내장형"
+      },
+      "toolbarHint": {
+        "zone": "construct_plane",
+        "label": "플랜지 → 로프트 → 내부 컷",
+        "relativeXRatio": 0.42
+      },
+      "visibilityPrep": {
+        "hide": [
+          "SERVO42D_J1모터",
+          "J1_편심입력캠",
+          "J1_사이클로이드디스크",
+          "J1_출력터렛"
+        ],
+        "reason": "기존 본체 4개를 전부 숨겨야 로프트 내부 파내기 시 모터와 터렛이 같이 잘리지 않습니다!"
+      },
+      "operations": [
+        {
+          "id": "op-7-1",
+          "title": "하단 96×96 장착 플랜지(Z=-86→-78) 돌출",
+          "tool": "간격띄우기 평면 + 중심 직사각형 + 돌출",
+          "toolPath": "간격띄우기 평면(Z=-86) → 96×96(모따기8) · 4×Ø3.4@(±38,±38) → 돌출(+8)",
+          "planeOrFace": "XY 평면에서 아래로 -86.0 mm 간격띄우기 평면 (Z = -86 mm)",
+          "params": [
+            {
+              "label": "플랜지 외곽",
+              "value": "96.0 × 96.0 mm · 4모서리 모따기 8.0 mm"
+            },
+            {
+              "label": "클램프 체결홀 4개",
+              "value": "(±38.0, ±38.0) Ø3.4 mm + 상면(Z=-78) Ø6.0×-3.3 컷"
+            },
+            {
+              "label": "돌출 / 작업",
+              "value": "위로 +8.0 mm (Z=-86~-78) · 새 본체 ('J1_플레어베이스')",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "construct_plane",
+            "label": "평면 Z=-86 → 96×96 (+8 새 본체)"
+          },
+          "shortcut": "R → E",
+          "operationMode": "새 본체",
+          "hardwareRef": "M3×12 볼트 4개로 하부 데스크 C-클램프 인서트에 체결",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              0,
+              -82
+            ],
+            "label": "하단 플랜지 (96×96×8)",
+            "sublabel": "Z = -86 ~ -78 mm"
+          }
+        },
+        {
+          "id": "op-7-2",
+          "title": "Ø90→Ø76 유선형 플레어 스커트 로프트(Loft)",
+          "tool": "로프트 (Loft)",
+          "toolPath": "플랜지 윗면(Z=-78) Ø90 원 · XY(Z=0) Ø76 원 → 솔리드 > 작성 > 로프트",
+          "planeOrFace": "프로파일1: Z=-78 윗면(Ø90.0) · 프로파일2: XY(Z=0) 평면(Ø76.0)",
+          "params": [
+            {
+              "label": "하단 원 / 상단 원",
+              "value": "원점 Ø90.0 mm (Z=-78) ↔ 원점 Ø76.0 mm (Z=0)"
+            },
+            {
+              "label": "작업",
+              "value": "로프트(Loft) · 접합(Join)",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "작성 > 로프트 (Ø90↔Ø76 접합)"
+          },
+          "operationMode": "접합",
+          "caution": "원 2개를 각각 별도 스케치(Z=-78, Z=0)에 그린 뒤 두 원 면을 순서대로 클릭해 로프트(접합)하세요.",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              38,
+              -39
+            ],
+            "label": "플레어 스커트 로프트",
+            "sublabel": "Z=-78 Ø90 → Z=0 Ø76"
+          }
+        },
+        {
+          "id": "op-7-3",
+          "title": "바닥(Z=-86)에서 ESP32 제어기실 & 모터실 관통 파내기",
+          "tool": "원 + 사각형 + 돌출(잘라내기)",
+          "toolPath": "바닥면(Z=-86) 클릭 > Ø74×+30 컷 → Ø68 + +Y 배선홈 × +86 관통 컷",
+          "planeOrFace": "J1_플레어베이스 맨 바닥면 (Z = -86 mm)",
+          "params": [
+            {
+              "label": "하단 ESP32 베이",
+              "value": "Ø74.0 mm · 안쪽(+Z) +30.0 mm (Z=-86~-56) · 잘라내기"
+            },
+            {
+              "label": "상단 모터실+배선홈",
+              "value": "Ø68.0 + (X±10.5, Y28~35.5) · 안쪽(+Z) +86.0 mm 관통 컷",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Z=-86 바닥 → Ø74(+30) & Ø68(+86) 컷"
+          },
+          "shortcut": "C → E",
+          "operationMode": "잘라내기",
+          "caution": "화살표가 위(+Z)로 향해 Z=0 윗면까지 깔끔히 뚫리도록 하세요(모터 눈 꼭 끄기!).",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              0,
+              -60
+            ],
+            "label": "내부 ESP32 & 모터 공동",
+            "sublabel": "Z=-86~-56 Ø74 · Z=-86~0 Ø68"
+          }
+        },
+        {
+          "id": "op-7-4",
+          "title": "+X 후면 I/O 단자함 & 24V·USB·CAN 포트 가공",
+          "tool": "2점 직사각형 + 원 + 돌출",
+          "toolPath": "Z=-78 윗면 +X 박스(접합) → X=54 우측면 포켓·포트(잘라내기)",
+          "planeOrFace": "Z=-78 윗면(박스 +26 접합) → X=+54 우측면(포켓·3포트 컷)",
+          "params": [
+            {
+              "label": "+X 단자함 외곽",
+              "value": "X = +36 ~ +54, Y = -22 ~ +22 · Z=-78에서 +26 mm (Z=-52) 접합"
+            },
+            {
+              "label": "내부 포켓 / 3개 포트",
+              "value": "X=54 → 안쪽(-X) 18 mm 포켓 · 24V(Ø12) · USB(12×7) · CAN(Ø10)",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "+X 단자함 접합 & 3포트 컷"
+          },
+          "shortcut": "R → C → E",
+          "operationMode": "접합→잘라내기",
+          "hardwareRef": "DC 24V 항공/배럴 잭 + USB-C 패널마운트 + CAN 확장 포트",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              54,
+              0,
+              -65
+            ],
+            "label": "후면 I/O 단자함 (X=+54)",
+            "sublabel": "24V(Ø12) · USB(12×7) · CAN(Ø10)"
+          }
+        }
+      ],
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 5,
+        "maxBodies": 5,
+        "approxSizeMm": [
+          102.0,
+          96.0,
+          86.0
+        ],
+        "toleranceMm": 5.0
+      },
+      "showMeScript": "import adsk.core, adsk.fusion\n\ndef _add_chamfered_sq(sk, half, ch):\n    d = half - ch\n    pts = [(d, -half), (half, -d), (half, d), (d, half), (-d, half), (-half, d), (-half, -d), (-d, -half)]\n    lines = sk.sketchCurves.sketchLines\n    for i in range(8):\n        x1, y1 = pts[i]\n        x2, y2 = pts[(i + 1) % 8]\n        lines.addByTwoPoints(adsk.core.Point3D.create(x1, y1, 0), adsk.core.Point3D.create(x2, y2, 0))\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n\n    # 1. Bottom flange Z=-86..-78 (96x96 ch8 + 4x Ø3.4 @ ±38)\n    pi_86 = root.constructionPlanes.createInput()\n    pi_86.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(-8.60))\n    pl_86 = root.constructionPlanes.add(pi_86)\n    sk_fl = root.sketches.add(pl_86)\n    sk_fl.name = 'J1_Base_Flange_96'\n    _add_chamfered_sq(sk_fl, 4.80, 0.80)\n    for sx in (-3.80, 3.80):\n        for sy in (-3.80, 3.80):\n            sk_fl.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.17)\n    prof_fl = max(sk_fl.profiles, key=lambda p: p.areaProperties().area)\n    ext_fl = root.features.extrudeFeatures.addSimple(prof_fl, adsk.core.ValueInput.createByReal(0.80), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    base = ext_fl.bodies.item(0)\n    base.name = 'J1_플레어베이스'\n\n    # Counterbores on Z=-78 top of flange for 4x M3 bolts\n    pi_78 = root.constructionPlanes.createInput()\n    pi_78.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(-7.80))\n    pl_78 = root.constructionPlanes.add(pi_78)\n    sk_cb = root.sketches.add(pl_78)\n    sk_cb.name = 'J1_Base_Flange_Cbores'\n    for sx in (-3.80, 3.80):\n        for sy in (-3.80, 3.80):\n            sk_cb.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.30)\n    coll_cb = adsk.core.ObjectCollection.create()\n    for p in sk_cb.profiles:\n        coll_cb.add(p)\n    ei_cb = root.features.extrudeFeatures.createInput(coll_cb, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_cb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.33))\n    ei_cb.participantBodies = [base]\n    root.features.extrudeFeatures.add(ei_cb)\n\n    # 2. Loft skirt Z=-78 (Ø90) -> Z=0 (Ø76)\n    sk_l1 = root.sketches.add(pl_78)\n    sk_l1.name = 'J1_Loft_Bottom_90'\n    sk_l1.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 4.50)\n    sk_l2 = root.sketches.add(root.xYConstructionPlane)\n    sk_l2.name = 'J1_Loft_Top_76'\n    sk_l2.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.80)\n    loft_in = root.features.loftFeatures.createInput(adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    loft_in.loftSections.add(sk_l1.profiles.item(0))\n    loft_in.loftSections.add(sk_l2.profiles.item(0))\n    loft_in.participantBodies = [base]\n    root.features.loftFeatures.add(loft_in)\n\n    # 3. Cut internal ESP32 bay (Z=-86..-56 Ø74) & Motor bore + wire arch (Z=-86..0 Ø68)\n    sk_esp = root.sketches.add(pl_86)\n    sk_esp.name = 'J1_ESP32_Bay_Cut'\n    sk_esp.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.70)\n    ei_esp = root.features.extrudeFeatures.createInput(sk_esp.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_esp.setDistanceExtent(False, adsk.core.ValueInput.createByReal(3.00))\n    ei_esp.participantBodies = [base]\n    root.features.extrudeFeatures.add(ei_esp)\n\n    sk_mot = root.sketches.add(pl_86)\n    sk_mot.name = 'J1_Motor_Bore_Cut'\n    sk_mot.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.40)\n    sk_mot.sketchCurves.sketchLines.addTwoPointRectangle(adsk.core.Point3D.create(-1.05, 2.80, 0), adsk.core.Point3D.create(1.05, 3.55, 0))\n    coll_m = adsk.core.ObjectCollection.create()\n    for p in sk_mot.profiles:\n        coll_m.add(p)\n    ei_mot = root.features.extrudeFeatures.createInput(coll_m, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_mot.setDistanceExtent(False, adsk.core.ValueInput.createByReal(8.60))\n    ei_mot.participantBodies = [base]\n    root.features.extrudeFeatures.add(ei_mot)\n\n    # 4. Rear +X I/O Terminal Box (X=36..54, Y=-22..22, Z=-78..-52)\n    sk_io = root.sketches.add(pl_78)\n    sk_io.name = 'J1_IO_Box_Body'\n    sk_io.sketchCurves.sketchLines.addTwoPointRectangle(adsk.core.Point3D.create(3.60, -2.20, 0), adsk.core.Point3D.create(5.40, 2.20, 0))\n    ei_io = root.features.extrudeFeatures.createInput(sk_io.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei_io.setDistanceExtent(False, adsk.core.ValueInput.createByReal(2.60))\n    ei_io.participantBodies = [base]\n    root.features.extrudeFeatures.add(ei_io)\n\n    pi_54 = root.constructionPlanes.createInput()\n    pi_54.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(5.40))\n    pl_54 = root.constructionPlanes.add(pi_54)\n    sk_port = root.sketches.add(pl_54)\n    sk_port.name = 'J1_IO_Ports'\n    m_inv = sk_port.transform.copy()\n    m_inv.invert()\n    def _pt_io(y_cm, z_cm):\n        p = adsk.core.Point3D.create(5.40, y_cm, z_cm)\n        p.transformBy(m_inv)\n        return p\n    sk_port.sketchCurves.sketchCircles.addByCenterRadius(_pt_io(-1.20, -6.50), 0.60)\n    sk_port.sketchCurves.sketchCircles.addByCenterRadius(_pt_io(1.20, -6.50), 0.50)\n    p1 = _pt_io(-0.55, -7.20)\n    p2 = _pt_io(0.55, -6.50)\n    sk_port.sketchCurves.sketchLines.addTwoPointRectangle(p1, p2)\n    coll_p = adsk.core.ObjectCollection.create()\n    for p in sk_port.profiles:\n        coll_p.add(p)\n    n_vec = pl_54.geometry.normal\n    sign = -1.0 if n_vec.x > 0 else 1.0\n    ei_p = root.features.extrudeFeatures.createInput(coll_p, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_p.setDistanceExtent(False, adsk.core.ValueInput.createByReal(sign * 2.20))\n    ei_p.participantBodies = [base]\n    root.features.extrudeFeatures.add(ei_p)\n\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('j1_step7_flared_pedestal_ok')\n",
+      "tips": [
+        "ESP32 + CAN 트랜시버 보드를 하단 Ø74×30 mm 공간에 넣으면 후면 I/O 박스에서 24V와 USB선만 깔끔히 나옵니다."
+      ]
+    },
+    {
+      "id": "j1-8-pedestal-bulkhead-wall",
+      "index": 7,
+      "title": "모터 격벽 & 기어 챔버 외벽",
+      "conceptWhy": "Z=0~5.8 격벽으로 J1 모터를 먼저 고정하고, Z=5.8~14.8 기어 외벽(Ø76/Ø57.6)에 상부 커버용 M3 인서트 6홀을 가공합니다.",
+      "actionKorean": "베이스 윗면에 격벽(+5.8)·볼트홈·기어외벽(+9.0)·인서트 6홀을 만드세요.",
+      "menuPath": "Z=0 격벽(+5.8) → Z=5.8 볼트홈 컷 → 기어벽(+9.0) → Z=14.8 인서트 6홀 컷",
+      "englishTerm": "J1 Motor Bulkhead & Gear Chamber Rim",
+      "shortcut": "C → E",
+      "targetValues": [
+        {
+          "label": "격벽 · 볼트홈",
+          "value": "Ø76×5.8(Ø22.6) · 4×Ø3.4+Ø6×2.3@±15.5"
+        },
+        {
+          "label": "기어벽 · 인서트",
+          "value": "Ø76/Ø57.6×9.0 · 12시(0,+33.4) 6×Ø4.0×7"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "label": "모터 격벽(Z=0~5.8) 및 카운터보어 4개"
+        },
+        {
+          "id": "c2",
+          "label": "기어 외벽(Z=5.8~14.8) 및 12시 기준 인서트 6홀"
+        }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [
+          0,
+          33.4,
+          14.8
+        ],
+        "label": "J1 기어 외벽 & M3 인서트 6홀",
+        "sublabel": "12시 (0, +33.4) 시작 60° 간격"
+      },
+      "toolbarHint": {
+        "zone": "solid_extrude",
+        "label": "돌출 (접합 / 잘라내기)",
+        "relativeXRatio": 0.085
+      },
+      "visibilityPrep": {
+        "show": [
+          "J1_플레어베이스"
+        ],
+        "hide": [
+          "SERVO42D_J1모터",
+          "J1_편심입력캠",
+          "J1_사이클로이드디스크",
+          "J1_출력터렛"
+        ],
+        "reason": "J1_플레어베이스만 켜고 작업해야 모터나 터렛이 같이 잘리지 않습니다."
+      },
+      "operations": [
+        {
+          "id": "op-8-1",
+          "title": "모터 격벽 바닥판(Z=0→5.8) 접합",
+          "tool": "원 + 중심 직사각형(X) + 돌출",
+          "toolPath": "베이스 윗면(Z=0) 클릭 > Ø76/Ø22.6 + 4×Ø3.4@±15.5 → 돌출(+5.8)",
+          "planeOrFace": "J1_플레어베이스 맨 윗면 (Z = 0 mm)",
+          "params": [
+            {
+              "label": "외경 / 보스 홀",
+              "value": "원점 Ø76.0 mm / Ø22.6 mm (파일럿 여유)"
+            },
+            {
+              "label": "모터 볼트 홀 4개",
+              "value": "31×31(X 구성선) (±15.5, ±15.5) Ø3.4 mm"
+            },
+            {
+              "label": "돌출 / 작업",
+              "value": "구멍 5개 제외 면 → +5.8 mm · 접합",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Z=0 → 모터 격벽(+5.8 접합)"
+          },
+          "shortcut": "C → R → E",
+          "operationMode": "접합",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              0,
+              2.9
+            ],
+            "label": "J1 모터 격벽 (Z=0~5.8)",
+            "sublabel": "Ø76/Ø22.6 + 4×Ø3.4"
+          }
+        },
+        {
+          "id": "op-8-2",
+          "title": "모터 볼트 카운터보어 4개 파기 (Z=5.8→3.5)",
+          "tool": "원 + 돌출(잘라내기)",
+          "toolPath": "격벽 윗면(Z=5.8) 클릭 > 4× Ø6.0 → 돌출(-2.3 잘라내기)",
+          "planeOrFace": "방금 만든 격벽 윗면 (Z = 5.8 mm)",
+          "params": [
+            {
+              "label": "위치 / 크기",
+              "value": "(±15.5, ±15.5) 4곳 · Ø6.0 mm · -2.3 mm · 잘라내기",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Z=5.8 → 4×Ø6.0×2.3 컷"
+          },
+          "shortcut": "C → E",
+          "operationMode": "잘라내기",
+          "hardwareRef": "DIN 912 M3×8 소켓 볼트 4개",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              15.5,
+              15.5,
+              5.8
+            ],
+            "label": "M3×8 볼트홈 4개",
+            "sublabel": "Ø6.0 × -2.3 mm 컷"
+          }
+        },
+        {
+          "id": "op-8-3",
+          "title": "기어 챔버 외벽(Z=5.8→14.8) 올리기",
+          "tool": "원 + 돌출",
+          "toolPath": "격벽 윗면(Z=5.8) 클릭 > Ø76/Ø57.6 → 돌출(+9.0 접합)",
+          "planeOrFace": "격벽 윗면 (Z = 5.8 mm)",
+          "params": [
+            {
+              "label": "외경 / 내경 원",
+              "value": "원점 (0,0) Ø76.0 mm / Ø57.6 mm (16핀 외접 +0.8 여유)"
+            },
+            {
+              "label": "돌출 / 작업",
+              "value": "도넛 면만 +9.0 mm (윗면 Z=14.8) · 접합",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Z=5.8 → 외벽 Ø76/Ø57.6 (+9.0)"
+          },
+          "shortcut": "C → E",
+          "operationMode": "접합",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              33.4,
+              0,
+              10.3
+            ],
+            "label": "J1 기어 외벽",
+            "sublabel": "Z = 5.8 → 14.8 mm (+9.0)"
+          }
+        },
+        {
+          "id": "op-8-4",
+          "title": "외벽 상단 M3 인서트 6홀 파기 (12시 기준!)",
+          "tool": "선(X) + 원 + 스케치 원형 패턴 + 돌출(잘라내기)",
+          "toolPath": "외벽 윗면(Z=14.8) 클릭 > 12시(0,+33.4) Ø4.0 → 원형 패턴 6개 → 돌출(-7.0)",
+          "planeOrFace": "기어 챔버 외벽 맨 윗면 (Z = 14.8 mm)",
+          "params": [
+            {
+              "label": "시작 위치 (중요!)",
+              "value": "12시 방향 (+Y) (0, +33.4) (3시 아님!)",
+              "emphasis": "warn"
+            },
+            {
+              "label": "홀 크기 · 깊이",
+              "value": "Ø4.0 mm · 6개 · -7.0 mm (Z=14.8→7.8) · 잘라내기",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "sketch_pattern",
+            "label": "Z=14.8 · 12시(0,+33.4) 6×Ø4 컷"
+          },
+          "shortcut": "L → X → C → E",
+          "operationMode": "잘라내기",
+          "hardwareRef": "M3 황동 열압 인서트 (외경 Ø4.6 × 길이 5.7 mm) 6개",
+          "caution": "12시 (0, +33.4)에서 시작해야 11단계 상부 커버의 볼트 홀 6개와 일치합니다!",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              33.4,
+              14.8
+            ],
+            "label": "M3 인서트 6홀 (12시 시작)",
+            "sublabel": "Ø4.0 × -7.0 mm 컷"
+          }
+        }
+      ],
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 5,
+        "maxBodies": 5,
+        "approxSizeMm": [
+          102.0,
+          96.0,
+          100.8
+        ],
+        "toleranceMm": 5.0
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _outer_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    base = root.bRepBodies.itemByName('J1_플레어베이스') or root.bRepBodies.item(root.bRepBodies.count - 1)\n\n    sk_bh = root.sketches.add(root.xYConstructionPlane)\n    sk_bh.name = 'J1_Bulkhead'\n    sk_bh.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.80)\n    sk_bh.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 1.13)\n    for sx in (-1.55, 1.55):\n        for sy in (-1.55, 1.55):\n            sk_bh.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.17)\n    prof_bh = max((p for p in sk_bh.profiles if p.boundingBox.maxPoint.x > 3.50), key=lambda p: p.areaProperties().area)\n    ei_bh = root.features.extrudeFeatures.createInput(prof_bh, adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei_bh.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.58))\n    ei_bh.participantBodies = [base]\n    root.features.extrudeFeatures.add(ei_bh)\n\n    pi_58 = root.constructionPlanes.createInput()\n    pi_58.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(0.58))\n    pl_58 = root.constructionPlanes.add(pi_58)\n    sk_cb = root.sketches.add(pl_58)\n    sk_cb.name = 'J1_Motor_Cbores'\n    for sx in (-1.55, 1.55):\n        for sy in (-1.55, 1.55):\n            sk_cb.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.30)\n    coll_cb = adsk.core.ObjectCollection.create()\n    for p in sk_cb.profiles:\n        coll_cb.add(p)\n    ei_cb = root.features.extrudeFeatures.createInput(coll_cb, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_cb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.23))\n    ei_cb.participantBodies = [base]\n    root.features.extrudeFeatures.add(ei_cb)\n\n    sk_gw = root.sketches.add(pl_58)\n    sk_gw.name = 'J1_Gear_Wall'\n    sk_gw.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.80)\n    sk_gw.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.88)\n    ei_gw = root.features.extrudeFeatures.createInput(_outer_profile(sk_gw), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei_gw.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.90))\n    ei_gw.participantBodies = [base]\n    root.features.extrudeFeatures.add(ei_gw)\n\n    pi_148 = root.constructionPlanes.createInput()\n    pi_148.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(1.48))\n    pl_148 = root.constructionPlanes.add(pi_148)\n    sk_ins = root.sketches.add(pl_148)\n    sk_ins.name = 'J1_Rim_6xM3_Inserts'\n    for k in range(6):\n        ang = math.radians(30.0 + 60.0 * k)\n        sk_ins.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.34 * math.cos(ang), 3.34 * math.sin(ang), 0), 0.20)\n    coll_ins = adsk.core.ObjectCollection.create()\n    for p in sk_ins.profiles:\n        coll_ins.add(p)\n    ei_ins = root.features.extrudeFeatures.createInput(coll_ins, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_ins.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.70))\n    ei_ins.participantBodies = [base]\n    root.features.extrudeFeatures.add(ei_ins)\n\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('j1_step8_bulkhead_wall_ok')\n",
+      "tips": [
+        "1차로 M3×8 볼트 4개로 J1 모터를 격벽에 먼저 고정한 뒤, 디스크를 넣고 상부 커버를 덮습니다."
+      ]
+    },
+    {
+      "id": "j1-9-ring-pin-shoulders",
+      "index": 8,
+      "title": "16개 링베어링 단턱 & 핀홈",
+      "conceptWhy": "R=25.5 mm 원주 16곳에 MR52ZZ 내륜만 받치는 Ø3.4×0.5 단턱과 Ø2.08 평행핀 하부 소켓을 가공합니다.",
+      "actionKorean": "바닥(Z=5.8) R=25.5 16곳에 Ø3.4 단턱(+0.5)·Ø2.08 홈을 파세요.",
+      "menuPath": "Z=5.8 (+25.5,0) 단턱(+0.5) → 핀홈(-2.6) → 3D 원형 패턴(피처) 16개",
+      "englishTerm": "16x Bearing Shoulders & Pin Sockets",
+      "shortcut": "C → E",
+      "targetValues": [
+        {
+          "label": "내륜 단턱",
+          "value": "3시(+25.5,0) Ø3.4 × +0.5 mm (Z=6.3)"
+        },
+        {
+          "label": "핀홈 · 패턴",
+          "value": "Ø2.08 × -2.6 mm (Z=3.7) · 피처 패턴 16개"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "label": "16개 Ø3.4 베어링 내륜 단턱 생성"
+        },
+        {
+          "id": "c2",
+          "label": "16개 Ø2.08 평행핀 하부 소켓 컷"
+        }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [
+          25.5,
+          0,
+          6.3
+        ],
+        "label": "16× 링베어링 단턱 (+25.5, 0)",
+        "sublabel": "3시 시작 · 3D 피처 패턴 16개"
+      },
+      "toolbarHint": {
+        "zone": "solid_pattern",
+        "label": "돌출 + 3D 원형 패턴 16개",
+        "relativeXRatio": 0.175
+      },
+      "visibilityPrep": {
+        "show": [
+          "J1_플레어베이스"
+        ],
+        "hide": [
+          "SERVO42D_J1모터",
+          "J1_편심입력캠",
+          "J1_사이클로이드디스크",
+          "J1_출력터렛"
+        ],
+        "reason": "J1_플레어베이스만 켜두고 바닥 단턱과 핀 소켓을 파세요."
+      },
+      "operations": [
+        {
+          "id": "op-9-1",
+          "title": "(+25.5, 0) 위치에 베어링 내륜 단턱 1개",
+          "tool": "원 + 돌출",
+          "toolPath": "챔버 바닥(Z=5.8) 클릭 > 원(C) → 돌출(E)",
+          "planeOrFace": "기어 챔버 내부 바닥면 (Z = 5.8 mm)",
+          "params": [
+            {
+              "label": "중심 / 크기",
+              "value": "3시 (+25.5, 0) · Ø3.4 mm · +0.5 mm (Z=6.3) · 접합",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Z=5.8 (+25.5,0) → Ø3.4 (+0.5)"
+          },
+          "shortcut": "C → E",
+          "operationMode": "접합",
+          "hardwareRef": "MR52ZZ (2×5×2.5) 내륜 받침턱",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              25.5,
+              0,
+              6.05
+            ],
+            "label": "단턱 1번 (+25.5, 0)",
+            "sublabel": "3시 방향 시작 필수"
+          }
+        },
+        {
+          "id": "op-9-2",
+          "title": "단턱 윗면 중앙에 평행핀 소켓 1개 파기",
+          "tool": "원 + 돌출(잘라내기)",
+          "toolPath": "단턱 윗면(Z=6.3) 클릭 > 원(C) → 돌출(잘라내기)",
+          "planeOrFace": "방금 만든 단턱 윗면 (Z = 6.3 mm)",
+          "params": [
+            {
+              "label": "중심 / 크기",
+              "value": "(+25.5, 0) · Ø2.08 mm · -2.6 mm (Z=3.7) · 잘라내기",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Z=6.3 → Ø2.08×2.6 컷"
+          },
+          "shortcut": "C → E",
+          "operationMode": "잘라내기",
+          "hardwareRef": "ISO 2338 Ø2.0 × 12 mm 평행핀 하단 압입 소켓",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              25.5,
+              0,
+              6.3
+            ],
+            "label": "핀 소켓 1번 (+25.5, 0)",
+            "sublabel": "Ø2.08 × -2.6 mm 컷"
+          }
+        },
+        {
+          "id": "op-9-3",
+          "title": "3D 원형 패턴으로 단턱+핀홈 16개 복제",
+          "tool": "원형 패턴 (Circular Pattern)",
+          "toolPath": "솔리드 > 작성 > 패턴 > 원형 패턴",
+          "planeOrFace": "3D 솔리드 피처 패턴 (Z축 중심)",
+          "params": [
+            {
+              "label": "객체 유형",
+              "value": "반드시 '피처(Features)' 선택!",
+              "emphasis": "warn"
+            },
+            {
+              "label": "객체 · 축 · 수량",
+              "value": "단턱 돌출 + 핀홈 컷 2개 · Z축 · 16개",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_pattern",
+            "label": "작성 > 원형 패턴 (피처 · 16개)"
+          },
+          "operationMode": "유형: 피처",
+          "caution": "객체 유형이 '본체'이면 베이스 전체가 16개 복제됩니다. 꼭 '피처(Features)'로 바꾸세요.",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              25.5,
+              0,
+              6.3
+            ],
+            "label": "16개 원형 패턴 복제",
+            "sublabel": "객체 유형 = 피처(Features)"
+          }
+        }
+      ],
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 5,
+        "maxBodies": 5,
+        "approxSizeMm": [
+          102.0,
+          96.0,
+          100.8
+        ],
+        "minFaces": 42,
+        "toleranceMm": 5.0
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    base = root.bRepBodies.itemByName('J1_플레어베이스') or root.bRepBodies.item(root.bRepBodies.count - 1)\n\n    pi_58 = root.constructionPlanes.createInput()\n    pi_58.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(0.58))\n    pl_58 = root.constructionPlanes.add(pi_58)\n    sk_sh = root.sketches.add(pl_58)\n    sk_sh.name = 'J1_Ring_16_Shoulders'\n    for k in range(16):\n        ang = 2.0 * math.pi * k / 16.0\n        sk_sh.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(2.55 * math.cos(ang), 2.55 * math.sin(ang), 0), 0.17)\n    coll_sh = adsk.core.ObjectCollection.create()\n    for p in sk_sh.profiles:\n        coll_sh.add(p)\n    ei_sh = root.features.extrudeFeatures.createInput(coll_sh, adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei_sh.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.05))\n    ei_sh.participantBodies = [base]\n    root.features.extrudeFeatures.add(ei_sh)\n\n    pi_63 = root.constructionPlanes.createInput()\n    pi_63.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(0.63))\n    pl_63 = root.constructionPlanes.add(pi_63)\n    sk_sk = root.sketches.add(pl_63)\n    sk_sk.name = 'J1_Ring_16_Sockets'\n    for k in range(16):\n        ang = 2.0 * math.pi * k / 16.0\n        sk_sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(2.55 * math.cos(ang), 2.55 * math.sin(ang), 0), 0.104)\n    coll_sk = adsk.core.ObjectCollection.create()\n    for p in sk_sk.profiles:\n        coll_sk.add(p)\n    ei_sk = root.features.extrudeFeatures.createInput(coll_sk, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_sk.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.26))\n    ei_sk.participantBodies = [base]\n    root.features.extrudeFeatures.add(ei_sk)\n\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('j1_step9_ring_shoulders_ok')\n",
+      "tips": [
+        "(+25.5, 0)에 1세트만 만들고 3D 원형 패턴으로 16개 복제하면 빠릅니다."
+      ]
+    },
+    {
+      "id": "j1-10-hardware-bearings",
+      "index": 9,
+      "title": "16조 링베어링 & 6706ZZ 세트",
+      "conceptWhy": "별도 구성요소에 Ø2×12 철핀 16개, 3열 MR52ZZ 48개, 2열 6706ZZ 주축 베어링을 배치해 STL 출력물과 철물을 분리합니다.",
+      "actionKorean": "새 구성요소에 16개 Ø2×12 핀·MR52ZZ 스택과 6706ZZ를 배치하세요.",
+      "menuPath": "새 구성요소 > 링 핀·MR52ZZ 16조 & 6706ZZ 2열 (시범 권장)",
+      "englishTerm": "16x Ring Pin/MR52ZZ & Dual 6706ZZ Set",
+      "shortcut": "시범 실행 권장",
+      "targetValues": [
+        {
+          "label": "링 핀 · 롤러",
+          "value": "16× Ø2×12(Z=4~16) · 3×MR52ZZ(Z=6.35~13.85)"
+        },
+        {
+          "label": "주축 베어링",
+          "value": "2× 6706ZZ (Ø30.1~Ø37 · Z=17.65~25.55)"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "label": "J1_링베어링_하드웨어_세트 구성요소 생성"
+        },
+        {
+          "id": "c2",
+          "label": "16조 핀·롤러 및 6706ZZ 배치 확인"
+        }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [
+          25.5,
+          0,
+          10.1
+        ],
+        "label": "16조 MR52ZZ & 2열 6706ZZ",
+        "sublabel": "하단 [시범] 버튼으로 일괄 생성"
+      },
+      "toolbarHint": {
+        "zone": "custom",
+        "label": "하단 [시범] 버튼 실행",
+        "relativeXRatio": 0.25
+      },
+      "operations": [
+        {
+          "id": "op-10-1",
+          "title": "J1 링베어링·철핀 세트 구성요소 생성 ([시범] 권장)",
+          "tool": "새 구성요소 + 돌출",
+          "toolPath": "하단 독 [시범] 버튼 클릭 (또는 새 구성요소 'J1_링베어링_하드웨어_세트')",
+          "planeOrFace": "별도 구성요소 (Z = 4.0 / 6.35 / 17.65 mm)",
+          "params": [
+            {
+              "label": "16× 평행핀",
+              "value": "Ø2.0 × 12.0 mm (Z=4.0~16.0) @ R=25.5(3시 시작)"
+            },
+            {
+              "label": "48× MR52ZZ 스택",
+              "value": "Ø5.0/Ø2.1 × 7.5 mm (Z=6.35~13.85 · 핀당 3열)"
+            },
+            {
+              "label": "2× 6706ZZ 베어링",
+              "value": "Ø37.0/Ø30.1 × 7.9 mm (Z=17.65~25.55)",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "custom",
+            "label": "하단 [시범]으로 일괄 생성"
+          },
+          "shortcut": "하단 [시범] 권장",
+          "hardwareRef": "ISO 2338 Ø2×12 핀 16개 · MR52ZZ 48개 · 6706ZZ 2개",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              25.5,
+              0,
+              10.1
+            ],
+            "label": "J1 하드웨어 세트 일괄 생성",
+            "sublabel": "시범 클릭 시 16조 자동 배치"
+          }
+        }
+      ],
+      "verify": {
+        "kind": "timeline_feature",
+        "featureTypeIncludes": "Occurrence",
+        "minCount": 1,
+        "expectedCommandIds": [
+          "FusionCreateNewCompCmd",
+          "Extrude"
+        ]
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _outer_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())\n    comp = occ.component\n    comp.name = 'J1_링베어링_하드웨어_세트'\n\n    pi_p = comp.constructionPlanes.createInput()\n    pi_p.setByOffset(comp.xYConstructionPlane, adsk.core.ValueInput.createByReal(0.40))\n    pl_p = comp.constructionPlanes.add(pi_p)\n    sk_p = comp.sketches.add(pl_p)\n    sk_p.name = 'J1_Pins_2x12'\n    for k in range(16):\n        ang = 2.0 * math.pi * k / 16.0\n        sk_p.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(2.55 * math.cos(ang), 2.55 * math.sin(ang), 0), 0.10)\n    coll_p = adsk.core.ObjectCollection.create()\n    for p in sk_p.profiles:\n        coll_p.add(p)\n    comp.features.extrudeFeatures.addSimple(coll_p, adsk.core.ValueInput.createByReal(1.20), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n\n    pi_b = comp.constructionPlanes.createInput()\n    pi_b.setByOffset(comp.xYConstructionPlane, adsk.core.ValueInput.createByReal(0.635))\n    pl_b = comp.constructionPlanes.add(pi_b)\n    sk_b = comp.sketches.add(pl_b)\n    sk_b.name = 'J1_MR52ZZ_3Row'\n    for k in range(16):\n        ang = 2.0 * math.pi * k / 16.0\n        cx, cy = 2.55 * math.cos(ang), 2.55 * math.sin(ang)\n        sk_b.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), 0.25)\n        sk_b.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), 0.105)\n    coll_b = adsk.core.ObjectCollection.create()\n    for p in sk_b.profiles:\n        if p.areaProperties().area > 0.08:\n            coll_b.add(p)\n    comp.features.extrudeFeatures.addSimple(coll_b, adsk.core.ValueInput.createByReal(0.75), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n\n    pi_o = comp.constructionPlanes.createInput()\n    pi_o.setByOffset(comp.xYConstructionPlane, adsk.core.ValueInput.createByReal(1.765))\n    pl_o = comp.constructionPlanes.add(pi_o)\n    sk_o = comp.sketches.add(pl_o)\n    sk_o.name = 'J1_Dual_6706ZZ'\n    sk_o.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 1.85)\n    sk_o.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 1.505)\n    ext_o = comp.features.extrudeFeatures.addSimple(_outer_profile(sk_o), adsk.core.ValueInput.createByReal(0.79), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    ext_o.bodies.item(0).name = 'J1_주축베어링_2x6706ZZ'\n\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('j1_step10_hardware_ok')\n",
+      "tips": [
+        "하드웨어 구성요소를 분리해두면 STL 내보내기 시 3D 출력물만 골라 저장할 수 있습니다."
+      ]
+    },
+    {
+      "id": "j1-11-cover-orange-ring",
+      "index": 10,
+      "title": "상부 커버 & 스커트 오렌지 링",
+      "conceptWhy": "Anti-Pullout 내측 걸림턱(Ø33.4) 상부 커버와 레퍼런스 베이스의 시그니처 오렌지 목 링을 완성합니다.",
+      "actionKorean": "Z=14.8에 상부 커버(내측포켓·핀홈)와 Z=20.6 오렌지 링을 돌출하세요.",
+      "menuPath": "Z=14.8 커버 외피(+5.6/+7.4) → 하면 포켓·핀홈·볼트홈 컷 → Z=20.6 오렌지 링",
+      "englishTerm": "J1 Upper Cover & Orange Collar Ring",
+      "shortcut": "C → E",
+      "targetValues": [
+        {
+          "label": "상부 커버",
+          "value": "Z=14.8~27.8 · 내측Ø37.15×11 · 천장Ø33.4"
+        },
+        {
+          "label": "오렌지 링",
+          "value": "Z=20.6 · Ø76.0/Ø68.3 · +7.0 mm (새 본체)"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "label": "J1_상부커버 외피 및 내측 6706ZZ 포켓·16핀홈"
+        },
+        {
+          "id": "c2",
+          "label": "J1_오렌지링 (Z=20.6~27.6) 새 본체 생성"
+        }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [
+          0,
+          38,
+          24.1
+        ],
+        "label": "J1 상부 커버 & 오렌지 링",
+        "sublabel": "볼트 머리를 가리는 코봇 링"
+      },
+      "toolbarHint": {
+        "zone": "solid_extrude",
+        "label": "작성 > 돌출 (새 본체 / 컷)",
+        "relativeXRatio": 0.085
+      },
+      "visibilityPrep": {
+        "hide": [
+          "J1_플레어베이스",
+          "J1_출력터렛",
+          "J1_링베어링_하드웨어_세트",
+          "SERVO42D_J1모터",
+          "J1_편심입력캠",
+          "J1_사이클로이드디스크"
+        ],
+        "reason": "커버 내측 포켓과 핀홈을 팔 때 기존 본체가 같이 잘리지 않도록 모두 숨기세요."
+      },
+      "operations": [
+        {
+          "id": "op-11-1",
+          "title": "상부 커버 2단 외피 돌출 (Z=14.8→27.8)",
+          "tool": "간격띄우기 평면 + 원 + 돌출",
+          "toolPath": "Z=14.8 하단 플랜지(새 본체) → Z=20.4 윗면 상단 목(접합)",
+          "planeOrFace": "1단 Z=14.8 간격띄우기 평면 → 2단 Z=20.4 윗면 클릭",
+          "params": [
+            {
+              "label": "1단 하단 플랜지",
+              "value": "Ø76.0/Ø33.4 + 12시(0,+33.4) 6×Ø3.4 · +5.6 mm (새 본체 'J1_상부커버')"
+            },
+            {
+              "label": "2단 상단 목",
+              "value": "Z=20.4 윗면 · Ø68.0/Ø33.4 · +7.4 mm (윗면 Z=27.8) · 접합",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Z=14.8 커버 외피(+5.6 / +7.4)"
+          },
+          "shortcut": "C → E",
+          "operationMode": "새 본체→접합",
+          "caution": "6개 볼트 홀(Ø3.4)은 8단계 인서트와 똑같이 12시 방향(0, +33.4)에서 시작하세요.",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              33.4,
+              20
+            ],
+            "label": "J1_상부커버 외피",
+            "sublabel": "Ø76(+5.6) → Ø68(+7.4)"
+          }
+        },
+        {
+          "id": "op-11-2",
+          "title": "커버 하면 6706ZZ 포켓 · 16핀홈 · 볼트홈 가공",
+          "tool": "원 + 돌출(잘라내기)",
+          "toolPath": "하면(Z=14.8) 포켓·핀홈 컷 → Z=20.4 턱 볼트홈 컷",
+          "planeOrFace": "하면 Z=14.8 바닥면 (+Z 위쪽 컷) · 턱 Z=20.4 (-Z 아래쪽 컷)",
+          "params": [
+            {
+              "label": "하면 6706ZZ 포켓",
+              "value": "Z=14.8 · 원점 Ø37.15 × 위로 +11.0 mm (천장 2 mm 남김)",
+              "emphasis": "primary"
+            },
+            {
+              "label": "하면 16× 핀홈",
+              "value": "Z=14.8 · 3시(+25.5,0) 16× Ø2.08 × 위로 +1.5 mm 컷"
+            },
+            {
+              "label": "Z=20.4 턱 볼트홈",
+              "value": "12시(0,+33.4) 6× Ø6.0 × 아래 -2.5 mm 컷 (M3×10용)"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "하면 포켓(+11)·핀홈(+1.5)·볼트홈"
+          },
+          "shortcut": "C → E",
+          "operationMode": "잘라내기",
+          "hardwareRef": "2×6706ZZ · M3×10 볼트 6개 · 16개 Ø2×12 핀 상단 지지",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              0,
+              20
+            ],
+            "label": "내측 6706ZZ 포켓 & 핀홈",
+            "sublabel": "천장 2 mm Ø33.4 걸림턱"
+          }
+        },
+        {
+          "id": "op-11-3",
+          "title": "시그니처 오렌지 포인트 링(Ø76) 돌출",
+          "tool": "간격띄우기 평면 + 원 + 돌출",
+          "toolPath": "Z=20.6 평면 → Ø76.0 / Ø68.3 도넛 → 돌출(+7.0 새 본체)",
+          "planeOrFace": "XY 평면에서 위로 +20.6 mm 간격띄우기 평면 (Z = 20.6 mm)",
+          "params": [
+            {
+              "label": "외경 / 내경 원",
+              "value": "원점 (0,0) Ø76.0 mm / Ø68.3 mm"
+            },
+            {
+              "label": "돌출 / 작업",
+              "value": "도넛 면만 +7.0 mm (Z=20.6~27.6) · 새 본체 ('J1_오렌지링')",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Z=20.6 → J1_오렌지링(+7.0)"
+          },
+          "shortcut": "C → E",
+          "operationMode": "새 본체",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              36,
+              24.1
+            ],
+            "label": "J1_오렌지링 (Ø76/Ø68.3)",
+            "sublabel": "Z = 20.6 ~ 27.6 mm"
+          }
+        }
+      ],
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 7,
+        "maxBodies": 7,
+        "approxSizeMm": [
+          76.0,
+          76.0,
+          7.0
+        ],
+        "toleranceMm": 4.5
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _outer_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n\n    pi_148 = root.constructionPlanes.createInput()\n    pi_148.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(1.48))\n    pl_148 = root.constructionPlanes.add(pi_148)\n    sk_c1 = root.sketches.add(pl_148)\n    sk_c1.name = 'J1_Cover_Lower'\n    sk_c1.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.80)\n    sk_c1.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 1.67)\n    for k in range(6):\n        ang = math.radians(30.0 + 60.0 * k)\n        sk_c1.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.34 * math.cos(ang), 3.34 * math.sin(ang), 0), 0.17)\n    prof_c1 = max((p for p in sk_c1.profiles if p.boundingBox.maxPoint.x > 3.50), key=lambda p: p.areaProperties().area)\n    ext_c1 = root.features.extrudeFeatures.addSimple(prof_c1, adsk.core.ValueInput.createByReal(0.56), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    cover = ext_c1.bodies.item(0)\n    cover.name = 'J1_상부커버'\n\n    pi_204 = root.constructionPlanes.createInput()\n    pi_204.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(2.04))\n    pl_204 = root.constructionPlanes.add(pi_204)\n    sk_c2 = root.sketches.add(pl_204)\n    sk_c2.name = 'J1_Cover_Neck'\n    sk_c2.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.40)\n    sk_c2.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 1.67)\n    ei_c2 = root.features.extrudeFeatures.createInput(_outer_profile(sk_c2), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei_c2.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.74))\n    ei_c2.participantBodies = [cover]\n    root.features.extrudeFeatures.add(ei_c2)\n\n    sk_pk = root.sketches.add(pl_148)\n    sk_pk.name = 'J1_Cover_6706_Pocket'\n    sk_pk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 1.8575)\n    ei_pk = root.features.extrudeFeatures.createInput(sk_pk.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_pk.setDistanceExtent(False, adsk.core.ValueInput.createByReal(1.10))\n    ei_pk.participantBodies = [cover]\n    root.features.extrudeFeatures.add(ei_pk)\n\n    sk_up = root.sketches.add(pl_148)\n    sk_up.name = 'J1_Cover_16_PinSockets'\n    for k in range(16):\n        ang = 2.0 * math.pi * k / 16.0\n        sk_up.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(2.55 * math.cos(ang), 2.55 * math.sin(ang), 0), 0.104)\n    coll_up = adsk.core.ObjectCollection.create()\n    for p in sk_up.profiles:\n        coll_up.add(p)\n    ei_up = root.features.extrudeFeatures.createInput(coll_up, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_up.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.15))\n    ei_up.participantBodies = [cover]\n    root.features.extrudeFeatures.add(ei_up)\n\n    sk_ccb = root.sketches.add(pl_204)\n    sk_ccb.name = 'J1_Cover_Cbores'\n    for k in range(6):\n        ang = math.radians(30.0 + 60.0 * k)\n        sk_ccb.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.34 * math.cos(ang), 3.34 * math.sin(ang), 0), 0.30)\n    coll_ccb = adsk.core.ObjectCollection.create()\n    for p in sk_ccb.profiles:\n        coll_ccb.add(p)\n    ei_ccb = root.features.extrudeFeatures.createInput(coll_ccb, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_ccb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.25))\n    ei_ccb.participantBodies = [cover]\n    root.features.extrudeFeatures.add(ei_ccb)\n\n    pi_206 = root.constructionPlanes.createInput()\n    pi_206.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(2.06))\n    pl_206 = root.constructionPlanes.add(pi_206)\n    sk_or = root.sketches.add(pl_206)\n    sk_or.name = 'J1_Orange_Ring'\n    sk_or.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.80)\n    sk_or.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.415)\n    ext_or = root.features.extrudeFeatures.addSimple(_outer_profile(sk_or), adsk.core.ValueInput.createByReal(0.70), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    ext_or.bodies.item(0).name = 'J1_오렌지링'\n\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('j1_step11_cover_orange_ok')\n",
+      "tips": [
+        "상부 커버를 3D 출력할 때는 윗면(Z=27.8)이 베드에 닿게 뒤집으면 서포트 없이 깔끔히 나옵니다."
+      ]
+    },
+    {
+      "id": "j1-12-desk-c-clamp",
+      "index": 11,
+      "title": "책상 고정 C-클램프 & M8 너트트랩",
+      "conceptWhy": "레퍼런스 사진 하단의 검은색 데스크 C-클램프를 재현합니다. 두께 15~45 mm 책상 상판을 M8 조임 볼트 + 내장 육각 너트 트랩으로 단단히 물립니다.",
+      "actionKorean": "Z=-86.2 아래에 96×96 상판·등뼈·하부 턱(C자)과 M8 너트 트랩을 만드세요.",
+      "menuPath": "Z=-86.2 상판(새 본체) → 등뼈·하부턱(접합) → M8 홀·외접 폴리곤 컷",
+      "englishTerm": "Desk C-Clamp & M8 Hex Nut Trap",
+      "shortcut": "R → E",
+      "targetValues": [
+        {
+          "label": "C-클램프 치수",
+          "value": "상판 96×96×10 · 등뼈(-59.8) · 하부턱(유효 45.8mm)"
+        },
+        {
+          "label": "M8 너트 트랩",
+          "value": "(-6,0) Ø8.6 관통 + 외접 6각(반지름 6.6)×7 mm"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "label": "데스크_C클램프 C자 본체(Z=-156~-86.2)"
+        },
+        {
+          "id": "c2",
+          "label": "M3 인서트 4홀 및 M8 볼트·육각 너트 트랩"
+        }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [
+          -6,
+          0,
+          -142
+        ],
+        "label": "데스크 C-클램프 & M8 너트 트랩",
+        "sublabel": "책상 두께 최대 45.8 mm 대응"
+      },
+      "toolbarHint": {
+        "zone": "construct_plane",
+        "label": "C-클램프 + 외접 폴리곤 너트트랩",
+        "relativeXRatio": 0.42
+      },
+      "visibilityPrep": {
+        "hide": [
+          "J1_플레어베이스",
+          "J1_출력터렛",
+          "J1_상부커버",
+          "J1_오렌지링",
+          "J1_링베어링_하드웨어_세트",
+          "SERVO42D_J1모터",
+          "J1_편심입력캠",
+          "J1_사이클로이드디스크"
+        ],
+        "reason": "기존 본체를 숨겨야 클램프 상판 인서트와 M8 관통 홀 작업 시 베이스가 잘리지 않습니다."
+      },
+      "operations": [
+        {
+          "id": "op-12-1",
+          "title": "클램프 상판(Z=-86.2→-96.2) & M3 인서트 4홀",
+          "tool": "간격띄우기 평면 + 중심 직사각형 + 돌출",
+          "toolPath": "Z=-86.2 평면 96×96(모따기8) -10.0 mm(새 본체) → 4×Ø4.0×-7.0 컷",
+          "planeOrFace": "XY 평면에서 아래로 -86.2 mm 간격띄우기 평면 (Z = -86.2 mm)",
+          "params": [
+            {
+              "label": "상판 / 돌출",
+              "value": "96×96(모따기8) · -10.0 mm (Z=-96.2~-86.2) · 새 본체 ('데스크_C클램프')"
+            },
+            {
+              "label": "인서트 4홀",
+              "value": "(±38, ±38) 4× Ø4.0 × -7.0 mm 컷 (베이스 플랜지 체결용)",
+              "emphasis": "primary"
+            },
+            {
+              "label": "배선 슬롯",
+              "value": "원점 중심 24×16 mm 관통 컷 (필요 시 하부 케이블 인출)"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "construct_plane",
+            "label": "Z=-86.2 → 상판(-10) + 인서트 4홀"
+          },
+          "shortcut": "R → E",
+          "operationMode": "새 본체→잘라내기",
+          "hardwareRef": "M3 황동 열압 인서트 (Ø4.6×5.7) 4개",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              0,
+              -91.2
+            ],
+            "label": "클램프 상판 (Z=-96.2~-86.2)",
+            "sublabel": "베이스와 0.2 mm 조립 간극"
+          }
+        },
+        {
+          "id": "op-12-2",
+          "title": "-X 등뼈(-59.8 mm) & 하부 조임 턱(14 mm) 접합",
+          "tool": "2점 직사각형 + 돌출",
+          "toolPath": "상판 바닥(Z=-96.2) 등뼈(-59.8) → 하부 끝면(Z=-156) 턱(+14)",
+          "planeOrFace": "상판 바닥면 Z=-96.2 → 등뼈 바닥면 Z=-156.0",
+          "params": [
+            {
+              "label": "수직 등뼈",
+              "value": "Z=-96.2 바닥 · X=-48~-30(폭18), Y=-36~+36(72) · 아래 -59.8 mm (Z=-156) 접합"
+            },
+            {
+              "label": "하부 조임 턱",
+              "value": "Z=-156 바닥 · X=-48~+18(길이66), Y=-36~+36 · 위 +14.0 mm (Z=-142) 접합",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Z=-96.2 등뼈(-59.8) · 하부 턱(+14)"
+          },
+          "shortcut": "R → E",
+          "operationMode": "접합",
+          "caution": "책상 상판이 들어가는 유효 높이는 45.8 mm(Z=-142 ~ -96.2)입니다.",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              -39,
+              0,
+              -126
+            ],
+            "label": "C자 등뼈 & 하부 조임 턱",
+            "sublabel": "유효 물림 간격 45.8 mm"
+          }
+        },
+        {
+          "id": "op-12-3",
+          "title": "하부 턱에 M8 볼트 홀 & 육각 너트 트랩 파기",
+          "tool": "원 + 외접 폴리곤 + 돌출(잘라내기)",
+          "toolPath": "하부 턱 윗면(Z=-142) > Ø8.6 관통 컷 → 작성 > 폴리곤 > 외접 폴리곤 컷",
+          "planeOrFace": "하부 조임 턱 윗면 (Z = -142.0 mm)",
+          "params": [
+            {
+              "label": "볼트 관통 홀",
+              "value": "중심 (-6.0, 0) · Ø8.6 mm · 아래 -14.0 mm 관통 컷"
+            },
+            {
+              "label": "육각 너트 트랩",
+              "value": "작성 > 폴리곤 > 외접 폴리곤(6변, 반지름 6.60 mm = 이면폭 13.2) · -7.0 mm 컷",
+              "emphasis": "warn"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Z=-142 · Ø8.6 관통 + 외접폴리곤(R6.6)"
+          },
+          "shortcut": "C → E",
+          "operationMode": "잘라내기",
+          "hardwareRef": "M8 × 70 mm 볼트 + M8 육각 너트(이면폭 13 mm) + M8 손잡이 노브",
+          "caution": "반드시 '내접 폴리곤'이 아닌 [외접 폴리곤]을 선택하고 반지름 6.60 mm를 넣어야 M8 너트가 정확히 들어갑니다!",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              -6,
+              0,
+              -142
+            ],
+            "label": "M8 볼트 & 육각 너트 트랩",
+            "sublabel": "(-6, 0) · 외접 6각 반지름 6.6 mm"
+          }
+        }
+      ],
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 8,
+        "maxBodies": 8,
+        "approxSizeMm": [
+          96.0,
+          96.0,
+          69.8
+        ],
+        "toleranceMm": 4.5
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _add_chamfered_sq(sk, half, ch):\n    d = half - ch\n    pts = [(d, -half), (half, -d), (half, d), (d, half), (-d, half), (-half, d), (-half, -d), (-d, -half)]\n    lines = sk.sketchCurves.sketchLines\n    for i in range(8):\n        x1, y1 = pts[i]\n        x2, y2 = pts[(i + 1) % 8]\n        lines.addByTwoPoints(adsk.core.Point3D.create(x1, y1, 0), adsk.core.Point3D.create(x2, y2, 0))\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n\n    pi_top = root.constructionPlanes.createInput()\n    pi_top.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(-8.62))\n    pl_top = root.constructionPlanes.add(pi_top)\n    sk_top = root.sketches.add(pl_top)\n    sk_top.name = 'Clamp_Top_Plate'\n    _add_chamfered_sq(sk_top, 4.80, 0.80)\n    for sx in (-3.80, 3.80):\n        for sy in (-3.80, 3.80):\n            sk_top.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.20)\n    prof_top = max(sk_top.profiles, key=lambda p: p.areaProperties().area)\n    ext_top = root.features.extrudeFeatures.addSimple(prof_top, adsk.core.ValueInput.createByReal(-1.00), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    clamp = ext_top.bodies.item(0)\n    clamp.name = '데스크_C클램프'\n\n    pi_962 = root.constructionPlanes.createInput()\n    pi_962.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(-9.62))\n    pl_962 = root.constructionPlanes.add(pi_962)\n    sk_sp = root.sketches.add(pl_962)\n    sk_sp.name = 'Clamp_Spine'\n    sk_sp.sketchCurves.sketchLines.addTwoPointRectangle(adsk.core.Point3D.create(-4.80, -3.60, 0), adsk.core.Point3D.create(-3.00, 3.60, 0))\n    ei_sp = root.features.extrudeFeatures.createInput(sk_sp.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei_sp.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-5.98))\n    ei_sp.participantBodies = [clamp]\n    root.features.extrudeFeatures.add(ei_sp)\n\n    pi_156 = root.constructionPlanes.createInput()\n    pi_156.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(-15.60))\n    pl_156 = root.constructionPlanes.add(pi_156)\n    sk_jaw = root.sketches.add(pl_156)\n    sk_jaw.name = 'Clamp_Lower_Jaw'\n    sk_jaw.sketchCurves.sketchLines.addTwoPointRectangle(adsk.core.Point3D.create(-4.80, -3.60, 0), adsk.core.Point3D.create(1.80, 3.60, 0))\n    ei_jaw = root.features.extrudeFeatures.createInput(sk_jaw.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei_jaw.setDistanceExtent(False, adsk.core.ValueInput.createByReal(1.40))\n    ei_jaw.participantBodies = [clamp]\n    root.features.extrudeFeatures.add(ei_jaw)\n\n    pi_142 = root.constructionPlanes.createInput()\n    pi_142.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(-14.20))\n    pl_142 = root.constructionPlanes.add(pi_142)\n    sk_m8 = root.sketches.add(pl_142)\n    sk_m8.name = 'Clamp_M8_Bore'\n    sk_m8.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(-0.60, 0, 0), 0.43)\n    ei_m8 = root.features.extrudeFeatures.createInput(sk_m8.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_m8.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-1.40))\n    ei_m8.participantBodies = [clamp]\n    root.features.extrudeFeatures.add(ei_m8)\n\n    sk_hex = root.sketches.add(pl_142)\n    sk_hex.name = 'Clamp_M8_NutTrap'\n    r_circum = 0.66 / math.cos(math.pi / 6.0)\n    lines = sk_hex.sketchCurves.sketchLines\n    for i in range(6):\n        a1 = math.radians(60.0 * i)\n        a2 = math.radians(60.0 * ((i + 1) % 6))\n        lines.addByTwoPoints(\n            adsk.core.Point3D.create(-0.60 + r_circum * math.cos(a1), r_circum * math.sin(a1), 0),\n            adsk.core.Point3D.create(-0.60 + r_circum * math.cos(a2), r_circum * math.sin(a2), 0)\n        )\n    ei_hex = root.features.extrudeFeatures.createInput(sk_hex.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_hex.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.70))\n    ei_hex.participantBodies = [clamp]\n    root.features.extrudeFeatures.add(ei_hex)\n\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('j1_step12_desk_clamp_ok')\n",
+      "tips": [
+        "실제 출력 시 바닥이 넓어 서포트가 많은 자세보다 옆면(Y=-36 면)을 베드에 눕혀 출력하면 등뼈 강도가 극대화됩니다."
+      ]
+    },
+    {
+      "id": "j1-13-j1-to-j2-yoke",
+      "index": 12,
+      "title": "J1→J2 직결 숄더 요크 브라켓",
+      "conceptWhy": "J1 출력 터렛(Z=28.6) 위에 회전 칼라를 얹고, Module 1(J2 코봇 파드)의 -Y 패드 볼트(28×32 mm) 및 Ø12 CAN 통로와 0 mm 오차로 직결되는 오프셋 요크를 만듭니다.",
+      "actionKorean": "Z=28.65에 회전 칼라(Ø76)·요크 상판(44×66)·Module1 직결홀을 만드세요.",
+      "menuPath": "Z=28.65 칼라(새 본체) → Z=36.65 기둥(접합) → Z=62 상판 볼트·CAN홀 컷",
+      "englishTerm": "J1-to-J2 Direct Mount Shoulder Yoke",
+      "shortcut": "C → R → E",
+      "targetValues": [
+        {
+          "label": "하부 회전 칼라",
+          "value": "Z=28.65 Ø76×8.0 · 3시 R10.5 6×Ø3.4+Ø6×3.3"
+        },
+        {
+          "label": "Module 1 직결면",
+          "value": "Z=62.0 (44×66) · 28×32 4×Ø3.4 + (0,-26) Ø12"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "label": "J1_숄더요크 회전 칼라 & 오프셋 기둥(Z=28.65~62.0)"
+        },
+        {
+          "id": "c2",
+          "label": "Module 1 직결 볼트 4개 및 Ø12 CAN 배선홀"
+        }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [
+          0,
+          -3,
+          62.0
+        ],
+        "label": "Module 1(J2 파드) 직결 상판",
+        "sublabel": "28×32 mm 볼트패턴 & Ø12 CAN 홀"
+      },
+      "toolbarHint": {
+        "zone": "construct_plane",
+        "label": "Z=28.65 요크 브라켓 (Module 1 직결)",
+        "relativeXRatio": 0.42
+      },
+      "visibilityPrep": {
+        "hide": [
+          "J1_플레어베이스",
+          "J1_출력터렛",
+          "J1_상부커버",
+          "J1_오렌지링",
+          "J1_링베어링_하드웨어_세트",
+          "SERVO42D_J1모터",
+          "J1_편심입력캠",
+          "J1_사이클로이드디스크",
+          "데스크_C클램프"
+        ],
+        "reason": "기존 본체를 숨기고 J1_숄더요크만 깔끔하게 생성하세요."
+      },
+      "operations": [
+        {
+          "id": "op-13-1",
+          "title": "하부 회전 칼라(Z=28.65→36.65) & 터렛 체결홀 6개",
+          "tool": "간격띄우기 평면 + 원 + 돌출",
+          "toolPath": "Z=28.65 평면 Ø76.0(+8.0 새 본체) → 3시 R10.5 6×Ø3.4 + 상면 Ø6×-3.3 컷",
+          "planeOrFace": "XY 평면에서 위로 +28.65 mm 간격띄우기 평면 (Z = 28.65 mm)",
+          "params": [
+            {
+              "label": "회전 칼라",
+              "value": "원점 Ø76.0 mm · +8.0 mm (Z=28.65~36.65) · 새 본체 ('J1_숄더요크')"
+            },
+            {
+              "label": "터렛 볼트 6홀",
+              "value": "3시 (+10.5, 0) 6× Ø3.4 관통 + 상면(Z=36.65) Ø6.0×-3.3 컷",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "construct_plane",
+            "label": "Z=28.65 → 칼라(+8) + 6×Ø3.4"
+          },
+          "shortcut": "C → E",
+          "operationMode": "새 본체→잘라내기",
+          "hardwareRef": "M3×10 소켓 볼트 6개로 5단계 J1_출력터렛 인서트에 결합",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              0,
+              32.65
+            ],
+            "label": "요크 하부 회전 칼라",
+            "sublabel": "Z = 28.65 ~ 36.65 mm"
+          }
+        },
+        {
+          "id": "op-13-2",
+          "title": "오프셋 요크 브라켓 기둥(Z=36.65→62.0) 올리기",
+          "tool": "2점 직사각형 + 돌출",
+          "toolPath": "칼라 윗면(Z=36.65) 클릭 > 44×66 mm 사각형 → 돌출(+25.35 접합)",
+          "planeOrFace": "칼라 윗면 (Z = 36.65 mm)",
+          "params": [
+            {
+              "label": "상판 영역",
+              "value": "X = -22.0 ~ +22.0 (폭 44) · Y = -36.0 ~ +30.0 (세로 66)"
+            },
+            {
+              "label": "돌출 / 작업",
+              "value": "위로 +25.35 mm (윗면 Z=62.0) · 접합",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Z=36.65 → 44×66 (+25.35 접합)"
+          },
+          "shortcut": "R → E",
+          "operationMode": "접합",
+          "caution": "실제 출력용 경량화 시에는 중간에 Z=36.65~50.0 사이를 파내어 U자/아치형으로 만들 수 있습니다.",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              -3,
+              49.3
+            ],
+            "label": "오프셋 요크 기둥·상판",
+            "sublabel": "X±22, Y=-36~+30 · Z=62.0"
+          }
+        },
+        {
+          "id": "op-13-3",
+          "title": "Module 1(J2 파드) 직결 28×32 볼트홀 & Ø12 CAN 통로",
+          "tool": "중심 직사각형(X) + 원 + 돌출(잘라내기)",
+          "toolPath": "상판 윗면(Z=62.0) 클릭 > 28×32(X구성선) 4×Ø3.4 + (0,-26) Ø12 관통 → 하면 볼트홈",
+          "planeOrFace": "요크 상판 윗면 (Z = 62.0 mm)",
+          "params": [
+            {
+              "label": "J2 직결 4홀",
+              "value": "중심 (X=0, Y=+6) 기준 28×32 → (±14, +22) & (±14, -10) Ø3.4 관통",
+              "emphasis": "primary"
+            },
+            {
+              "label": "하면 볼트 카운터보어",
+              "value": "Z=50.0 아래쪽에서 위(+Z)로 Ø6.0 × +4.0 mm 컷 (볼트 머리 매립)"
+            },
+            {
+              "label": "CAN 4선 통로",
+              "value": "좌표 (X=0, Y=-26.0) · Ø12.0 mm 수직 관통 컷 (Module 1 배선구 일치)",
+              "emphasis": "warn"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Z=62 → J2직결 4×Ø3.4 + Ø12 CAN홀"
+          },
+          "shortcut": "R → X → C → E",
+          "operationMode": "잘라내기",
+          "hardwareRef": "Module 1 하부_코봇파드(Y=-42 면)와 M3×16 볼트 4개로 0 mm 오차 결합",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              -26,
+              62.0
+            ],
+            "label": "Module 1 직결홀 & CAN 통로",
+            "sublabel": "(±14, +22/-10) · (0, -26) Ø12"
+          }
+        }
+      ],
+      "verify": {
+        "kind": "body_count",
+        "minBodies": 9,
+        "maxBodies": 9,
+        "approxSizeMm": [
+          76.0,
+          76.0,
+          33.35
+        ],
+        "toleranceMm": 4.5
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n\n    pi_2865 = root.constructionPlanes.createInput()\n    pi_2865.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(2.865))\n    pl_2865 = root.constructionPlanes.add(pi_2865)\n    sk_col = root.sketches.add(pl_2865)\n    sk_col.name = 'J1_Yoke_Collar'\n    sk_col.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.80)\n    for k in range(6):\n        ang = 2.0 * math.pi * k / 6.0\n        sk_col.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.05 * math.cos(ang), 1.05 * math.sin(ang), 0), 0.17)\n    prof_col = max((p for p in sk_col.profiles if p.boundingBox.maxPoint.x > 3.50), key=lambda p: p.areaProperties().area)\n    ext_col = root.features.extrudeFeatures.addSimple(prof_col, adsk.core.ValueInput.createByReal(0.80), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    yoke = ext_col.bodies.item(0)\n    yoke.name = 'J1_숄더요크'\n\n    pi_3665 = root.constructionPlanes.createInput()\n    pi_3665.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(3.665))\n    pl_3665 = root.constructionPlanes.add(pi_3665)\n    sk_cb = root.sketches.add(pl_3665)\n    sk_cb.name = 'J1_Yoke_Turret_Cbores'\n    for k in range(6):\n        ang = 2.0 * math.pi * k / 6.0\n        sk_cb.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.05 * math.cos(ang), 1.05 * math.sin(ang), 0), 0.30)\n    coll_cb = adsk.core.ObjectCollection.create()\n    for p in sk_cb.profiles:\n        coll_cb.add(p)\n    ei_cb = root.features.extrudeFeatures.createInput(coll_cb, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_cb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.33))\n    ei_cb.participantBodies = [yoke]\n    root.features.extrudeFeatures.add(ei_cb)\n\n    sk_blk = root.sketches.add(pl_3665)\n    sk_blk.name = 'J1_Yoke_Block'\n    sk_blk.sketchCurves.sketchLines.addTwoPointRectangle(adsk.core.Point3D.create(-2.20, -3.60, 0), adsk.core.Point3D.create(2.20, 3.00, 0))\n    ei_blk = root.features.extrudeFeatures.createInput(sk_blk.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei_blk.setDistanceExtent(False, adsk.core.ValueInput.createByReal(2.535))\n    ei_blk.participantBodies = [yoke]\n    root.features.extrudeFeatures.add(ei_blk)\n\n    pi_62 = root.constructionPlanes.createInput()\n    pi_62.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(6.20))\n    pl_62 = root.constructionPlanes.add(pi_62)\n    sk_j2 = root.sketches.add(pl_62)\n    sk_j2.name = 'J1_Yoke_J2_DirectMount'\n    for sx in (-1.40, 1.40):\n        for sy in (-1.00, 2.20):\n            sk_j2.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.17)\n    sk_j2.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, -2.60, 0), 0.60)\n    coll_j2 = adsk.core.ObjectCollection.create()\n    for p in sk_j2.profiles:\n        coll_j2.add(p)\n    ei_j2 = root.features.extrudeFeatures.createInput(coll_j2, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei_j2.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-2.535))\n    ei_j2.participantBodies = [yoke]\n    root.features.extrudeFeatures.add(ei_j2)\n\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('j1_step13_yoke_ok')\n",
+      "tips": [
+        "J2 파드를 조립할 때 Y=-42 평면을 이 요크 윗면(Z=62.0)에 얹으면 볼트 4개와 Ø12 CAN 배선 구멍이 정확히 일치합니다."
+      ]
+    },
+    {
+      "id": "j1-14-joints-setup",
+      "index": 13,
+      "title": "구성요소 고정 & 회전·강체 접합",
+      "conceptWhy": "베이스 고정부 6개를 고정하고 캠·디스크·터렛 Z축 회전 접합 3개와 터렛↔숄더요크 강체 접합을 연결해 전체 베이스 조립을 완성합니다.",
+      "actionKorean": "구성요소 분리 후 고정 6개·회전 접합 3개·요크 강체 접합 1개를 연결하세요.",
+      "menuPath": "본체에서 구성요소 → 고정 6개 → 현재 위치에서 접합 (회전×3 + 강체×1)",
+      "englishTerm": "Components, Ground & 4x Joints",
+      "shortcut": "Shift + J (또는 시범)",
+      "targetValues": [
+        {
+          "label": "고정(6개)",
+          "value": "모터·플레어베이스·하드웨어·커버·오렌지링·C클램프"
+        },
+        {
+          "label": "접합(4개)",
+          "value": "캠(0,0)·디스크(+0.8,0)·터렛(0,0) + 요크(강체)"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "label": "10개 구성요소 분리 및 코봇 컬러 적용"
+        },
+        {
+          "id": "c2",
+          "label": "회전 접합 3개 + 강체 접합 1개 연결"
+        }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [
+          0,
+          0,
+          14.8
+        ],
+        "label": "J1 베이스 회전·강체 접합",
+        "sublabel": "하단 [시범]으로 원클릭 연결"
+      },
+      "toolbarHint": {
+        "zone": "assemble_joint",
+        "label": "조립 > 현재 위치에서 접합",
+        "relativeXRatio": 0.38
+      },
+      "visibilityPrep": {
+        "show": [
+          "모든 본체 및 J1_링베어링_하드웨어_세트"
+        ],
+        "reason": "숨겼던 모든 본체를 켜두면 코봇 다크차콜 + 오렌지 링 + 블랙 클램프 조립 외관이 한눈에 보입니다."
+      },
+      "operations": [
+        {
+          "id": "op-14-1",
+          "title": "10개 구성요소 분리 & 6개 고정 + 4개 접합 ([시범] 권장)",
+          "tool": "현재 위치에서 접합 (As-Built Joint)",
+          "toolPath": "하단 독 [시범] 버튼 클릭 (또는 조립 > 현재 위치에서 접합 Shift+J)",
+          "planeOrFace": "Z축 회전 3곳 + 터렛↔요크 강체 1곳",
+          "params": [
+            {
+              "label": "고정 (Ground 6개)",
+              "value": "모터 · 플레어베이스 · 하드웨어 · 커버 · 오렌지링 · C클램프"
+            },
+            {
+              "label": "회전 접합 3개",
+              "value": "입력캠(0,0) · 디스크(+0.80,0) · 출력터렛(0,0)",
+              "emphasis": "primary"
+            },
+            {
+              "label": "강체 접합 1개",
+              "value": "J1_숄더요크 ↔ J1_출력터렛 (Rigid · 함께 선회)",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "assemble_joint",
+            "label": "조립 > 현재 위치에서 접합 (시범 권장)"
+          },
+          "shortcut": "Shift + J (또는 시범)",
+          "caution": "반드시 15단계 전에 이 단계가 완료되어야 동작 링크가 연결됩니다. [시범] 버튼 실행을 권장합니다.",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              0,
+              14.8
+            ],
+            "label": "J1 접합 4개 자동 연결",
+            "sublabel": "코봇 컬러 및 반투명 검사 뷰 적용"
+          }
+        }
+      ],
+      "verifyCheckNote": "브라우저 [접합] 폴더에 회전1_입력캠, 회전2_디스크, 회전3_출력터렛, 강체_숄더요크 4개가 생성됐는지 확인하세요.",
+      "verify": {
+        "kind": "timeline_feature",
+        "featureTypeIncludes": "Joint",
+        "minCount": 4,
+        "expectedCommandIds": [
+          "JointAsBuiltCmd",
+          "FusionCreateNewCompCmdFromBody"
+        ]
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _find_top_face_edge(occ, target_r_mm, tol=0.25):\n    for b in occ.component.bRepBodies:\n        for f in b.faces:\n            fg = f.geometry\n            if isinstance(fg, adsk.core.Plane) and fg.normal.z > 0.99:\n                for e in f.edges:\n                    eg = e.geometry\n                    if isinstance(eg, adsk.core.Circle3D) and abs(eg.radius * 10.0 - target_r_mm) <= tol:\n                        return f.createForAssemblyContext(occ), e.createForAssemblyContext(occ)\n    return None, None\n\ndef _occ_bbox_mm(occ):\n    bodies = occ.bRepBodies if occ.bRepBodies.count > 0 else occ.component.bRepBodies\n    if bodies.count == 0:\n        return (0.0, 0.0, 0.0)\n    bb = bodies.item(0).boundingBox\n    minz = bb.minPoint.z * 10.0\n    maxz = bb.maxPoint.z * 10.0\n    max_xy = max((bb.maxPoint.x - bb.minPoint.x) * 10.0, (bb.maxPoint.y - bb.minPoint.y) * 10.0)\n    return (max_xy, minz, maxz)\n\ndef _set_body_color(occ, r, g, b, opacity=1.0):\n    try:\n        occ.component.opacity = opacity\n        app = adsk.core.Application.get()\n        design = adsk.fusion.Design.cast(app.activeProduct)\n        appearances = design.appearances\n        cname = f'CadPilot_{r}_{g}_{b}'\n        app_item = appearances.itemByName(cname)\n        if not app_item:\n            lib = app.materialLibraries.itemByName('Fusion Appearance Library') or app.materialLibraries.item(0)\n            base_app = None\n            for k in ('Paint - Enamel Glossy (Yellow)', 'Plastic - Matte (Black)', 'Steel - Satin'):\n                base_app = lib.appearances.itemByName(k)\n                if base_app:\n                    break\n            if not base_app and lib.appearances.count > 0:\n                base_app = lib.appearances.item(0)\n            if base_app:\n                app_item = appearances.addByCopy(base_app, cname)\n                for prop in app_item.appearanceProperties:\n                    if isinstance(prop, adsk.core.ColorProperty) and prop.value:\n                        prop.value = adsk.core.Color.create(r, g, b, 255)\n                        break\n        if app_item:\n            for body in occ.component.bRepBodies:\n                body.appearance = app_item\n    except Exception:\n        pass\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    if root.bRepBodies.count > 0:\n        for b in [root.bRepBodies.item(i) for i in range(root.bRepBodies.count - 1, -1, -1)]:\n            b.createComponent()\n    adsk.doEvents()\n\n    for i in range(root.motionLinks.count - 1, -1, -1):\n        root.motionLinks.item(i).deleteMe()\n    for i in range(root.asBuiltJoints.count - 1, -1, -1):\n        root.asBuiltJoints.item(i).deleteMe()\n    for i in range(root.joints.count - 1, -1, -1):\n        root.joints.item(i).deleteMe()\n\n    occ_m = occ_base = occ_hw = occ_cov = occ_org = occ_clmp = None\n    occ_cam = occ_disc = occ_tur = occ_yoke = None\n    debug = []\n    for o in root.occurrences:\n        cname = o.component.name\n        max_xy, minz, maxz = _occ_bbox_mm(o)\n        debug.append(f'{cname}:xy={max_xy:.1f},z={minz:.1f}..{maxz:.1f}')\n        if '하드웨어' in cname or '링베어링' in cname:\n            occ_hw = o\n        elif 'C클램프' in cname or '클램프' in cname or minz < -120.0:\n            occ_clmp = o\n        elif '플레어' in cname or '베이스' in cname or (max_xy > 85.0 and minz > -100.0):\n            occ_base = o\n        elif '모터' in cname or 'SERVO42D' in cname or (max_xy < 60.0 and minz < -30.0):\n            occ_m = o\n        elif '오렌지' in cname or (max_xy > 74.0 and 19.0 < minz < 22.0 and maxz < 28.0):\n            occ_org = o\n        elif '커버' in cname or (max_xy > 74.0 and 13.0 < minz < 16.0):\n            occ_cov = o\n        elif '요크' in cname or maxz > 40.0:\n            occ_yoke = o\n        elif '캠' in cname or max_xy < 15.0:\n            occ_cam = o\n        elif '터렛' in cname or (30.0 <= max_xy <= 40.0):\n            occ_tur = o\n        elif '디스크' in cname or (42.0 <= max_xy <= 52.0):\n            occ_disc = o\n\n    req = (occ_m, occ_base, occ_hw, occ_cov, occ_org, occ_clmp, occ_cam, occ_disc, occ_tur, occ_yoke)\n    if not all(req):\n        raise RuntimeError('구성요소 분류 실패: ' + ' | '.join(debug))\n\n    for o in (occ_cam, occ_disc, occ_tur, occ_yoke):\n        o.isGrounded = False\n    for o in (occ_m, occ_base, occ_hw, occ_cov, occ_org, occ_clmp):\n        o.isGrounded = True\n\n    _set_body_color(occ_base, 64, 70, 78, 0.72)\n    _set_body_color(occ_cov, 64, 70, 78, 0.35)\n    _set_body_color(occ_org, 226, 102, 32, 0.94)\n    _set_body_color(occ_clmp, 30, 33, 36, 0.95)\n    _set_body_color(occ_yoke, 72, 78, 86, 0.90)\n\n    kp = adsk.fusion.JointKeyPointTypes.CenterKeyPoint\n    fc, ec = _find_top_face_edge(occ_cam, 2.575)\n    fd, ed = _find_top_face_edge(occ_disc, 7.575)\n    ft, et = _find_top_face_edge(occ_tur, 15.0)\n    if not (fc and ec and fd and ed and ft and et):\n        raise RuntimeError('회전축 기준 원형 모서리(Ø5.15, Ø15.15, Ø30.0)를 찾지 못했습니다.')\n\n    ji1 = root.asBuiltJoints.createInput(occ_cam, occ_m, adsk.fusion.JointGeometry.createByPlanarFace(fc, ec, kp))\n    ji1.setAsRevoluteJointMotion(adsk.fusion.JointDirections.ZAxisJointDirection)\n    j1 = root.asBuiltJoints.add(ji1); j1.name = '회전1_입력캠'\n\n    ji2 = root.asBuiltJoints.createInput(occ_disc, occ_cam, adsk.fusion.JointGeometry.createByPlanarFace(fd, ed, kp))\n    ji2.setAsRevoluteJointMotion(adsk.fusion.JointDirections.ZAxisJointDirection)\n    j2 = root.asBuiltJoints.add(ji2); j2.name = '회전2_디스크'\n\n    ji3 = root.asBuiltJoints.createInput(occ_tur, occ_m, adsk.fusion.JointGeometry.createByPlanarFace(ft, et, kp))\n    ji3.setAsRevoluteJointMotion(adsk.fusion.JointDirections.ZAxisJointDirection)\n    j3 = root.asBuiltJoints.add(ji3); j3.name = '회전3_출력터렛'\n\n    jr_in = root.asBuiltJoints.createInput(occ_yoke, occ_tur, None)\n    jr_in.setAsRigidJointMotion()\n    jr = root.asBuiltJoints.add(jr_in); jr.name = '강체_숄더요크'\n\n    for j, exp in ((j1, (0.0, 0.0)), (j2, (0.80, 0.0)), (j3, (0.0, 0.0))):\n        orig = j.geometry.origin\n        ax = j.jointMotion.rotationAxisVector\n        if math.hypot(orig.x * 10.0 - exp[0], orig.y * 10.0 - exp[1]) > 0.18 or abs(ax.z) <= 0.99:\n            raise RuntimeError(f'{j.name} 축/원점 검증 실패')\n\n    if app.activeViewport:\n        app.activeViewport.fit()\n    print('j1_step14_joints_ok')\n",
+      "tips": [
+        "하단 [시범] 실행 후 C-클램프·오렌지 링·반투명 베이스 내부 치합이 한 번에 표시됩니다."
+      ]
+    },
+    {
+      "id": "j1-15-motion-verify",
+      "index": 14,
+      "title": "15:1 요크 선회 & 무간섭 검증",
+      "conceptWhy": "정수비 동작 링크 2개(15°:16°, 15°:1°)로 J1 선회를 동기화하고, 10개 구성요소 전 구간(0°~330°) 간섭 0.00 mm³를 검증합니다.",
+      "actionKorean": "동작 링크 2개(15°:16°, 15°:1°)를 연결하고 15:1 요크 선회를 확인하세요.",
+      "menuPath": "조립 > 동작 링크 × 2 → 접합 관계 애니메이트 (시범 권장)",
+      "englishTerm": "2x Exact Motion Links + 15:1 Yaw Verification",
+      "shortcut": "시범 실행 권장",
+      "targetValues": [
+        {
+          "label": "정수비 링크",
+          "value": "디스크 15°:16° · 터렛/요크 15°:1°"
+        },
+        {
+          "label": "전 구간 간섭",
+          "value": "0.00 mm³ 검증 (10개 구성요소)"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "label": "동작 링크 2개 연결 및 회전 방향 동기화"
+        },
+        {
+          "id": "c2",
+          "label": "0°~360° 전 구간 간섭 0건 및 요크 선회 확인"
+        }
+      ],
+      "spatialTarget": {
+        "kind": "point3d",
+        "point3dMm": [
+          0,
+          -3,
+          62.0
+        ],
+        "label": "J1 15:1 요크 선회 구동!",
+        "sublabel": "하단 [시범]으로 360° 무간섭 검증"
+      },
+      "toolbarHint": {
+        "zone": "assemble_motion",
+        "label": "조립 > 동작 링크",
+        "relativeXRatio": 0.395
+      },
+      "operations": [
+        {
+          "id": "op-15-1",
+          "title": "정수비 동작 링크 2개 연결 & 360° 간섭 검증 ([시범] 권장)",
+          "tool": "동작 링크 (Motion Link)",
+          "toolPath": "하단 독 [시범] 버튼 클릭 (또는 조립 > 동작 링크)",
+          "planeOrFace": "14단계에서 만든 회전 접합 3개 (회전1~회전3)",
+          "params": [
+            {
+              "label": "동작링크1 (캠↔디스크)",
+              "value": "15 deg : 16 deg (방향 반전 동기화)"
+            },
+            {
+              "label": "동작링크2 (캠↔출력터렛)",
+              "value": "15 deg : 1 deg (15:1 선회 출력)",
+              "emphasis": "primary"
+            }
+          ],
+          "toolbarHint": {
+            "zone": "assemble_motion",
+            "label": "조립 > 동작 링크 (15:16 · 15:1)"
+          },
+          "shortcut": "하단 [시범] 권장",
+          "caution": "선행 조건: 14단계의 회전 접합 3개 + 강체 접합 1개가 먼저 생성되어 있어야 합니다!",
+          "spatialTarget": {
+            "kind": "point3d",
+            "point3dMm": [
+              0,
+              -3,
+              62.0
+            ],
+            "label": "15:1 요크 선회 & 0.00 mm³ 검증",
+            "sublabel": "12각도 간섭 체크 후 요크 회전"
+          }
+        }
+      ],
+      "verifyCheckNote": "Module 2 완료 후 '다음 모듈(Module 3 J3 엘보우) 진행해줘'라고 요청하시면 이어서 안내해드립니다!",
+      "verify": {
+        "kind": "timeline_feature",
+        "featureTypeIncludes": "MotionLink",
+        "minCount": 2,
+        "expectedCommandIds": [
+          "FusionMotionRelationshipCommand",
+          "AnimateModelCmd"
+        ]
+      },
+      "showMeScript": "import adsk.core, adsk.fusion, math, time\n\ndef _world_ang(occ):\n    v = adsk.core.Vector3D.create(1.0, 0.0, 0.0)\n    v.transformBy(occ.transform2)\n    return math.degrees(math.atan2(v.y, v.x))\n\ndef _ang_diff(a, b):\n    return (a - b + 180.0) % 360.0 - 180.0\n\ndef _sweep_j1(j1, start_deg, end_deg, step_deg=45):\n    cur = start_deg\n    if end_deg > start_deg:\n        while cur < end_deg:\n            cur = min(end_deg, cur + step_deg)\n            j1.jointMotion.rotationValue = math.radians(float(cur)); adsk.doEvents()\n    else:\n        while cur > end_deg:\n            cur = max(end_deg, cur - step_deg)\n            j1.jointMotion.rotationValue = math.radians(float(cur)); adsk.doEvents()\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    root = design.rootComponent\n    for i in range(root.motionLinks.count - 1, -1, -1):\n        root.motionLinks.item(i).deleteMe()\n\n    j1 = root.asBuiltJoints.itemByName('회전1_입력캠')\n    j2 = root.asBuiltJoints.itemByName('회전2_디스크')\n    j3 = root.asBuiltJoints.itemByName('회전3_출력터렛')\n    if not (j1 and j2 and j3):\n        raise RuntimeError('Step 14의 회전 접합 3개가 먼저 필요합니다.')\n\n    j1.jointMotion.rotationValue = 0.0; adsk.doEvents()\n\n    ml1_in = root.motionLinks.createInput(j1, j2)\n    ml1_in.valueOne = adsk.core.ValueInput.createByString('15 deg')\n    ml1_in.valueTwo = adsk.core.ValueInput.createByString('16 deg')\n    ml1_in.isReversed = True\n    ml1 = root.motionLinks.add(ml1_in); ml1.name = '동작링크1_디스크'\n\n    ml2_in = root.motionLinks.createInput(j1, j3)\n    ml2_in.valueOne = adsk.core.ValueInput.createByString('15 deg')\n    ml2_in.valueTwo = adsk.core.ValueInput.createByString('1 deg')\n    ml2_in.isReversed = True\n    ml2 = root.motionLinks.add(ml2_in); ml2.name = '동작링크2_출력'\n\n    occ_d = j2.occurrenceOne\n    occ_t = j3.occurrenceOne\n    d0 = _world_ang(occ_d)\n    t0 = _world_ang(occ_t)\n    _sweep_j1(j1, 0, 150, 50)\n    dd = _ang_diff(_world_ang(occ_d), d0)\n    dt = _ang_diff(_world_ang(occ_t), t0)\n    _sweep_j1(j1, 150, 0, 50)\n\n    if abs(dd - (-10.0)) > 1.0:\n        ml1.isReversed = not ml1.isReversed\n    if abs(dt - (-10.0)) > 1.0:\n        ml2.isReversed = not ml2.isReversed\n    adsk.doEvents()\n\n    coll = adsk.core.ObjectCollection.create()\n    for i in range(root.occurrences.count):\n        coll.add(root.occurrences.item(i))\n    for deg in range(0, 360, 30):\n        j1.jointMotion.rotationValue = math.radians(float(deg)); adsk.doEvents()\n        res = design.analyzeInterference(design.createInterferenceInput(coll))\n        for r in res:\n            vol = r.interferenceBody.volume * 1000.0\n            if vol > 0.001:\n                n1 = r.entityOne.name if hasattr(r.entityOne, 'name') else 'e1'\n                n2 = r.entityTwo.name if hasattr(r.entityTwo, 'name') else 'e2'\n                raise RuntimeError(f'{deg}deg 위치 간섭 발생 ({n1} vs {n2}: {vol:.3f}mm3)')\n    _sweep_j1(j1, 330, 0, 55)\n\n    vp = app.activeViewport\n    for deg in range(0, 721, 18):\n        j1.jointMotion.rotationValue = math.radians(float(deg))\n        if vp:\n            vp.refresh()\n        adsk.doEvents()\n        time.sleep(0.01)\n    _sweep_j1(j1, 720, 0, 60)\n    if vp:\n        vp.refresh()\n    adsk.doEvents()\n    print('j1_step15_15to1_verified_zero_interference')\n",
+      "tips": [
+        "정수비 '15 deg : 16 deg', '15 deg : 1 deg'를 사용해야 다회전 시 위상 오차가 쌓이지 않습니다."
+      ]
+    }
+  ]
+}

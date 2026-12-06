@@ -1,0 +1,13 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "addin",
+  "id": "b7c4d3e8-4f21-4d9c-9a51-cadpilot27184",
+  "author": "CadPilot",
+  "description": {
+    "": "Zero-leak local HTTP telemetry bridge (127.0.0.1:27184) for CadPilot Overlay"
+  },
+  "version": "1.0.0",
+  "runOnStartup": true,
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

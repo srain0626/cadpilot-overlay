@@ -1,0 +1,10 @@
+node_modules/
+out/
+dist/
+*.log
+guides/verify-*.png
+guides/latest-fusion.png
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
