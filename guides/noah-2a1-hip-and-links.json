@@ -38,19 +38,19 @@
     {
       "id": "2a1-1-corea-base",
       "index": 0,
-      "title": "Core-A 어깨 코어 & 직교 Hip_AA L-크래들",
+      "title": "Core-A 어깨 & Hip_AA L-크래들",
       "conceptWhy": "S-A 출력면 마주보기(d1=39 mm)용 28 mm 코어와 90° 직교하는 Hip_AA 출력 체결 L-크래들(PCD Ø32 + Ø20.05 파일럿)을 만듭니다.",
       "actionKorean": "Ø88×28 코어에 PCD Ø76 및 직교 Hip_AA L-크래들을 붙이세요.",
-      "menuPath": "새 하이브리드 디자인 → Ø88(+28) & PCD Ø76 → -X L-크래들 & PCD Ø32",
+      "menuPath": "새 탭 옆 화살표 > 새로운 하이브리드 디자인 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "Core-A Shoulder & Orthogonal Hip_AA L-Cradle",
       "targetValues": [
         {
-          "label": "어깨 코어",
-          "value": "Ø88.0 × +28.0 mm · PCD Ø76 (0°)"
+          "label": "원 지름",
+          "value": "Ø88.0 mm · +28.0 mm · PCD Ø76.0 mm (0° 기준)"
         },
         {
-          "label": "Hip_AA 플랜지",
-          "value": "44×44×10 @ X=-56 · PCD Ø32(30°) + Ø20.05"
+          "label": "단턱 치수",
+          "value": "44.0 × 44.0 × 10.0 mm @ X = -56.0 mm · PCD Ø32.0 mm"
         }
       ],
       "checklist": [
@@ -65,7 +65,7 @@
       ],
       "spatialTarget": {
         "kind": "xy_plane",
-        "label": "Core-A 바닥 (Z=0)"
+        "label": "Core-A 바닥 (Z = 0.0 mm)"
       },
       "toolbarHint": {
         "zone": "sketch_circle",
@@ -83,58 +83,128 @@
       },
       "operations": [
         {
-          "title": "CoreA_Shoulder Ø88×28 & -X 직교 Hip_AA 플랜지",
-          "tool": "원 + 직사각형 + 돌출",
-          "toolPath": "XY Ø88(+28) & PCD Ø76 → -X L-크래들 접합 → X=-56 Ø20.05 & PCD Ø32 컷",
-          "planeOrFace": "XY (Z=0) & X = -56.0 mm 평면",
+          "title": "CoreA_Shoulder Ø88 × 28 외통 돌출",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "XY 바닥 기준 평면 (Z = 0.0 mm)",
           "params": [
             {
-              "label": "어깨 코어",
-              "value": "Ø88.0 × +28.0 mm · PCD Ø76 (0°)",
-              "emphasis": "primary"
+              "label": "본체 이름",
+              "value": "CoreA_Shoulder"
             },
             {
-              "label": "Hip_AA L-크래들",
-              "value": "44×44×10 @ X=-56 · PCD Ø32(30°) + Ø20.05"
+              "label": "원 지름",
+              "value": "Ø88.0 mm"
+            },
+            {
+              "label": "돌출 거리",
+              "value": "+28.0 mm (Z = 0.0 → +28.0 mm)",
+              "emphasis": "primary"
             }
           ],
           "shortcut": "C → E",
-          "operationMode": "새 본체 → 접합 → 잘라내기",
+          "operationMode": "새 본체",
           "hardwareRef": "Core-A 28 mm 어깨 코어 + Hip_AA 출력 (PCD Ø32)",
           "toolbarHint": {
             "zone": "sketch_circle",
-            "label": "CoreA_Shoulder Ø88×28 & -X 직교 Hip_AA 플랜지"
+            "label": "CoreA_Shoulder Ø88 × 28 외통 돌출"
           },
           "spatialTarget": {
             "kind": "xy_plane",
-            "label": "CoreA_Shoulder Ø88×28 & -X 직교 Hip_AA 플랜지"
+            "label": "CoreA_Shoulder Ø88 × 28 외통 돌출"
           },
           "id": "op-1-1",
-          "order": 0
+          "order": 1
+        },
+        {
+          "title": "-X 직교 Hip_AA L-크래들 접합",
+          "tool": "중심 직사각형 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 직사각형 > 중심 직사각형(R) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "CoreA_Shoulder 좌측 측면 (X = -36.0 → -56.0 mm)",
+          "params": [
+            {
+              "label": "단턱 치수",
+              "value": "[L-크래들] 44.0 × 44.0 × 10.0 mm @ X = -56.0 mm",
+              "emphasis": "primary"
+            }
+          ],
+          "shortcut": "R → E",
+          "operationMode": "접합",
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "-X 직교 Hip_AA L-크래들 접합"
+          },
+          "spatialTarget": {
+            "kind": "point3d",
+            "label": "-X 직교 Hip_AA L-크래들 접합",
+            "point3dMm": [
+              -51.0,
+              0.0,
+              14.0
+            ]
+          },
+          "id": "op-1-2",
+          "order": 2
+        },
+        {
+          "title": "PCD Ø76 · PCD Ø32 · Ø20.05 파일럿 컷",
+          "tool": "중심 지름 원 + 원형 패턴 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "CoreA_Shoulder 바닥면 (Z = 0.0 mm) 및 X = -56.0 mm 측면",
+          "params": [
+            {
+              "label": "원형 배열",
+              "value": "6× Ø3.4 mm @ PCD Ø76.0 mm (0° 기준) · PCD Ø32.0 mm (30° 기준)",
+              "emphasis": "primary"
+            },
+            {
+              "label": "포켓 치수",
+              "value": "[파일럿] Ø20.05 mm · 깊이 2.2 mm"
+            }
+          ],
+          "shortcut": "C → E",
+          "operationMode": "잘라내기",
+          "hardwareRef": "M3 × 10 소켓볼트 (PCD Ø76 / Ø32)",
+          "toolbarHint": {
+            "zone": "solid_hole",
+            "label": "PCD Ø76 · PCD Ø32 · Ø20.05 파일럿 컷"
+          },
+          "spatialTarget": {
+            "kind": "point3d",
+            "label": "PCD Ø76 · PCD Ø32 · Ø20.05 파일럿 컷",
+            "point3dMm": [
+              -56.0,
+              0.0,
+              14.0
+            ]
+          },
+          "id": "op-1-3",
+          "order": 3
         }
       ],
       "shortcut": "C → E",
       "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_xz(root, y_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_yz(root, x_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _pt(sk, wx, wy, wz):\n    return sk.modelToSketchSpace(adsk.core.Point3D.create(wx, wy, wz))\n\ndef _plane_at_x(root, x_cm):\n    if abs(x_cm) <= 1e-6:\n        return root.yZConstructionPlane\n    n = root.yZConstructionPlane.geometry.normal\n    sign = 1.0 if n.x >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(sign * x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _plane_at_y(root, y_cm):\n    if abs(y_cm) <= 1e-6:\n        return root.xZConstructionPlane\n    n = root.xZConstructionPlane.geometry.normal\n    sign = 1.0 if n.y >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(sign * y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _extrude_dir(root, sk, prof_or_coll, dist_cm, world_dir, op, body=None):\n    n = sk.xDirection.crossProduct(sk.yDirection)\n    dot = n.x * world_dir[0] + n.y * world_dir[1] + n.z * world_dir[2]\n    signed_dist = dist_cm if dot >= 0 else -dist_cm\n    ei = root.features.extrudeFeatures.createInput(prof_or_coll, op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(signed_dist))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    return root.features.extrudeFeatures.add(ei)\n\ndef _box_body(root, cx, cy, z_cm, w_cm, d_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchLines.addCenterPointRectangle(\n        adsk.core.Point3D.create(cx, cy, 0),\n        adsk.core.Point3D.create(cx + w_cm * 0.5, cy + d_cm * 0.5, 0),\n    )\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cyl_body(root, cx, cy, z_cm, r_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r_cm)\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cut_circles(root, body, z_cm, centers_radii, depth_cm):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    for cx, cy, r in centers_radii:\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(depth_cm))\n    if body is not None:\n        ei.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    b = _cyl_body(root, 0.0, 0.0, 0.0, 4.4, 2.8, 'CoreA_Shoulder')\n    pts = [(3.8 * math.cos(math.radians(60 * k)), 3.8 * math.sin(math.radians(60 * k)), 0.17) for k in range(6)]\n    _cut_circles(root, b, 0.0, pts, 2.8)\n    _box_body(root, -4.1, 0.0, 0.0, 1.0, 4.4, 2.8, None, adsk.fusion.FeatureOperations.JoinFeatureOperation, b)\n    _box_body(root, -5.1, 0.0, -0.8, 1.0, 4.4, 4.4, None, adsk.fusion.FeatureOperations.JoinFeatureOperation, b)\n    pl_x = _plane_at_x(root, -5.6)\n    sk_p = root.sketches.add(pl_x)\n    sk_p.sketchCurves.sketchCircles.addByCenterRadius(_pt(sk_p, -5.6, 0.0, 1.4), 1.0025)\n    _extrude_dir(root, sk_p, sk_p.profiles.item(0), 0.22, (1, 0, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, b)\n    sk_b = root.sketches.add(pl_x)\n    for k in range(6):\n        ang = math.radians(30 + 60 * k)\n        sk_b.sketchCurves.sketchCircles.addByCenterRadius(_pt(sk_b, -5.6, 1.6 * math.cos(ang), 1.4 + 1.6 * math.sin(ang)), 0.17)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk_b.profiles:\n        coll.add(p)\n    _extrude_dir(root, sk_b, coll, 1.0, (1, 0, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, b)\n    if app.activeViewport:\n        app.activeViewport.fit()\n",
       "tips": [
         "d1 = 39.0 mm (Act-B 출력면 ~ Core-A 28 mm 중심)가 정합되도록 폭을 28.0 mm로 맞춥니다."
-      ]
+      ],
+      "verifyCheckNote": "CoreA_Shoulder(Ø88 × 28 mm)와 -X 직교 Hip_AA L-크래들 및 볼트홀/파일럿이 생성되었는지 확인하세요."
     },
     {
       "id": "2a1-2-corea-6808",
       "index": 1,
-      "title": "6808-2RS 포켓 · M5 크라운 & 28 mm 슬롯",
+      "title": "6808 포켓 · M5 크라운 & 슬롯",
       "conceptWhy": "외측 롤 서포트용 6808-2RS(40×52×7 mm) 포켓, 52°/81°/110° M5×28 스탠드오프 홀, 허벅지 스윙용 28 mm 이중전단 개방 슬롯을 팝니다.",
       "actionKorean": "윗면(Z=28)에 6808 포켓·3×M5 홀·하부 스윙 슬롯을 파세요.",
-      "menuPath": "윗면(Z=28) → Ø52.15/Ø47(-7.2) & Ø40.2 → 3×M5 → -Y 스윙 슬롯",
+      "menuPath": "윗면 선택 → 작성 > 원(C) & 직사각형(R) → 작성 > 돌출(E)",
       "englishTerm": "6808-2RS Pocket, M5 Crown & Swing Slot",
       "targetValues": [
         {
-          "label": "6808 포켓/보어",
-          "value": "Ø52.15 × -7.2 (단턱 Ø47) / 관통 Ø40.2"
+          "label": "포켓 치수",
+          "value": "Ø52.15 mm · -7.2 mm (단턱 Ø47.0 / 관통 Ø40.2 mm)"
         },
         {
-          "label": "크라운 · 슬롯",
-          "value": "3× Ø5.1 @ 52°/81°/110° · -Y 28 mm 슬롯"
+          "label": "원형 배열",
+          "value": "3× Ø5.1 mm @ R35.0 mm (52.0° / 81.0° / 110.0°)"
         }
       ],
       "checklist": [
@@ -149,7 +219,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "Core-A 윗면 (Z=28)",
+        "label": "Core-A 윗면 (Z = +28.0 mm)",
         "point3dMm": [
           0.0,
           0.0,
@@ -169,19 +239,23 @@
       },
       "operations": [
         {
-          "title": "6808-2RS 포켓 · 3×M5 크라운 & 이중전단 슬롯",
-          "tool": "원 + 직사각형 + 돌출(잘라내기)",
-          "toolPath": "윗면(Z=28) → Ø52.15/Ø47(-7.2) · Ø40.2 · 3×Ø5.1 · -Y 44×30 컷",
-          "planeOrFace": "CoreA_Shoulder 윗면 (Z = 28.0 mm)",
+          "title": "6808-2RS 포켓 · 3× M5 크라운 & 스윙 슬롯",
+          "tool": "중심 지름 원 + 직사각형 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "CoreA_Shoulder 윗면 (Z = +28.0 mm)",
           "params": [
             {
-              "label": "6808-2RS 포켓",
-              "value": "Ø52.15 × -7.2 (단턱 Ø47 / 관통 Ø40.2)",
+              "label": "포켓 치수",
+              "value": "Ø52.15 mm · -7.2 mm (단턱 Ø47.0 / 관통 Ø40.2 mm)",
               "emphasis": "primary"
             },
             {
-              "label": "크라운 & 슬롯",
-              "value": "R35 @ 52°/81°/110° · -Y 28 mm 슬롯"
+              "label": "원형 배열",
+              "value": "3× Ø5.1 mm @ R35.0 mm (52.0° / 81.0° / 110.0°)"
+            },
+            {
+              "label": "슬롯 치수",
+              "value": "[하부 스윙] 44.0 × 30.0 mm @ -Y 방향"
             }
           ],
           "shortcut": "C → E",
@@ -189,11 +263,11 @@
           "hardwareRef": "6808-2RS (40×52×7 mm) & M5×28 스탠드오프 ×3",
           "toolbarHint": {
             "zone": "solid_hole",
-            "label": "6808-2RS 포켓 · 3×M5 크라운 & 이중전단 슬롯"
+            "label": "6808-2RS 포켓 · 3× M5 크라운 & 스윙 슬롯"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "6808-2RS 포켓 · 3×M5 크라운 & 이중전단 슬롯",
+            "label": "6808-2RS 포켓 · 3× M5 크라운 & 스윙 슬롯",
             "point3dMm": [
               0.0,
               0.0,
@@ -201,28 +275,29 @@
             ]
           },
           "id": "op-2-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_xz(root, y_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_yz(root, x_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _pt(sk, wx, wy, wz):\n    return sk.modelToSketchSpace(adsk.core.Point3D.create(wx, wy, wz))\n\ndef _plane_at_x(root, x_cm):\n    if abs(x_cm) <= 1e-6:\n        return root.yZConstructionPlane\n    n = root.yZConstructionPlane.geometry.normal\n    sign = 1.0 if n.x >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(sign * x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _plane_at_y(root, y_cm):\n    if abs(y_cm) <= 1e-6:\n        return root.xZConstructionPlane\n    n = root.xZConstructionPlane.geometry.normal\n    sign = 1.0 if n.y >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(sign * y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _extrude_dir(root, sk, prof_or_coll, dist_cm, world_dir, op, body=None):\n    n = sk.xDirection.crossProduct(sk.yDirection)\n    dot = n.x * world_dir[0] + n.y * world_dir[1] + n.z * world_dir[2]\n    signed_dist = dist_cm if dot >= 0 else -dist_cm\n    ei = root.features.extrudeFeatures.createInput(prof_or_coll, op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(signed_dist))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    return root.features.extrudeFeatures.add(ei)\n\ndef _box_body(root, cx, cy, z_cm, w_cm, d_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchLines.addCenterPointRectangle(\n        adsk.core.Point3D.create(cx, cy, 0),\n        adsk.core.Point3D.create(cx + w_cm * 0.5, cy + d_cm * 0.5, 0),\n    )\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cyl_body(root, cx, cy, z_cm, r_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r_cm)\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cut_circles(root, body, z_cm, centers_radii, depth_cm):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    for cx, cy, r in centers_radii:\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(depth_cm))\n    if body is not None:\n        ei.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    b = _find_body(root, 'CoreA_Shoulder')\n    pl = _offset_plane(root, 2.8)\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.6075)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.35)\n    ei = root.features.extrudeFeatures.createInput(_ring_profile(sk), adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.72))\n    ei.participantBodies = [b]\n    root.features.extrudeFeatures.add(ei)\n    _cut_circles(root, b, 2.8, [(0.0, 0.0, 2.01)], -2.8)\n    standoff_pts = [(3.5 * math.cos(math.radians(a)), 3.5 * math.sin(math.radians(a)), 0.255) for a in (52, 81, 110)]\n    _cut_circles(root, b, 2.8, standoff_pts, -2.8)\n    _box_body(root, 2.4, -3.0, 0.0, 4.4, 3.0, 2.8, None, adsk.fusion.FeatureOperations.CutFeatureOperation, b)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_xz(root, y_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_yz(root, x_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _pt(sk, wx, wy, wz):\n    return sk.modelToSketchSpace(adsk.core.Point3D.create(wx, wy, wz))\n\ndef _plane_at_x(root, x_cm):\n    if abs(x_cm) <= 1e-6:\n        return root.yZConstructionPlane\n    n = root.yZConstructionPlane.geometry.normal\n    sign = 1.0 if n.x >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(sign * x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _plane_at_y(root, y_cm):\n    if abs(y_cm) <= 1e-6:\n        return root.xZConstructionPlane\n    n = root.xZConstructionPlane.geometry.normal\n    sign = 1.0 if n.y >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(sign * y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _extrude_dir(root, sk, prof_or_coll, dist_cm, world_dir, op, body=None):\n    n = sk.xDirection.crossProduct(sk.yDirection)\n    dot = n.x * world_dir[0] + n.y * world_dir[1] + n.z * world_dir[2]\n    signed_dist = dist_cm if dot >= 0 else -dist_cm\n    ei = root.features.extrudeFeatures.createInput(prof_or_coll, op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(signed_dist))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    return root.features.extrudeFeatures.add(ei)\n\ndef _box_body(root, cx, cy, z_cm, w_cm, d_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchLines.addCenterPointRectangle(\n        adsk.core.Point3D.create(cx, cy, 0),\n        adsk.core.Point3D.create(cx + w_cm * 0.5, cy + d_cm * 0.5, 0),\n    )\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cyl_body(root, cx, cy, z_cm, r_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r_cm)\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cut_circles(root, body, z_cm, centers_radii, depth_cm):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    for cx, cy, r in centers_radii:\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(depth_cm))\n    if body is not None:\n        ei.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    b = _find_body(root, 'CoreA_Shoulder')\n    pl = _offset_plane(root, 2.8)\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.6075)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.35)\n    ei = root.features.extrudeFeatures.createInput(_ring_profile(sk), adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.72))\n    ei.participantBodies = [b]\n    root.features.extrudeFeatures.add(ei)\n    _cut_circles(root, b, 2.8, [(0.0, 0.0, 2.01)], -2.8)\n    standoff_pts = [(3.5 * math.cos(math.radians(a)), 3.5 * math.sin(math.radians(a)), 0.255) for a in (52, 81, 110)]\n    _cut_circles(root, b, 2.8, standoff_pts, -2.8)\n    _box_body(root, 2.4, -3.0, 0.0, 4.4, 3.0, 2.8, None, adsk.fusion.FeatureOperations.CutFeatureOperation, b)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+      "verifyCheckNote": "Core-A 윗면의 6808 포켓(Ø52.15), 3× M5 홀, 하부 스윙 개방 슬롯을 확인하세요."
     },
     {
       "id": "2a1-3-thigh-shape2",
       "index": 2,
-      "title": "Shape-2 캡슐 허벅지(L1=160) & 파일럿",
+      "title": "Shape-2 캡슐 허벅지(L1=160)",
       "conceptWhy": "고관절(X=0)에서 무릎(X=160)까지 둥근 캡슐형 Shape-2 허벅지(L1=160 mm)를 만들고 출력 PCD Ø32(30°)와 Ø20.05 파일럿 홈을 팝니다.",
       "actionKorean": "Z=35에 L1=160 캡슐 허벅지·PCD Ø32·Ø20.05 파일럿을 파세요.",
-      "menuPath": "Z=35 평면 → 캡슐 L1=160(폭 38,+24) → PCD Ø32(30°) & Z=35 Ø20.05",
+      "menuPath": "구성 > 간격띄우기 평면 → 작성 > 선(L) → 작성 > 돌출(E)",
       "englishTerm": "Shape-2 Capsule Thigh L1=160mm & Pilot",
       "targetValues": [
         {
-          "label": "캡슐 외곽 L1",
-          "value": "중심거리 160.0 × 폭 38 × +24 mm"
+          "label": "외곽 치수",
+          "value": "L1 = 160.0 mm · 폭 38.0 mm · +24.0 mm"
         },
         {
-          "label": "출력 · 파일럿",
-          "value": "6× Ø3.4 @ PCD Ø32(30°) · Ø20.05×+2.2"
+          "label": "원형 배열",
+          "value": "6× Ø3.4 mm @ PCD Ø32.0 mm (30° 기준) · Ø20.05 mm"
         }
       ],
       "checklist": [
@@ -237,7 +312,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "허벅지 중심 (80, 0, 59)",
+        "label": "허벅지 중심 (80, 0, +59)",
         "point3dMm": [
           80.0,
           0.0,
@@ -254,31 +329,35 @@
       },
       "operations": [
         {
-          "title": "Thigh_Shape2 캡슐 L1=160 · PCD Ø32 & Ø20.05 파일럿",
-          "tool": "다각형/슬롯 + 원 + 돌출",
-          "toolPath": "Z=35 → 캡슐 L1=160(+24 새 본체) → PCD Ø32(30°) & Ø20.05(+2.2) 컷",
-          "planeOrFace": "XY 오프셋 평면 (Z = 35.0 mm / Z = 59.0 mm)",
+          "title": "Thigh_Shape2 캡슐 본체 (L1=160) 돌출",
+          "tool": "슬롯/다각형 + 돌출",
+          "toolPath": "구성 > 간격띄우기 평면 → 작성 > 스케치 작성 → 작성 > 선(L) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "간격띄우기 평면 (Z = +35.0 mm)",
           "params": [
             {
-              "label": "캡슐 외곽 (0~160)",
-              "value": "L1=160.0 · 폭 38.0 · +24.0 mm",
-              "emphasis": "primary"
+              "label": "본체 이름",
+              "value": "Thigh_Shape2"
             },
             {
-              "label": "출력 & 파일럿",
-              "value": "PCD Ø32(30°) · Z=35 Ø20.05 × +2.2"
+              "label": "외곽 치수",
+              "value": "L1 = 160.0 mm · 폭 38.0 mm @ (0, 0) → (+160.0, 0)"
+            },
+            {
+              "label": "돌출 거리",
+              "value": "+24.0 mm (Z = +35.0 → +59.0 mm)",
+              "emphasis": "primary"
             }
           ],
           "shortcut": "C → E",
-          "operationMode": "새 본체 → 잘라내기",
-          "hardwareRef": "Shape-2 PA6-CF 허벅지 (L1=160.0 mm) + Act-B 파일럿",
+          "operationMode": "새 본체",
+          "hardwareRef": "Shape-2 PA6-CF 허벅지 (L1 = 160.0 mm)",
           "toolbarHint": {
             "zone": "sketch_rect",
-            "label": "Thigh_Shape2 캡슐 L1=160 · PCD Ø32 & Ø20.05 파일럿"
+            "label": "Thigh_Shape2 캡슐 본체 (L1=160) 돌출"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "Thigh_Shape2 캡슐 L1=160 · PCD Ø32 & Ø20.05 파일럿",
+            "label": "Thigh_Shape2 캡슐 본체 (L1=160) 돌출",
             "point3dMm": [
               80.0,
               0.0,
@@ -286,7 +365,42 @@
             ]
           },
           "id": "op-3-1",
-          "order": 0
+          "order": 1
+        },
+        {
+          "title": "PCD Ø32 (30°) 출력홀 & Ø20.05 파일럿 컷",
+          "tool": "중심 지름 원 + 원형 패턴 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Thigh_Shape2 윗면 (Z = +59.0 mm) 및 하면 (Z = +35.0 mm)",
+          "params": [
+            {
+              "label": "원형 배열",
+              "value": "6× Ø3.4 mm @ PCD Ø32.0 mm (30.0° + 60°k)",
+              "emphasis": "primary"
+            },
+            {
+              "label": "포켓 치수",
+              "value": "[파일럿] Ø20.05 mm · +2.2 mm (Z = +35.0 mm)"
+            }
+          ],
+          "shortcut": "C → E",
+          "operationMode": "잘라내기",
+          "hardwareRef": "Act-B 출력 플랜지 (PCD Ø32 + Ø20 파일럿)",
+          "toolbarHint": {
+            "zone": "solid_hole",
+            "label": "PCD Ø32 (30°) 출력홀 & Ø20.05 파일럿 컷"
+          },
+          "spatialTarget": {
+            "kind": "point3d",
+            "label": "PCD Ø32 (30°) 출력홀 & Ø20.05 파일럿 컷",
+            "point3dMm": [
+              0.0,
+              0.0,
+              59.0
+            ]
+          },
+          "id": "op-3-2",
+          "order": 2
         }
       ],
       "shortcut": "C → E",
@@ -299,24 +413,25 @@
           "CoreA_Shoulder"
         ],
         "reason": "허벅지 출력 홀이 어깨 코어를 관통하지 않게 분리합니다."
-      }
+      },
+      "verifyCheckNote": "Thigh_Shape2(L1 = 160.0 mm) 캡슐 외형과 PCD Ø32 / Ø20.05 파일럿 홈이 확인되면 완료입니다."
     },
     {
       "id": "2a1-4-thigh-channel",
       "index": 3,
-      "title": "벨트 채널 & 양면 688-2RS 무릎 포켓",
+      "title": "벨트 채널 & 양면 688-2RS 포켓",
       "conceptWhy": "HTD-3M 9 mm 벨트용 16 mm 중공 채널과 X=160 무릎 관절의 상·하 양쪽 688-2RS(Ø16.15×5.2) 베어링 포켓 및 Ø8.2 SUJ2 축홀을 팝니다.",
       "actionKorean": "130×16 벨트 채널과 X=160 상하 688 포켓·Ø8.2 홀을 파세요.",
-      "menuPath": "Z=59 → 130×16(-18) → X=160 상/하 Ø16.15/Ø13.6(5.2) → Ø8.2 관통",
+      "menuPath": "허벅지 상면 → 작성 > 직사각형(R) & 원(C) → 작성 > 돌출(E)",
       "englishTerm": "Belt Channel & Dual 688-2RS Knee Pockets",
       "targetValues": [
         {
-          "label": "벨트 채널",
-          "value": "130×16 × -18 mm"
+          "label": "슬롯 치수",
+          "value": "130.0 × 16.0 mm · -18.0 mm"
         },
         {
-          "label": "양측 688-2RS · 축홀",
-          "value": "Z=59(-5.2) & Z=35(+5.2) Ø16.15 · Ø8.2 관통"
+          "label": "포켓 치수",
+          "value": "Ø16.15 mm · 5.2 mm (상/하 양면) · 홀 Ø8.2 mm 관통"
         }
       ],
       "checklist": [
@@ -331,7 +446,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "무릎 축 (160, 0, 59)",
+        "label": "무릎 축 (+160, 0, +59)",
         "point3dMm": [
           160.0,
           0.0,
@@ -340,7 +455,7 @@
       },
       "toolbarHint": {
         "zone": "solid_extrude",
-        "label": "Z=59/35 → 벨트 채널 & 양측 688"
+        "label": "Z=59/35 → 벨트 채널 & 688 포켓"
       },
       "verify": {
         "kind": "manual_or_timeline",
@@ -351,19 +466,23 @@
       },
       "operations": [
         {
-          "title": "16 mm 벨트 채널 & 상·하 688-2RS 포켓 / Ø8.2 관통",
-          "tool": "직사각형 + 동심원 + 돌출(잘라내기)",
-          "toolPath": "Z=59 130×16(-18) → Z=59/35 Ø16.15(5.2) → Ø8.2 관통",
-          "planeOrFace": "Thigh_Shape2 상·하면 (Z = 59.0 / 35.0 mm)",
+          "title": "16 mm 벨트 채널 & 양면 688-2RS 포켓 컷",
+          "tool": "직사각형 + 동심원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 직사각형 > 중심 직사각형(R) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Thigh_Shape2 상면 (Z = +59.0 mm) 및 하면 (Z = +35.0 mm)",
           "params": [
             {
-              "label": "벨트 채널",
-              "value": "130.0 × 16.0 × -18.0 mm"
+              "label": "슬롯 치수",
+              "value": "[벨트 채널] 130.0 × 16.0 mm · -18.0 mm"
             },
             {
-              "label": "양측 688-2RS & 축",
-              "value": "Z=59/35 Ø16.15×5.2 · Ø8.2 관통",
+              "label": "포켓 치수",
+              "value": "[양측 688-2RS] Ø16.15 mm · 5.2 mm (단턱 Ø13.6 mm)",
               "emphasis": "primary"
+            },
+            {
+              "label": "홀 규격",
+              "value": "[SUJ2 축] Ø8.2 mm @ (+160.0, 0.0) mm (전체 관통)"
             }
           ],
           "shortcut": "R → C → E",
@@ -371,11 +490,11 @@
           "hardwareRef": "HTD-3M 9 mm 벨트 + 688-2RS ×2 + Ø8×44 SUJ2 축",
           "toolbarHint": {
             "zone": "solid_extrude",
-            "label": "16 mm 벨트 채널 & 상·하 688-2RS 포켓 / Ø8.2 관통"
+            "label": "16 mm 벨트 채널 & 양면 688-2RS 포켓 컷"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "16 mm 벨트 채널 & 상·하 688-2RS 포켓 / Ø8.2 관통",
+            "label": "16 mm 벨트 채널 & 양면 688-2RS 포켓 컷",
             "point3dMm": [
               160.0,
               0.0,
@@ -383,28 +502,29 @@
             ]
           },
           "id": "op-4-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "R → C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_xz(root, y_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_yz(root, x_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _pt(sk, wx, wy, wz):\n    return sk.modelToSketchSpace(adsk.core.Point3D.create(wx, wy, wz))\n\ndef _plane_at_x(root, x_cm):\n    if abs(x_cm) <= 1e-6:\n        return root.yZConstructionPlane\n    n = root.yZConstructionPlane.geometry.normal\n    sign = 1.0 if n.x >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(sign * x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _plane_at_y(root, y_cm):\n    if abs(y_cm) <= 1e-6:\n        return root.xZConstructionPlane\n    n = root.xZConstructionPlane.geometry.normal\n    sign = 1.0 if n.y >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(sign * y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _extrude_dir(root, sk, prof_or_coll, dist_cm, world_dir, op, body=None):\n    n = sk.xDirection.crossProduct(sk.yDirection)\n    dot = n.x * world_dir[0] + n.y * world_dir[1] + n.z * world_dir[2]\n    signed_dist = dist_cm if dot >= 0 else -dist_cm\n    ei = root.features.extrudeFeatures.createInput(prof_or_coll, op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(signed_dist))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    return root.features.extrudeFeatures.add(ei)\n\ndef _box_body(root, cx, cy, z_cm, w_cm, d_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchLines.addCenterPointRectangle(\n        adsk.core.Point3D.create(cx, cy, 0),\n        adsk.core.Point3D.create(cx + w_cm * 0.5, cy + d_cm * 0.5, 0),\n    )\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cyl_body(root, cx, cy, z_cm, r_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r_cm)\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cut_circles(root, body, z_cm, centers_radii, depth_cm):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    for cx, cy, r in centers_radii:\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(depth_cm))\n    if body is not None:\n        ei.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    b = _find_body(root, 'Thigh_Shape2')\n    _box_body(root, 8.0, 0.0, 5.9, 13.0, 1.6, -1.8, None, adsk.fusion.FeatureOperations.CutFeatureOperation, b)\n    for z_pl, dist in ((5.9, -0.52), (3.5, 0.52)):\n        pl = _offset_plane(root, z_pl)\n        sk = root.sketches.add(pl)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(16.0, 0.0, 0), 0.8075)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(16.0, 0.0, 0), 0.68)\n        ei = root.features.extrudeFeatures.createInput(_ring_profile(sk), adsk.fusion.FeatureOperations.CutFeatureOperation)\n        ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(dist))\n        ei.participantBodies = [b]\n        root.features.extrudeFeatures.add(ei)\n    _cut_circles(root, b, 5.9, [(16.0, 0.0, 0.41)], -2.4)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_xz(root, y_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_yz(root, x_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _pt(sk, wx, wy, wz):\n    return sk.modelToSketchSpace(adsk.core.Point3D.create(wx, wy, wz))\n\ndef _plane_at_x(root, x_cm):\n    if abs(x_cm) <= 1e-6:\n        return root.yZConstructionPlane\n    n = root.yZConstructionPlane.geometry.normal\n    sign = 1.0 if n.x >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(sign * x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _plane_at_y(root, y_cm):\n    if abs(y_cm) <= 1e-6:\n        return root.xZConstructionPlane\n    n = root.xZConstructionPlane.geometry.normal\n    sign = 1.0 if n.y >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(sign * y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _extrude_dir(root, sk, prof_or_coll, dist_cm, world_dir, op, body=None):\n    n = sk.xDirection.crossProduct(sk.yDirection)\n    dot = n.x * world_dir[0] + n.y * world_dir[1] + n.z * world_dir[2]\n    signed_dist = dist_cm if dot >= 0 else -dist_cm\n    ei = root.features.extrudeFeatures.createInput(prof_or_coll, op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(signed_dist))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    return root.features.extrudeFeatures.add(ei)\n\ndef _box_body(root, cx, cy, z_cm, w_cm, d_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchLines.addCenterPointRectangle(\n        adsk.core.Point3D.create(cx, cy, 0),\n        adsk.core.Point3D.create(cx + w_cm * 0.5, cy + d_cm * 0.5, 0),\n    )\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cyl_body(root, cx, cy, z_cm, r_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r_cm)\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cut_circles(root, body, z_cm, centers_radii, depth_cm):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    for cx, cy, r in centers_radii:\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(depth_cm))\n    if body is not None:\n        ei.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    b = _find_body(root, 'Thigh_Shape2')\n    _box_body(root, 8.0, 0.0, 5.9, 13.0, 1.6, -1.8, None, adsk.fusion.FeatureOperations.CutFeatureOperation, b)\n    for z_pl, dist in ((5.9, -0.52), (3.5, 0.52)):\n        pl = _offset_plane(root, z_pl)\n        sk = root.sketches.add(pl)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(16.0, 0.0, 0), 0.8075)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(16.0, 0.0, 0), 0.68)\n        ei = root.features.extrudeFeatures.createInput(_ring_profile(sk), adsk.fusion.FeatureOperations.CutFeatureOperation)\n        ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(dist))\n        ei.participantBodies = [b]\n        root.features.extrudeFeatures.add(ei)\n    _cut_circles(root, b, 5.9, [(16.0, 0.0, 0.41)], -2.4)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+      "verifyCheckNote": "허벅지 내부 130 × 16 mm 벨트 채널과 X = +160.0 mm 양면 688-2RS 포켓 및 Ø8.2 mm 축홀을 확인하세요."
     },
     {
       "id": "2a1-5-calf-aero-shell",
       "index": 4,
-      "title": "Calf-2 Aero 유선형 곡선 정강이 쉘",
+      "title": "Calf-2 Aero 유선형 정강이 쉘",
       "conceptWhy": "-155° 굴곡 간섭 회피(+2.05 mm 이상)와 전방 유선형 아치·트러스 리브 3포켓을 갖춘 Calf_Aero_Shell(폭 22 mm)을 생성합니다.",
       "actionKorean": "Z=62에 유선형 정강이 외곽(폭 22)과 3× 트러스 포켓을 파세요.",
-      "menuPath": "Z=62 평면 → 유선형 외곽(+22 새 본체) → Ø8/Ø3 핀홀 & 3× 트러스 컷",
+      "menuPath": "구성 > 간격띄우기 평면 → 작성 > 선(L) → 작성 > 돌출(E)",
       "englishTerm": "Calf-2 Aero Curved Shin Shell & Truss Pockets",
       "targetValues": [
         {
-          "label": "유선형 쉘",
-          "value": "폭 22.0 mm (Z=62~84) · 전방 곡률 X_max=198"
+          "label": "외곽 치수",
+          "value": "Z = +62.0 → +84.0 mm (폭 22.0 mm · X_max = 198.0 mm)"
         },
         {
-          "label": "무릎 홀 · 트러스",
-          "value": "Ø8.0 SUJ2 · Ø3.0 크로스핀 · 3× 전방 트러스 포켓"
+          "label": "홀 규격",
+          "value": "Ø8.0 mm SUJ2 · Ø3.0 mm 핀 · 3개 전방 트러스 포켓"
         }
       ],
       "checklist": [
@@ -419,7 +539,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "유선형 정강이 (176, 61, 84)",
+        "label": "유선형 정강이 (+176, +61, +84)",
         "point3dMm": [
           176.0,
           61.0,
@@ -436,31 +556,35 @@
       },
       "operations": [
         {
-          "title": "Calf_Aero_Shell 유선형 외곽 · 축/핀홀 & 3× 트러스",
-          "tool": "다각형/스플라인 + 원 + 돌출",
-          "toolPath": "Z=62 유선형(+22 새 본체) → Ø8/Ø3 핀홀 → 3× 전방 트러스 컷",
-          "planeOrFace": "Z = 62.0 / 84.0 mm & X = 146.0 mm",
+          "title": "Calf_Aero_Shell 유선형 외피 (+22 mm) 돌출",
+          "tool": "선/다각형 + 돌출",
+          "toolPath": "구성 > 간격띄우기 평면 → 작성 > 스케치 작성 → 작성 > 선(L) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "간격띄우기 평면 (Z = +62.0 mm)",
           "params": [
             {
-              "label": "유선형 외곽 (Y=0~122)",
-              "value": "Z=62~84(폭 22) · -155° 여유 +2.05 mm",
+              "label": "본체 이름",
+              "value": "Calf_Aero_Shell"
+            },
+            {
+              "label": "외곽 치수",
+              "value": "Y = 0.0 → +122.0 mm · X_max = +198.0 mm (-155.0° 여유 +2.05 mm)",
               "emphasis": "primary"
             },
             {
-              "label": "무릎 & 트러스",
-              "value": "Ø8.0 / Ø3.0 핀홀 + 3× X≥186 트러스 포켓"
+              "label": "돌출 거리",
+              "value": "+22.0 mm (Z = +62.0 → +84.0 mm)"
             }
           ],
           "shortcut": "L → E",
-          "operationMode": "새 본체 → 잘라내기",
+          "operationMode": "새 본체",
           "hardwareRef": "Calf-2 Aero PA6-CF + Ø8×44 SUJ2 + Ø3×18 핀",
           "toolbarHint": {
             "zone": "sketch_line",
-            "label": "Calf_Aero_Shell 유선형 외곽 · 축/핀홀 & 3× 트러스"
+            "label": "Calf_Aero_Shell 유선형 외피 (+22 mm) 돌출"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "Calf_Aero_Shell 유선형 외곽 · 축/핀홀 & 3× 트러스",
+            "label": "Calf_Aero_Shell 유선형 외피 (+22 mm) 돌출",
             "point3dMm": [
               176.0,
               61.0,
@@ -468,31 +592,66 @@
             ]
           },
           "id": "op-5-1",
-          "order": 0
+          "order": 1
+        },
+        {
+          "title": "무릎 축/핀홀 & 3× 전방 트러스 포켓 컷",
+          "tool": "중심 지름 원 + 선 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 선(L) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Calf_Aero_Shell 윗면 (Z = +84.0 mm) 및 X = +146.0 mm 측면",
+          "params": [
+            {
+              "label": "홀 규격",
+              "value": "Ø8.0 mm SUJ2 · Ø3.0 mm 크로스핀"
+            },
+            {
+              "label": "포켓 치수",
+              "value": "3개 트러스 경량 포켓 @ X ≥ 186.0 mm",
+              "emphasis": "primary"
+            }
+          ],
+          "shortcut": "C → E",
+          "operationMode": "잘라내기",
+          "toolbarHint": {
+            "zone": "solid_hole",
+            "label": "무릎 축/핀홀 & 3× 전방 트러스 포켓 컷"
+          },
+          "spatialTarget": {
+            "kind": "point3d",
+            "label": "무릎 축/핀홀 & 3× 전방 트러스 포켓 컷",
+            "point3dMm": [
+              190.0,
+              61.0,
+              84.0
+            ]
+          },
+          "id": "op-5-2",
+          "order": 2
         }
       ],
       "shortcut": "L → E",
       "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_xz(root, y_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_yz(root, x_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _pt(sk, wx, wy, wz):\n    return sk.modelToSketchSpace(adsk.core.Point3D.create(wx, wy, wz))\n\ndef _plane_at_x(root, x_cm):\n    if abs(x_cm) <= 1e-6:\n        return root.yZConstructionPlane\n    n = root.yZConstructionPlane.geometry.normal\n    sign = 1.0 if n.x >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(sign * x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _plane_at_y(root, y_cm):\n    if abs(y_cm) <= 1e-6:\n        return root.xZConstructionPlane\n    n = root.xZConstructionPlane.geometry.normal\n    sign = 1.0 if n.y >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(sign * y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _extrude_dir(root, sk, prof_or_coll, dist_cm, world_dir, op, body=None):\n    n = sk.xDirection.crossProduct(sk.yDirection)\n    dot = n.x * world_dir[0] + n.y * world_dir[1] + n.z * world_dir[2]\n    signed_dist = dist_cm if dot >= 0 else -dist_cm\n    ei = root.features.extrudeFeatures.createInput(prof_or_coll, op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(signed_dist))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    return root.features.extrudeFeatures.add(ei)\n\ndef _box_body(root, cx, cy, z_cm, w_cm, d_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchLines.addCenterPointRectangle(\n        adsk.core.Point3D.create(cx, cy, 0),\n        adsk.core.Point3D.create(cx + w_cm * 0.5, cy + d_cm * 0.5, 0),\n    )\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cyl_body(root, cx, cy, z_cm, r_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r_cm)\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cut_circles(root, body, z_cm, centers_radii, depth_cm):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    for cx, cy, r in centers_radii:\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(depth_cm))\n    if body is not None:\n        ei.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei)\n\ndef _draw_poly(sk, pts_cm):\n    lines = sk.sketchCurves.sketchLines\n    first = None\n    prev = None\n    for i in range(len(pts_cm)):\n        x0, y0 = pts_cm[i]\n        x1, y1 = pts_cm[(i + 1) % len(pts_cm)]\n        p0 = prev.endSketchPoint if (prev is not None and hasattr(prev, 'endSketchPoint')) else adsk.core.Point3D.create(x0, y0, 0)\n        p1 = first.startSketchPoint if (i == len(pts_cm) - 1 and first is not None and hasattr(first, 'startSketchPoint')) else adsk.core.Point3D.create(x1, y1, 0)\n        seg = lines.addByTwoPoints(p0, p1)\n        if first is None:\n            first = seg\n        prev = seg\n\ndef run(_context: str):\n    app, _d, root = _init()\n    pl = _offset_plane(root, 6.2)\n    sk = root.sketches.add(pl)\n    pts = [\n        (14.60, 0.00), (14.79, -0.70), (15.30, -1.21), (16.00, -1.40),\n        (16.70, -1.21), (17.21, -0.70), (17.40, 0.00),\n        (18.30, 1.50), (19.35, 3.50), (19.80, 5.80), (19.70, 8.20),\n        (19.25, 10.40), (18.70, 12.20),\n        (16.55, 12.20), (16.55, 9.00), (16.55, 6.00), (16.55, 3.80),\n        (15.60, 2.00), (14.60, 0.60),\n    ]\n    _draw_poly(sk, pts)\n    ext = root.features.extrudeFeatures.addSimple(sk.profiles.item(0), adsk.core.ValueInput.createByReal(2.20), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    b = ext.bodies.item(0)\n    b.name = 'Calf_Aero_Shell'\n    _cut_circles(root, b, 8.4, [(16.0, 0.0, 0.40)], -2.20)\n    pl_pin = _plane_at_x(root, 14.6)\n    sk_pin = root.sketches.add(pl_pin)\n    sk_pin.sketchCurves.sketchCircles.addByCenterRadius(_pt(sk_pin, 14.6, 0.0, 7.3), 0.15)\n    _extrude_dir(root, sk_pin, sk_pin.profiles.item(0), 2.8, (1, 0, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, b)\n    pockets = [\n        [(18.60, 3.80), (19.25, 4.40), (19.45, 5.70), (18.60, 5.70)],\n        [(18.60, 6.10), (19.45, 6.10), (19.35, 7.90), (18.60, 7.90)],\n        [(18.60, 8.30), (19.30, 8.30), (18.95, 9.90), (18.60, 9.60)],\n    ]\n    pl_t = _offset_plane(root, 8.4)\n    for pk in pockets:\n        sk_t = root.sketches.add(pl_t)\n        _draw_poly(sk_t, pk)\n        ei = root.features.extrudeFeatures.createInput(sk_t.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)\n        ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-2.20))\n        ei.participantBodies = [b]\n        root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
       "tips": [
         "트러스 포켓 3개는 X≥186 mm 영역만 파내어 내부 Ø14.15 카본 파이프 주변 최소 2.93 mm 살두께를 유지합니다."
-      ]
+      ],
+      "verifyCheckNote": "Calf_Aero_Shell 유선형 곡선 외형과 3개 전방 트러스 경량 포켓 및 무릎 Ø8.0/Ø3.0 홀을 확인하세요."
     },
     {
       "id": "2a1-6-calf-cftube",
       "index": 5,
-      "title": "유선형 쉘 내부 Ø14×100 카본 파이프",
+      "title": "유선형 쉘 내부 Ø14×100 카본관",
       "conceptWhy": "유선형 PA6-CF 쉘 내부로 직선 Ø14×12×100 mm 3K 카본 파이프를 무절단 삽입해 굽힘·착지 하중을 직접 지지합니다.",
       "actionKorean": "Y=122 면에 Ø14.15×-80 보어·Ø3 핀홀과 Ø14×100 관을 만드세요.",
-      "menuPath": "Y=122 면 → (176,73) Ø14.15(-80 컷) → Ø3.0 핀홀 → Ø14×100 관",
+      "menuPath": "단면 평면 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "Internal Ø14x100mm Carbon Pipe Core",
       "targetValues": [
         {
-          "label": "내부 보어 · 핀홀",
-          "value": "Ø14.15 × -80 @ (176,122,73) · Ø3.0 @ Y=54"
+          "label": "소켓 치수",
+          "value": "Ø14.15 mm · -80.0 mm @ (+176.0, +122.0, +73.0) mm"
         },
         {
-          "label": "3K 카본 파이프",
-          "value": "Calf_CF_Tube_Ref Ø14×100 mm (Y=42~142)"
+          "label": "부품 치수",
+          "value": "Ø14.0 × 100.0 mm (Y = +42.0 → +142.0 mm)"
         }
       ],
       "checklist": [
@@ -507,7 +666,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "카본 코어 (176, 91, 73)",
+        "label": "카본 코어 (+176, +91, +73)",
         "point3dMm": [
           176.0,
           91.0,
@@ -524,31 +683,31 @@
       },
       "operations": [
         {
-          "title": "유선형 쉘 Ø14.15×80 코어 보어 · Ø3 핀 & Ø14×100 관",
+          "title": "유선형 쉘 Ø14.15×80 코어 보어 · Ø3 핀 컷",
           "tool": "중심 지름 원 + 돌출",
-          "toolPath": "Y=122 Ø14.15(-80 컷) → Z=84 Ø3.0 핀 → Y=42 Ø14(+100 새 본체)",
-          "planeOrFace": "Y = 122.0 / 42.0 mm (중심 176, 73)",
+          "toolPath": "구성 > 간격띄우기 평면 → 작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Calf_Aero_Shell 하단 단면 (Y = +122.0 mm, 중심 176, 73)",
           "params": [
             {
-              "label": "내부 코어 보어",
-              "value": "Ø14.15 × -80.0 @ (176,122,73) + Ø3.0 핀",
+              "label": "소켓 치수",
+              "value": "Ø14.15 mm · -80.0 mm @ (+176.0, +122.0, +73.0) mm",
               "emphasis": "primary"
             },
             {
-              "label": "Calf_CF_Tube_Ref",
-              "value": "Ø14.0 × 100.0 mm @ Y=42~142"
+              "label": "홀 규격",
+              "value": "[크로스핀] Ø3.0 mm @ Y = +54.0 mm"
             }
           ],
           "shortcut": "C → E",
-          "operationMode": "잘라내기 → 새 본체",
-          "hardwareRef": "Ø14×12×100 mm 3K 카본 직관 (무절단) + Ø3×18 크로스핀",
+          "operationMode": "잘라내기",
+          "hardwareRef": "Ø14×12×100 mm 3K 카본 직관 + Ø3×18 크로스핀",
           "toolbarHint": {
             "zone": "solid_hole",
-            "label": "유선형 쉘 Ø14.15×80 코어 보어 · Ø3 핀 & Ø14×100 관"
+            "label": "유선형 쉘 Ø14.15×80 코어 보어 · Ø3 핀 컷"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "유선형 쉘 Ø14.15×80 코어 보어 · Ø3 핀 & Ø14×100 관",
+            "label": "유선형 쉘 Ø14.15×80 코어 보어 · Ø3 핀 컷",
             "point3dMm": [
               176.0,
               91.0,
@@ -556,31 +715,80 @@
             ]
           },
           "id": "op-6-1",
-          "order": 0
+          "order": 1
+        },
+        {
+          "title": "Calf_CF_Tube_Ref Ø14×100 카본관 생성",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "구성 > 간격띄우기 평면 → 작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "간격띄우기 평면 (Y = +42.0 mm, 중심 176, 73)",
+          "params": [
+            {
+              "label": "본체 이름",
+              "value": "Calf_CF_Tube_Ref"
+            },
+            {
+              "label": "원 지름",
+              "value": "Ø14.0 mm @ (+176.0, +73.0) mm"
+            },
+            {
+              "label": "돌출 거리",
+              "value": "+100.0 mm (Y = +42.0 → +142.0 mm)",
+              "emphasis": "primary"
+            }
+          ],
+          "shortcut": "C → E",
+          "operationMode": "새 본체",
+          "hardwareRef": "Ø14×12×100 mm 3K 카본 직관 (무절단)",
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Calf_CF_Tube_Ref Ø14×100 카본관 생성"
+          },
+          "spatialTarget": {
+            "kind": "point3d",
+            "label": "Calf_CF_Tube_Ref Ø14×100 카본관 생성",
+            "point3dMm": [
+              176.0,
+              91.0,
+              73.0
+            ]
+          },
+          "id": "op-6-2",
+          "order": 2
         }
       ],
       "shortcut": "C → E",
       "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_xz(root, y_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_yz(root, x_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _pt(sk, wx, wy, wz):\n    return sk.modelToSketchSpace(adsk.core.Point3D.create(wx, wy, wz))\n\ndef _plane_at_x(root, x_cm):\n    if abs(x_cm) <= 1e-6:\n        return root.yZConstructionPlane\n    n = root.yZConstructionPlane.geometry.normal\n    sign = 1.0 if n.x >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(sign * x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _plane_at_y(root, y_cm):\n    if abs(y_cm) <= 1e-6:\n        return root.xZConstructionPlane\n    n = root.xZConstructionPlane.geometry.normal\n    sign = 1.0 if n.y >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(sign * y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _extrude_dir(root, sk, prof_or_coll, dist_cm, world_dir, op, body=None):\n    n = sk.xDirection.crossProduct(sk.yDirection)\n    dot = n.x * world_dir[0] + n.y * world_dir[1] + n.z * world_dir[2]\n    signed_dist = dist_cm if dot >= 0 else -dist_cm\n    ei = root.features.extrudeFeatures.createInput(prof_or_coll, op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(signed_dist))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    return root.features.extrudeFeatures.add(ei)\n\ndef _box_body(root, cx, cy, z_cm, w_cm, d_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchLines.addCenterPointRectangle(\n        adsk.core.Point3D.create(cx, cy, 0),\n        adsk.core.Point3D.create(cx + w_cm * 0.5, cy + d_cm * 0.5, 0),\n    )\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cyl_body(root, cx, cy, z_cm, r_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r_cm)\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cut_circles(root, body, z_cm, centers_radii, depth_cm):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    for cx, cy, r in centers_radii:\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(depth_cm))\n    if body is not None:\n        ei.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    b = _find_body(root, 'Calf_Aero_Shell')\n    pl_soc = _plane_at_y(root, 12.2)\n    sk_soc = root.sketches.add(pl_soc)\n    sk_soc.sketchCurves.sketchCircles.addByCenterRadius(_pt(sk_soc, 17.60, 12.20, 7.30), 0.7075)\n    _extrude_dir(root, sk_soc, sk_soc.profiles.item(0), 8.0, (0, -1, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, b)\n    _cut_circles(root, b, 8.4, [(17.60, 5.40, 0.15)], -2.20)\n    pl_t = _plane_at_y(root, 4.2)\n    sk_t = root.sketches.add(pl_t)\n    sk_t.sketchCurves.sketchCircles.addByCenterRadius(_pt(sk_t, 17.60, 4.20, 7.30), 0.70)\n    ext_tube = _extrude_dir(root, sk_t, sk_t.profiles.item(0), 10.0, (0, 1, 0), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    if ext_tube.bodies.count > 0:\n        ext_tube.bodies.item(0).name = 'Calf_CF_Tube_Ref'\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
       "tips": [
         "직선 카본 파이프가 유선형 외피 안쪽 직선 코어(X=176 mm)를 관통하므로 곡선 쉘이라도 강성이 비약적으로 높아집니다."
-      ]
+      ],
+      "visibilityPrep": {
+        "show": [
+          "Calf_Aero_Shell"
+        ],
+        "hide": [
+          "Thigh_Shape2"
+        ],
+        "reason": "내부 카본관 보어 가공 시 허벅지 본체가 잘리지 않도록 숨깁니다."
+      },
+      "verifyCheckNote": "Calf_Aero_Shell 내부 Ø14.15 mm 보어와 100.0 mm 직선 카본 파이프(Calf_CF_Tube_Ref) 삽입 상태를 확인하세요."
     },
     {
       "id": "2a1-7-ankle-tire-cradle",
       "index": 6,
-      "title": "발목 타이어 크래들 & L2=160 잠금 보스",
+      "title": "발목 타이어 크래들 & L2=160",
       "conceptWhy": "카본 파이프 하단(+20 mm)을 감싸며 L2=160.0 mm 지점((160,160))에 TPU 타이어 발바닥을 물리는 Ø14 잠금 보스·M4 관통홀을 만듭니다.",
       "actionKorean": "Y=122~167 발목 크래들·Ø14.15×20 소켓·M4/경량 홀을 파세요.",
-      "menuPath": "Z=62 발목 크래들(+22) → Ø14.15×20 소켓 → Ø3/Ø8/Ø4.2 M4 홀",
+      "menuPath": "구성 > 간격띄우기 평면 → 작성 > 선(L) & 원(C) → 작성 > 돌출(E)",
       "englishTerm": "Ankle Tire Cradle & L2=160mm Locking Boss",
       "targetValues": [
         {
-          "label": "중심거리 L2",
-          "value": "160.0 mm @ (160, 160) · 10 mm 목부 + Ø14 보스"
+          "label": "기준 위치",
+          "value": "L2 = 160.0 mm @ (+160.0, +160.0) mm · 목부 10.0 mm"
         },
         {
-          "label": "소켓 · 홀",
-          "value": "Ø14.15×20 · Ø3.0 핀 · Ø8.0 경량 · Ø4.2 M4"
+          "label": "소켓 치수",
+          "value": "Ø14.15 × 20.0 mm · 핀 Ø3.0 · 경량 Ø8.0 · M4 Ø4.2 mm"
         }
       ],
       "checklist": [
@@ -595,7 +803,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "발 구심 (160, 160, 73)",
+        "label": "발 구심 (+160, +160, +73)",
         "point3dMm": [
           160.0,
           160.0,
@@ -612,31 +820,35 @@
       },
       "operations": [
         {
-          "title": "Calf_Ankle_Cradle & Ø14.15 소켓 · M4 잠금홀",
-          "tool": "다각형 + 원 + 돌출",
-          "toolPath": "Z=62 크래들(+22 새 본체) → Y=122 Ø14.15(+20 컷) → Ø3/Ø8/Ø4.2 컷",
-          "planeOrFace": "Z = 62.0 mm & Y = 122.0 mm",
+          "title": "Calf_Ankle_Cradle 본체 (+22 mm) 돌출",
+          "tool": "다각형 + 돌출",
+          "toolPath": "구성 > 간격띄우기 평면 → 작성 > 스케치 작성 → 작성 > 선(L) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "간격띄우기 평면 (Z = +62.0 mm)",
           "params": [
             {
-              "label": "발목 크래들 (L2=160)",
-              "value": "(160,160) Ø14 보스 + 10 mm 목부",
+              "label": "본체 이름",
+              "value": "Calf_Ankle_Cradle"
+            },
+            {
+              "label": "보스 · 축",
+              "value": "L2 = 160.0 mm @ (+160.0, +160.0) mm · Ø14.0 mm + 10.0 mm 목부",
               "emphasis": "primary"
             },
             {
-              "label": "소켓 · 잠금홀",
-              "value": "Ø14.15×20 · Ø3.0 핀 · Ø8.0 · Ø4.2 M4"
+              "label": "돌출 거리",
+              "value": "+22.0 mm (Z = +62.0 → +84.0 mm)"
             }
           ],
-          "shortcut": "L → C → E",
-          "operationMode": "새 본체 → 잘라내기",
-          "hardwareRef": "FootA_TPU_Tire (R=14.0 mm) M4 횡볼트 잠금",
+          "shortcut": "L → E",
+          "operationMode": "새 본체",
+          "hardwareRef": "FootA_TPU_Tire (R = 14.0 mm) M4 횡볼트 잠금",
           "toolbarHint": {
             "zone": "solid_extrude",
-            "label": "Calf_Ankle_Cradle & Ø14.15 소켓 · M4 잠금홀"
+            "label": "Calf_Ankle_Cradle 본체 (+22 mm) 돌출"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "Calf_Ankle_Cradle & Ø14.15 소켓 · M4 잠금홀",
+            "label": "Calf_Ankle_Cradle 본체 (+22 mm) 돌출",
             "point3dMm": [
               160.0,
               160.0,
@@ -644,28 +856,63 @@
             ]
           },
           "id": "op-7-1",
-          "order": 0
+          "order": 1
+        },
+        {
+          "title": "카본 소켓(Ø14.15×20) · Ø3/Ø8/Ø4.2 홀 컷",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "구성 > 간격띄우기 평면 → 작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Calf_Ankle_Cradle 상단 단면 (Y = +122.0 mm) 및 윗면 (Z = +84.0 mm)",
+          "params": [
+            {
+              "label": "소켓 치수",
+              "value": "Ø14.15 × 20.0 mm · 핀 Ø3.0 mm",
+              "emphasis": "primary"
+            },
+            {
+              "label": "홀 규격",
+              "value": "경량 Ø8.0 mm · M4 잠금 Ø4.2 mm @ (+160.0, +160.0) mm"
+            }
+          ],
+          "shortcut": "C → E",
+          "operationMode": "잘라내기",
+          "toolbarHint": {
+            "zone": "solid_hole",
+            "label": "카본 소켓(Ø14.15×20) · Ø3/Ø8/Ø4.2 홀 컷"
+          },
+          "spatialTarget": {
+            "kind": "point3d",
+            "label": "카본 소켓(Ø14.15×20) · Ø3/Ø8/Ø4.2 홀 컷",
+            "point3dMm": [
+              160.0,
+              160.0,
+              84.0
+            ]
+          },
+          "id": "op-7-2",
+          "order": 2
         }
       ],
       "shortcut": "L → C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_xz(root, y_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_yz(root, x_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _pt(sk, wx, wy, wz):\n    return sk.modelToSketchSpace(adsk.core.Point3D.create(wx, wy, wz))\n\ndef _plane_at_x(root, x_cm):\n    if abs(x_cm) <= 1e-6:\n        return root.yZConstructionPlane\n    n = root.yZConstructionPlane.geometry.normal\n    sign = 1.0 if n.x >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(sign * x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _plane_at_y(root, y_cm):\n    if abs(y_cm) <= 1e-6:\n        return root.xZConstructionPlane\n    n = root.xZConstructionPlane.geometry.normal\n    sign = 1.0 if n.y >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(sign * y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _extrude_dir(root, sk, prof_or_coll, dist_cm, world_dir, op, body=None):\n    n = sk.xDirection.crossProduct(sk.yDirection)\n    dot = n.x * world_dir[0] + n.y * world_dir[1] + n.z * world_dir[2]\n    signed_dist = dist_cm if dot >= 0 else -dist_cm\n    ei = root.features.extrudeFeatures.createInput(prof_or_coll, op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(signed_dist))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    return root.features.extrudeFeatures.add(ei)\n\ndef _box_body(root, cx, cy, z_cm, w_cm, d_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchLines.addCenterPointRectangle(\n        adsk.core.Point3D.create(cx, cy, 0),\n        adsk.core.Point3D.create(cx + w_cm * 0.5, cy + d_cm * 0.5, 0),\n    )\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cyl_body(root, cx, cy, z_cm, r_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r_cm)\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cut_circles(root, body, z_cm, centers_radii, depth_cm):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    for cx, cy, r in centers_radii:\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(depth_cm))\n    if body is not None:\n        ei.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei)\n\ndef _draw_poly(sk, pts_cm):\n    lines = sk.sketchCurves.sketchLines\n    first = None\n    prev = None\n    for i in range(len(pts_cm)):\n        x0, y0 = pts_cm[i]\n        x1, y1 = pts_cm[(i + 1) % len(pts_cm)]\n        p0 = prev.endSketchPoint if (prev is not None and hasattr(prev, 'endSketchPoint')) else adsk.core.Point3D.create(x0, y0, 0)\n        p1 = first.startSketchPoint if (i == len(pts_cm) - 1 and first is not None and hasattr(first, 'startSketchPoint')) else adsk.core.Point3D.create(x1, y1, 0)\n        seg = lines.addByTwoPoints(p0, p1)\n        if first is None:\n            first = seg\n        prev = seg\n\ndef run(_context: str):\n    app, _d, root = _init()\n    pl = _offset_plane(root, 6.2)\n    sk = root.sketches.add(pl)\n    pts = [\n        (16.55, 12.20), (18.70, 12.20), (18.70, 14.30), (17.90, 15.10),\n        (17.20, 15.55), (16.50, 15.55), (16.50, 15.70), (16.70, 16.00),\n        (16.50, 16.49), (16.00, 16.70), (15.50, 16.49), (15.30, 16.00),\n        (15.50, 15.70), (15.50, 15.55), (14.80, 15.55), (15.20, 14.60),\n        (16.20, 13.60),\n    ]\n    _draw_poly(sk, pts)\n    ext = root.features.extrudeFeatures.addSimple(sk.profiles.item(0), adsk.core.ValueInput.createByReal(2.20), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    fm = ext.bodies.item(0)\n    fm.name = 'Calf_Ankle_Cradle'\n    pl_soc = _plane_at_y(root, 12.2)\n    sk_soc = root.sketches.add(pl_soc)\n    sk_soc.sketchCurves.sketchCircles.addByCenterRadius(_pt(sk_soc, 17.60, 12.20, 7.30), 0.7075)\n    _extrude_dir(root, sk_soc, sk_soc.profiles.item(0), 2.0, (0, 1, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, fm)\n    _cut_circles(root, fm, 8.4, [(17.60, 13.20, 0.15), (16.40, 14.80, 0.40), (16.00, 16.00, 0.21)], -2.20)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_xz(root, y_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_yz(root, x_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _pt(sk, wx, wy, wz):\n    return sk.modelToSketchSpace(adsk.core.Point3D.create(wx, wy, wz))\n\ndef _plane_at_x(root, x_cm):\n    if abs(x_cm) <= 1e-6:\n        return root.yZConstructionPlane\n    n = root.yZConstructionPlane.geometry.normal\n    sign = 1.0 if n.x >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(sign * x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _plane_at_y(root, y_cm):\n    if abs(y_cm) <= 1e-6:\n        return root.xZConstructionPlane\n    n = root.xZConstructionPlane.geometry.normal\n    sign = 1.0 if n.y >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(sign * y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _extrude_dir(root, sk, prof_or_coll, dist_cm, world_dir, op, body=None):\n    n = sk.xDirection.crossProduct(sk.yDirection)\n    dot = n.x * world_dir[0] + n.y * world_dir[1] + n.z * world_dir[2]\n    signed_dist = dist_cm if dot >= 0 else -dist_cm\n    ei = root.features.extrudeFeatures.createInput(prof_or_coll, op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(signed_dist))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    return root.features.extrudeFeatures.add(ei)\n\ndef _box_body(root, cx, cy, z_cm, w_cm, d_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchLines.addCenterPointRectangle(\n        adsk.core.Point3D.create(cx, cy, 0),\n        adsk.core.Point3D.create(cx + w_cm * 0.5, cy + d_cm * 0.5, 0),\n    )\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cyl_body(root, cx, cy, z_cm, r_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r_cm)\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cut_circles(root, body, z_cm, centers_radii, depth_cm):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    for cx, cy, r in centers_radii:\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(depth_cm))\n    if body is not None:\n        ei.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei)\n\ndef _draw_poly(sk, pts_cm):\n    lines = sk.sketchCurves.sketchLines\n    first = None\n    prev = None\n    for i in range(len(pts_cm)):\n        x0, y0 = pts_cm[i]\n        x1, y1 = pts_cm[(i + 1) % len(pts_cm)]\n        p0 = prev.endSketchPoint if (prev is not None and hasattr(prev, 'endSketchPoint')) else adsk.core.Point3D.create(x0, y0, 0)\n        p1 = first.startSketchPoint if (i == len(pts_cm) - 1 and first is not None and hasattr(first, 'startSketchPoint')) else adsk.core.Point3D.create(x1, y1, 0)\n        seg = lines.addByTwoPoints(p0, p1)\n        if first is None:\n            first = seg\n        prev = seg\n\ndef run(_context: str):\n    app, _d, root = _init()\n    pl = _offset_plane(root, 6.2)\n    sk = root.sketches.add(pl)\n    pts = [\n        (16.55, 12.20), (18.70, 12.20), (18.70, 14.30), (17.90, 15.10),\n        (17.20, 15.55), (16.50, 15.55), (16.50, 15.70), (16.70, 16.00),\n        (16.50, 16.49), (16.00, 16.70), (15.50, 16.49), (15.30, 16.00),\n        (15.50, 15.70), (15.50, 15.55), (14.80, 15.55), (15.20, 14.60),\n        (16.20, 13.60),\n    ]\n    _draw_poly(sk, pts)\n    ext = root.features.extrudeFeatures.addSimple(sk.profiles.item(0), adsk.core.ValueInput.createByReal(2.20), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    fm = ext.bodies.item(0)\n    fm.name = 'Calf_Ankle_Cradle'\n    pl_soc = _plane_at_y(root, 12.2)\n    sk_soc = root.sketches.add(pl_soc)\n    sk_soc.sketchCurves.sketchCircles.addByCenterRadius(_pt(sk_soc, 17.60, 12.20, 7.30), 0.7075)\n    _extrude_dir(root, sk_soc, sk_soc.profiles.item(0), 2.0, (0, 1, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, fm)\n    _cut_circles(root, fm, 8.4, [(17.60, 13.20, 0.15), (16.40, 14.80, 0.40), (16.00, 16.00, 0.21)], -2.20)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+      "verifyCheckNote": "Calf_Ankle_Cradle의 카본 소켓(20.0 mm)과 (160, 160) Ø14 보스 및 M4 횡볼트 홀을 확인하세요."
     },
     {
       "id": "2a1-8-mirror-rom-qa",
       "index": 7,
-      "title": "좌/우 미러 · ROM 간섭 & STEP 검수",
+      "title": "좌/우 미러 · ROM 간섭 & STEP",
       "conceptWhy": "X-Z 정중면 기준 우측(FR/RR) 대칭 미러 시 30°+60°k 위상 유지 여부와 ROM 3포즈 간섭 0건(-155° +2.05 mm 이상 여유)을 확인합니다.",
       "actionKorean": "L1=L2=160 치수를 측정하고 X-Z 미러 후 STEP을 내보내세요.",
-      "menuPath": "검사 > 측정(I) → 작성 > 미러 → 내보내기(STEP)",
+      "menuPath": "검사 > 측정(I) → 작성 > 미러 → 브라우저 > 본체 우클릭 > 내보내기",
       "englishTerm": "Mirror & ROM Interference QA",
       "targetValues": [
         {
-          "label": "링크 검증",
-          "value": "L1=160 · L2=160 · d1=39"
+          "label": "검증 기준",
+          "value": "L1 = 160.0 mm · L2 = 160.0 mm · d1 = 39.0 mm · 간섭 0.0 mm³"
         },
         {
-          "label": "ROM 간섭",
-          "value": "0건 (-155° +2.05 mm 이상 여유)"
+          "label": "출력 파일",
+          "value": "hip_bracket / thigh_l1 / calf_aero / ankle_cradle.step"
         }
       ],
       "checklist": [
@@ -692,32 +939,33 @@
       },
       "operations": [
         {
-          "title": "치수/간섭 점검 & STEP 내보내기",
-          "tool": "측정 + 간섭 + STEP 내보내기",
-          "toolPath": "검사 > 측정(I) → 검사 > 간섭 → STEP 내보내기",
-          "planeOrFace": "전체 5개 본체 (Core-A / Shape-2 / Aero 쉘 / 카본관 / 발목 크래들)",
+          "title": "치수·간섭 점검 & STEP 내보내기",
+          "tool": "측정 + 간섭 + 내보내기",
+          "toolPath": "브라우저 > 본체 우클릭 > 내보내기",
+          "planeOrFace": "브라우저 [본체] 전체 5개 본체",
           "params": [
             {
-              "label": "L1 / L2 / d1",
-              "value": "160.0 / 160.0 / 39.0 mm",
+              "label": "검증 기준",
+              "value": "L1 = 160.0 · L2 = 160.0 · d1 = 39.0 mm · 간섭 0.0 mm³",
               "emphasis": "primary"
             },
             {
-              "label": "STEP 산출물",
-              "value": "hip_bracket / thigh_l1 / calf_aero / ankle_cradle"
+              "label": "출력 파일",
+              "value": "hip_bracket / thigh_l1 / calf_aero / ankle_cradle.step"
             }
           ],
           "shortcut": "I",
+          "operationMode": "구동 확인",
           "toolbarHint": {
             "zone": "custom",
-            "label": "치수/간섭 점검 & STEP 내보내기"
+            "label": "치수·간섭 점검 & STEP 내보내기"
           },
           "spatialTarget": {
             "kind": "origin",
-            "label": "치수/간섭 점검 & STEP 내보내기"
+            "label": "치수·간섭 점검 & STEP 내보내기"
           },
           "id": "op-8-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "I",

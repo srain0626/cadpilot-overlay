@@ -47,16 +47,16 @@
       "title": "유성 캐리어 상판 디스크",
       "conceptWhy": "6810-2RS 내경(Ø50 mm) 안쪽에 동심 수납되어 유성기어 3기를 묶는 Planet_Carrier 상판(Z=43.0..46.5)을 만듭니다.",
       "actionKorean": "Z=43.0 평면에 Ø47.5/Ø16 도넛을 +3.5 mm 새 본체로 돌출하세요.",
-      "menuPath": "간격띄우기 평면(Z=43.0) → 원(C) 2개 → 돌출(+3.5 mm 새 본체)",
+      "menuPath": "구성 > 간격띄우기 평면 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "Planet Carrier Concentric Disk",
       "targetValues": [
         {
-          "label": "평면 높이",
-          "value": "Z = 43.0 mm"
+          "label": "기준 평면",
+          "value": "Z = +43.0 mm"
         },
         {
-          "label": "외경/내경/두께",
-          "value": "Ø47.5 / Ø16.0 × +3.5 mm"
+          "label": "외경 · 내경",
+          "value": "외경 Ø47.5 / 내경 Ø16.0 mm · +3.5 mm"
         }
       ],
       "checklist": [
@@ -71,7 +71,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "캐리어 상판 (Z=43.0)",
+        "label": "캐리어 상판 (Z = +43.0 mm)",
         "point3dMm": [
           0.0,
           0.0,
@@ -90,16 +90,20 @@
         {
           "title": "Planet_Carrier 상판 디스크 생성",
           "tool": "간격띄우기 평면 + 원 + 돌출",
-          "toolPath": "구성 > 간격띄우기 평면(43.0) → 원(C) 2개 → 돌출(E)",
-          "planeOrFace": "Z = 43.0 mm 간격띄우기 평면",
+          "toolPath": "구성 > 간격띄우기 평면 → 작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "간격띄우기 평면 (Z = +43.0 mm)",
           "params": [
             {
-              "label": "외경 / 내경",
-              "value": "Ø47.5 mm / Ø16.0 mm"
+              "label": "본체 이름",
+              "value": "Planet_Carrier"
+            },
+            {
+              "label": "외경 · 내경",
+              "value": "외경 Ø47.5 / 내경 Ø16.0 mm"
             },
             {
               "label": "돌출 거리",
-              "value": "+3.5 mm (Z=43.0~46.5)",
+              "value": "+3.5 mm (Z = +43.0 → +46.5 mm)",
               "emphasis": "primary"
             }
           ],
@@ -119,11 +123,12 @@
             ]
           },
           "id": "op-1-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    sk = root.sketches.add(_offset_plane(root, 4.30))\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.375)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.80)\n    ext = root.features.extrudeFeatures.addSimple(_ring_profile(sk), adsk.core.ValueInput.createByReal(0.35), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    ext.bodies.item(0).name = 'Planet_Carrier'\n    if app.activeViewport:\n        app.activeViewport.fit()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    sk = root.sketches.add(_offset_plane(root, 4.30))\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.375)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.80)\n    ext = root.features.extrudeFeatures.addSimple(_ring_profile(sk), adsk.core.ValueInput.createByReal(0.35), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    ext.bodies.item(0).name = 'Planet_Carrier'\n    if app.activeViewport:\n        app.activeViewport.fit()\n",
+      "verifyCheckNote": "브라우저 [본체]에 Planet_Carrier(Ø47.5 / Ø16.0 mm, Z = +43.0 → +46.5 mm)가 보이면 완료입니다."
     },
     {
       "id": "1b3-2-carrier-pins",
@@ -131,16 +136,16 @@
       "title": "캐리어 내륜 보스 & 핀홀",
       "conceptWhy": "MR105ZZ 내륜만 닿게 Ø6.6×0.5 mm 보스를 두고 PCD Ø38.24(0°/120°/240°)에 Ø5.07 핀홀을 뚫습니다.",
       "actionKorean": "PCD Ø38.24에 Ø6.6×0.5 보스 3개와 Ø5.07 핀홀을 파세요.",
-      "menuPath": "캐리어 아랫면(Z=43.0) → 3× Ø6.6(-0.5 접합) + Ø5.07 관통",
+      "menuPath": "캐리어 아랫면 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "Carrier Thrust Bosses & Pin Holes",
       "targetValues": [
         {
-          "label": "핀 PCD · 위상",
-          "value": "Ø38.24 mm · 0°/120°/240°"
+          "label": "원형 배열",
+          "value": "3× Ø5.07 mm @ PCD Ø38.24 mm (0°/120°/240°)"
         },
         {
-          "label": "보스 · 핀홀",
-          "value": "Ø6.6×0.5 mm · Ø5.07 관통"
+          "label": "보스 · 축",
+          "value": "3× Ø6.6 × -0.5 mm"
         }
       ],
       "checklist": [
@@ -164,7 +169,7 @@
       },
       "toolbarHint": {
         "zone": "solid_extrude",
-        "label": "PCD Ø38.24 → 3× 보스 & Ø5.07 홀"
+        "label": "PCD Ø38.24 → 3× 보스 & 핀홀"
       },
       "verify": {
         "kind": "manual_or_timeline",
@@ -175,31 +180,31 @@
       },
       "operations": [
         {
-          "title": "3× Ø6.6×0.5 보스 & Ø5.07 핀홀 가공",
+          "title": "3× Ø6.6 × -0.5 mm 내륜 접촉 보스 접합",
           "tool": "원 + 스케치 원형 패턴 + 돌출",
-          "toolPath": "캐리어 하면(Z=43.0) → (19.12, 0) 3× 패턴 → 돌출",
-          "planeOrFace": "Planet_Carrier 아랫면 (Z = 43.0 mm)",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Planet_Carrier 하면 (Z = +43.0 mm)",
           "params": [
             {
-              "label": "내륜 보스",
-              "value": "3× Ø6.6 × -0.5 mm (접합)"
+              "label": "원형 배열",
+              "value": "3× Ø6.6 mm @ PCD Ø38.24 mm (120.0° 간격)"
             },
             {
-              "label": "핀 압입홀",
-              "value": "3× Ø5.07 mm 전체 관통 (컷)",
+              "label": "돌출 거리",
+              "value": "-0.5 mm (Z = +43.0 → +42.5 mm)",
               "emphasis": "primary"
             }
           ],
           "shortcut": "C → E",
-          "operationMode": "접합 → 잘라내기",
+          "operationMode": "접합",
           "hardwareRef": "ISO 2338 Ø5×16 mm 평행핀 ×3",
           "toolbarHint": {
             "zone": "solid_extrude",
-            "label": "3× Ø6.6×0.5 보스 & Ø5.07 핀홀 가공"
+            "label": "3× Ø6.6 × -0.5 mm 내륜 접촉 보스 접합"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "3× Ø6.6×0.5 보스 & Ø5.07 핀홀 가공",
+            "label": "3× Ø6.6 × -0.5 mm 내륜 접촉 보스 접합",
             "point3dMm": [
               19.12,
               0.0,
@@ -207,14 +212,50 @@
             ]
           },
           "id": "op-2-1",
-          "order": 0
+          "order": 1
+        },
+        {
+          "title": "3× Ø5.07 mm 캐리어 핀 압입홀 컷",
+          "tool": "원 + 스케치 원형 패턴 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Planet_Carrier 윗면 (Z = +46.5 mm)",
+          "params": [
+            {
+              "label": "원형 배열",
+              "value": "3× Ø5.07 mm @ PCD Ø38.24 mm (0°/120°/240°)"
+            },
+            {
+              "label": "컷 깊이",
+              "value": "-4.0 mm (전체 관통)",
+              "emphasis": "primary"
+            }
+          ],
+          "shortcut": "C → E",
+          "operationMode": "잘라내기",
+          "hardwareRef": "ISO 2338 Ø5×16 mm 평행핀 ×3",
+          "toolbarHint": {
+            "zone": "solid_hole",
+            "label": "3× Ø5.07 mm 캐리어 핀 압입홀 컷"
+          },
+          "spatialTarget": {
+            "kind": "point3d",
+            "label": "3× Ø5.07 mm 캐리어 핀 압입홀 컷",
+            "point3dMm": [
+              19.12,
+              0.0,
+              46.5
+            ]
+          },
+          "id": "op-2-2",
+          "order": 2
         }
       ],
       "shortcut": "C → E",
       "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    car = _find_body(root, 'Planet_Carrier')\n    sk_b = root.sketches.add(_offset_plane(root, 4.30))\n    for k in range(3):\n        a = math.radians(120.0 * k)\n        sk_b.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.912 * math.cos(a), 1.912 * math.sin(a), 0), 0.33)\n    cb = adsk.core.ObjectCollection.create()\n    for p in sk_b.profiles:\n        cb.add(p)\n    eb = root.features.extrudeFeatures.createInput(cb, adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    eb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.05))\n    eb.participantBodies = [car]\n    root.features.extrudeFeatures.add(eb)\n    sk_p = root.sketches.add(_offset_plane(root, 4.65))\n    for k in range(3):\n        a = math.radians(120.0 * k)\n        sk_p.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.912 * math.cos(a), 1.912 * math.sin(a), 0), 0.2535)\n    cp = adsk.core.ObjectCollection.create()\n    for p in sk_p.profiles:\n        cp.add(p)\n    ep = root.features.extrudeFeatures.createInput(cp, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ep.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.40))\n    ep.participantBodies = [car]\n    root.features.extrudeFeatures.add(ep)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
       "tips": [
         "보스 외경 Ø6.6 mm는 MR105ZZ 내륜만 눌러 외륜 마찰을 0으로 만듭니다."
-      ]
+      ],
+      "verifyCheckNote": "캐리어 하면에 3× Ø6.6 mm 내륜 보스와 Ø5.07 mm 핀 관통홀이 120° 간격으로 생성되었는지 확인하세요."
     },
     {
       "id": "1b3-3-cap-ring",
@@ -222,16 +263,16 @@
       "title": "출력 베어링 캡 외곽 링",
       "conceptWhy": "6810-2RS 동심 베어링을 감싸는 Ø85×7.5 mm 출력 베어링 캡(Z=42.5..50.0) 본체를 만듭니다.",
       "actionKorean": "Z=42.5 평면에 Ø85/Ø62 도넛을 +7.5 mm 새 본체로 돌출하세요.",
-      "menuPath": "간격띄우기 평면(Z=42.5) → 원(C) 2개 → 돌출(+7.5 mm 새 본체)",
+      "menuPath": "구성 > 간격띄우기 평면 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "Output Bearing Cap Outer Ring",
       "targetValues": [
         {
-          "label": "평면 높이",
-          "value": "Z = 42.5 mm"
+          "label": "기준 평면",
+          "value": "Z = +42.5 mm"
         },
         {
-          "label": "외경/내경/높이",
-          "value": "Ø85.0 / Ø62.0 × +7.5 mm"
+          "label": "외경 · 내경",
+          "value": "외경 Ø85.0 / 내경 Ø62.0 mm · +7.5 mm"
         }
       ],
       "checklist": [
@@ -246,7 +287,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "베어링 캡 바닥 (Z=42.5)",
+        "label": "베어링 캡 바닥 (Z = +42.5 mm)",
         "point3dMm": [
           0.0,
           0.0,
@@ -255,7 +296,7 @@
       },
       "toolbarHint": {
         "zone": "solid_extrude",
-        "label": "Z=42.5 → Ø85/Ø62 (+7.5 mm 새 본체)"
+        "label": "Z=42.5 → Ø85/Ø62 (+7.5 mm)"
       },
       "verify": {
         "kind": "body_count",
@@ -265,16 +306,20 @@
         {
           "title": "Output_Bearing_Cap 외곽 링 돌출",
           "tool": "간격띄우기 평면 + 원 + 돌출",
-          "toolPath": "구성 > 간격띄우기 평면(42.5) → 원(C) 2개 → 돌출(E)",
-          "planeOrFace": "Z = 42.5 mm 간격띄우기 평면",
+          "toolPath": "구성 > 간격띄우기 평면 → 작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "간격띄우기 평면 (Z = +42.5 mm)",
           "params": [
             {
-              "label": "외경 / 내경",
-              "value": "Ø85.0 mm / Ø62.0 mm"
+              "label": "본체 이름",
+              "value": "Output_Bearing_Cap"
             },
             {
-              "label": "높이",
-              "value": "+7.5 mm (Z=42.5~50.0)",
+              "label": "외경 · 내경",
+              "value": "외경 Ø85.0 / 내경 Ø62.0 mm"
+            },
+            {
+              "label": "돌출 거리",
+              "value": "+7.5 mm (Z = +42.5 → +50.0 mm)",
               "emphasis": "primary"
             }
           ],
@@ -294,11 +339,12 @@
             ]
           },
           "id": "op-3-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    sk = root.sketches.add(_offset_plane(root, 4.25))\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 4.25)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.10)\n    ext = root.features.extrudeFeatures.addSimple(_ring_profile(sk), adsk.core.ValueInput.createByReal(0.75), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    ext.bodies.item(0).name = 'Output_Bearing_Cap'\n    if app.activeViewport:\n        app.activeViewport.fit()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    sk = root.sketches.add(_offset_plane(root, 4.25))\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 4.25)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.10)\n    ext = root.features.extrudeFeatures.addSimple(_ring_profile(sk), adsk.core.ValueInput.createByReal(0.75), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    ext.bodies.item(0).name = 'Output_Bearing_Cap'\n    if app.activeViewport:\n        app.activeViewport.fit()\n",
+      "verifyCheckNote": "브라우저 [본체]에 Output_Bearing_Cap(외경 Ø85.0 / 내경 Ø62.0 mm, Z = +42.5 → +50.0 mm)이 추가되었는지 확인하세요."
     },
     {
       "id": "1b3-4-cap-pocket",
@@ -306,16 +352,16 @@
       "title": "6810 베어링 포켓 & 걸림턱",
       "conceptWhy": "캡 아래(Z=42.5)에서 Ø65.15×+7.0 mm 포켓을 파면 위쪽에 0.5 mm 두께(Ø62.0) 베어링 빠짐 방지 걸림턱이 남습니다.",
       "actionKorean": "캡 아랫면(Z=42.5)에서 Ø65.15/Ø62 링을 +7.0 mm 파내세요.",
-      "menuPath": "캡 아랫면(Z=42.5) → Ø65.15/Ø62 → 돌출 잘라내기(+7.0 mm)",
+      "menuPath": "캡 아랫면 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "6810 Bearing Pocket & 0.5mm Lip",
       "targetValues": [
         {
-          "label": "포켓 지름/깊이",
-          "value": "Ø65.15 × +7.0 mm (위 방향)"
+          "label": "포켓 치수",
+          "value": "외경 Ø65.15 / 내경 Ø62.0 mm"
         },
         {
-          "label": "전면 걸림턱",
-          "value": "Ø62.0 × 0.5 mm (Z=49.5~50.0)"
+          "label": "단턱 치수",
+          "value": "Ø62.0 × 0.5 mm (Z = +49.5 → +50.0 mm)"
         }
       ],
       "checklist": [
@@ -330,7 +376,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "6810 포켓 (Z=42.5)",
+        "label": "6810 포켓 (Z = +42.5 mm)",
         "point3dMm": [
           32.5,
           0.0,
@@ -350,14 +396,14 @@
       },
       "operations": [
         {
-          "title": "Ø65.15×+7.0 mm 6810 포켓 컷",
-          "tool": "중심 지름 원 + 돌출(잘라내기)",
-          "toolPath": "캡 아랫면(Z=42.5) → 원(C) → 돌출(E, 잘라내기)",
-          "planeOrFace": "Output_Bearing_Cap 아랫면 (Z = 42.5 mm)",
+          "title": "Ø65.15 × +7.0 mm 6810 포켓 컷",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Output_Bearing_Cap 하면 (Z = +42.5 mm)",
           "params": [
             {
-              "label": "포켓 외경",
-              "value": "Ø65.15 mm"
+              "label": "포켓 치수",
+              "value": "외경 Ø65.15 / 내경 Ø62.0 mm"
             },
             {
               "label": "컷 깊이",
@@ -370,11 +416,11 @@
           "hardwareRef": "6810-2RS (50×65×7 mm) ×1",
           "toolbarHint": {
             "zone": "solid_extrude",
-            "label": "Ø65.15×+7.0 mm 6810 포켓 컷"
+            "label": "Ø65.15 × +7.0 mm 6810 포켓 컷"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "Ø65.15×+7.0 mm 6810 포켓 컷",
+            "label": "Ø65.15 × +7.0 mm 6810 포켓 컷",
             "point3dMm": [
               32.5,
               0.0,
@@ -382,11 +428,21 @@
             ]
           },
           "id": "op-4-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cap = _find_body(root, 'Output_Bearing_Cap')\n    sk = root.sketches.add(_offset_plane(root, 4.25))\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.2575)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.10)\n    ei = root.features.extrudeFeatures.createInput(_ring_profile(sk), adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.70))\n    ei.participantBodies = [cap]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cap = _find_body(root, 'Output_Bearing_Cap')\n    sk = root.sketches.add(_offset_plane(root, 4.25))\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.2575)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.10)\n    ei = root.features.extrudeFeatures.createInput(_ring_profile(sk), adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.70))\n    ei.participantBodies = [cap]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+      "visibilityPrep": {
+        "show": [
+          "Output_Bearing_Cap"
+        ],
+        "hide": [
+          "Planet_Carrier"
+        ],
+        "reason": "6810-2RS 포켓 가공 중 캐리어 본체가 잘리지 않도록 숨깁니다."
+      },
+      "verifyCheckNote": "캡 하단에서 Ø65.15 × +7.0 mm 포켓이 파지고 상단 Ø62.0 mm(0.5 mm 두께) 걸림턱이 남았는지 확인하세요."
     },
     {
       "id": "1b3-5-cap-bolts",
@@ -394,16 +450,16 @@
       "title": "캡 6× M3 카운터보어 볼트홀",
       "conceptWhy": "머리 높이 3 mm 소켓 볼트가 출력면(Z=50.0) 밖으로 튀어나오지 않게 Ø6.0×3.3 mm 카운터보어를 팝니다.",
       "actionKorean": "캡 윗면(Z=50.0) PCD Ø76에 6× Ø3.4 관통+Ø6×-3.3 컷하세요.",
-      "menuPath": "캡 윗면(Z=50.0) → PCD Ø76 6× Ø3.4(-7.5) + Ø6.0(-3.3)",
+      "menuPath": "캡 윗면 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "Bearing Cap 6x M3 Counterbores",
       "targetValues": [
         {
-          "label": "볼트원 PCD",
-          "value": "Ø76.0 mm · 6× (60° 간격)"
+          "label": "원형 배열",
+          "value": "6× Ø3.4 mm @ PCD Ø76.0 mm (60.0° 간격)"
         },
         {
           "label": "카운터보어",
-          "value": "관통 Ø3.4 · 머리 Ø6.0×-3.3"
+          "value": "6× Ø6.0 mm · -3.3 mm"
         }
       ],
       "checklist": [
@@ -418,7 +474,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "캡 윗면 볼트원 (R=38, Z=50.0)",
+        "label": "캡 윗면 볼트원 (R = 38.0, Z = +50.0 mm)",
         "point3dMm": [
           38.0,
           0.0,
@@ -438,18 +494,18 @@
       },
       "operations": [
         {
-          "title": "6× M3 카운터보어 가공",
-          "tool": "원 + 원형 패턴 + 돌출(잘라내기)",
-          "toolPath": "캡 윗면(Z=50.0) → (38,0) 6× 패턴 → 돌출",
-          "planeOrFace": "Output_Bearing_Cap 윗면 (Z = 50.0 mm)",
+          "title": "6× Ø3.4 mm 관통 볼트홀 컷",
+          "tool": "원 + 원형 패턴 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Output_Bearing_Cap 윗면 (Z = +50.0 mm)",
           "params": [
             {
-              "label": "관통 홀",
-              "value": "6× Ø3.4 mm · -7.5 mm"
+              "label": "원형 배열",
+              "value": "6× Ø3.4 mm @ PCD Ø76.0 mm"
             },
             {
-              "label": "볼트 머리 포켓",
-              "value": "6× Ø6.0 mm · -3.3 mm",
+              "label": "컷 깊이",
+              "value": "-7.5 mm (전체 관통)",
               "emphasis": "primary"
             }
           ],
@@ -457,11 +513,11 @@
           "operationMode": "잘라내기",
           "toolbarHint": {
             "zone": "solid_hole",
-            "label": "6× M3 카운터보어 가공"
+            "label": "6× Ø3.4 mm 관통 볼트홀 컷"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "6× M3 카운터보어 가공",
+            "label": "6× Ø3.4 mm 관통 볼트홀 컷",
             "point3dMm": [
               38.0,
               0.0,
@@ -469,28 +525,63 @@
             ]
           },
           "id": "op-5-1",
-          "order": 0
+          "order": 1
+        },
+        {
+          "title": "6× Ø6.0 × -3.3 mm 카운터보어 컷",
+          "tool": "원 + 원형 패턴 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Output_Bearing_Cap 윗면 (Z = +50.0 mm)",
+          "params": [
+            {
+              "label": "카운터보어",
+              "value": "6× Ø6.0 mm @ PCD Ø76.0 mm"
+            },
+            {
+              "label": "컷 깊이",
+              "value": "-3.3 mm (깊이 3.3 mm)",
+              "emphasis": "primary"
+            }
+          ],
+          "shortcut": "C → E",
+          "operationMode": "잘라내기",
+          "toolbarHint": {
+            "zone": "solid_hole",
+            "label": "6× Ø6.0 × -3.3 mm 카운터보어 컷"
+          },
+          "spatialTarget": {
+            "kind": "point3d",
+            "label": "6× Ø6.0 × -3.3 mm 카운터보어 컷",
+            "point3dMm": [
+              38.0,
+              0.0,
+              50.0
+            ]
+          },
+          "id": "op-5-2",
+          "order": 2
         }
       ],
       "shortcut": "C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cap = _find_body(root, 'Output_Bearing_Cap')\n    sk = root.sketches.add(_offset_plane(root, 5.00))\n    for k in range(6):\n        a = math.radians(60.0 * k)\n        cx, cy = 3.8 * math.cos(a), 3.8 * math.sin(a)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), 0.17)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), 0.30)\n    c_in = adsk.core.ObjectCollection.create()\n    c_cb = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        w = p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x\n        if w < 0.45:\n            c_in.add(p)\n        else:\n            c_cb.add(p)\n    e1 = root.features.extrudeFeatures.createInput(c_in, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    e1.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.75))\n    e1.participantBodies = [cap]\n    root.features.extrudeFeatures.add(e1)\n    e2 = root.features.extrudeFeatures.createInput(c_cb, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    e2.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.33))\n    e2.participantBodies = [cap]\n    root.features.extrudeFeatures.add(e2)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cap = _find_body(root, 'Output_Bearing_Cap')\n    sk = root.sketches.add(_offset_plane(root, 5.00))\n    for k in range(6):\n        a = math.radians(60.0 * k)\n        cx, cy = 3.8 * math.cos(a), 3.8 * math.sin(a)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), 0.17)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), 0.30)\n    c_in = adsk.core.ObjectCollection.create()\n    c_cb = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        w = p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x\n        if w < 0.45:\n            c_in.add(p)\n        else:\n            c_cb.add(p)\n    e1 = root.features.extrudeFeatures.createInput(c_in, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    e1.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.75))\n    e1.participantBodies = [cap]\n    root.features.extrudeFeatures.add(e1)\n    e2 = root.features.extrudeFeatures.createInput(c_cb, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    e2.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.33))\n    e2.participantBodies = [cap]\n    root.features.extrudeFeatures.add(e2)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+      "verifyCheckNote": "캡 윗면 PCD Ø76.0 mm에 6× Ø3.4 mm 관통홀 및 Ø6.0 × 3.3 mm 카운터보어가 형성되었는지 확인하세요."
     },
     {
       "id": "1b3-6-output-hub",
       "index": 5,
-      "title": "Carrier_Output_Hub 일체 저널 & 보스",
+      "title": "Carrier_Output_Hub 저널 & 보스",
       "conceptWhy": "1~2단계 Planet_Carrier와 출력 허브는 일체 회전 본체입니다. Z=43.0 외곽 링과 Z=46.5~50.0 상판, Ø19.95×2 보스를 캐리어에 접합해 간섭 없이 6810-2RS 저널과 핀 캡을 완성합니다.",
       "actionKorean": "캐리어에 Ø49.98(Z=43~50)과 Ø19.95(+2) 보스를 접합하세요.",
-      "menuPath": "Z=43.0 Ø49.98/Ø46(+3.5) → Z=46.5 Ø49.98(+3.5) → Z=50 Ø19.95(+2)",
+      "menuPath": "캐리어 평면 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "Carrier Output Hub Journal & Pilot Boss",
       "targetValues": [
         {
-          "label": "저널 · 상판 (접합)",
-          "value": "Z=43→46.5 링 + Z=46.5→50 Ø49.98"
+          "label": "외경 · 내경",
+          "value": "외경 Ø49.98 / 내경 Ø46.0 mm (Z = +43.0 → +50.0 mm)"
         },
         {
-          "label": "파일럿 보스 (접합)",
-          "value": "Ø19.95 × +2.0 mm (Z=50~52)"
+          "label": "보스 · 축",
+          "value": "Ø19.95 × +2.0 mm (Z = +50.0 → +52.0 mm)"
         }
       ],
       "checklist": [
@@ -505,7 +596,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "일체형 출력 허브 (Z=43.0~52.0)",
+        "label": "일체형 출력 허브 (Z = +43.0 → +52.0 mm)",
         "point3dMm": [
           0.0,
           0.0,
@@ -526,22 +617,22 @@
       "operations": [
         {
           "title": "Z=43.0 Ø49.98/Ø46.0 +3.5 mm 접합",
-          "tool": "중심 지름 원 + 돌출(접합)",
-          "toolPath": "Z=43.0 (평면1) → Ø49.98/Ø46.0 → 돌출(+3.5, 본체1 접합)",
-          "planeOrFace": "Z = 43.0 mm (캐리어 윗면이 아닌 바닥 평면)",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Planet_Carrier 하면 (Z = +43.0 mm)",
           "params": [
             {
-              "label": "링 외경/내경",
-              "value": "Ø49.98 mm / Ø46.0 mm"
+              "label": "외경 · 내경",
+              "value": "외경 Ø49.98 / 내경 Ø46.0 mm"
             },
             {
               "label": "돌출 거리",
-              "value": "+3.5 mm (Z=43.0~46.5, 접합)",
+              "value": "+3.5 mm (Z = +43.0 → +46.5 mm)",
               "emphasis": "primary"
             }
           ],
           "shortcut": "C → E",
-          "operationMode": "접합 (대상: Planet_Carrier)",
+          "operationMode": "접합",
           "toolbarHint": {
             "zone": "solid_extrude",
             "label": "Z=43.0 Ø49.98/Ø46.0 +3.5 mm 접합"
@@ -556,21 +647,21 @@
             ]
           },
           "id": "op-6-1",
-          "order": 0
+          "order": 1
         },
         {
           "title": "Z=46.5 Ø49.98 +3.5 mm 출력 상판 접합",
-          "tool": "중심 지름 원 + 돌출(접합)",
-          "toolPath": "캐리어 윗면(Z=46.5) → Ø49.98 → 돌출(+3.5, 접합)",
-          "planeOrFace": "Z = 46.5 mm (Planet_Carrier 윗면)",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Planet_Carrier 윗면 (Z = +46.5 mm)",
           "params": [
             {
-              "label": "상판 외경",
+              "label": "원 지름",
               "value": "Ø49.98 mm (핀홀 상단 마감)"
             },
             {
               "label": "돌출 거리",
-              "value": "+3.5 mm (Z=46.5~50.0, 접합)",
+              "value": "+3.5 mm (Z = +46.5 → +50.0 mm)",
               "emphasis": "primary"
             }
           ],
@@ -590,17 +681,21 @@
             ]
           },
           "id": "op-6-2",
-          "order": 1
+          "order": 2
         },
         {
           "title": "Z=50.0 Ø19.95 +2.0 mm 파일럿 보스 접합",
-          "tool": "중심 지름 원 + 돌출(접합)",
-          "toolPath": "상판 윗면(Z=50.0) → Ø19.95 → 돌출(+2.0, 접합)",
-          "planeOrFace": "Z = 50.0 mm (Carrier_Output_Hub 상면)",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Carrier_Output_Hub 상면 (Z = +50.0 mm)",
           "params": [
             {
-              "label": "파일럿 보스",
-              "value": "Ø19.95 mm · +2.0 mm (Z=50~52)",
+              "label": "보스 · 축",
+              "value": "Ø19.95 mm @ 원점 (0, 0)"
+            },
+            {
+              "label": "돌출 거리",
+              "value": "+2.0 mm (Z = +50.0 → +52.0 mm)",
               "emphasis": "primary"
             }
           ],
@@ -620,7 +715,7 @@
             ]
           },
           "id": "op-6-3",
-          "order": 2
+          "order": 3
         }
       ],
       "shortcut": "C → E",
@@ -628,7 +723,17 @@
       "tips": [
         "Z=42.5가 아닌 Z=43.0부터 접합해야 유성기어 0.5 mm 틈새와 Ø6.6 내륜 보스가 살아남습니다.",
         "새 본체가 아니라 1단계 Planet_Carrier에 접합(Join)해 일체형 Carrier_Output_Hub를 만듭니다."
-      ]
+      ],
+      "visibilityPrep": {
+        "show": [
+          "Planet_Carrier"
+        ],
+        "hide": [
+          "Output_Bearing_Cap"
+        ],
+        "reason": "출력 허브 접합 시 베어링 캡과 붙지 않도록 숨깁니다."
+      },
+      "verifyCheckNote": "Planet_Carrier와 일체화된 Carrier_Output_Hub(Ø49.98 저널 + Ø19.95 파일럿 보스)를 확인하세요."
     },
     {
       "id": "1b3-7-hub-inserts",
@@ -636,16 +741,16 @@
       "title": "출력 플랜지 30° 위상 인서트 홀",
       "conceptWhy": "캐리어 핀(0°/120°/240°)과 볼트가 절대 겹치지 않도록 30°+60°k 위상으로 6× M3 인서트 홀을 뚫습니다.",
       "actionKorean": "허브 윗면(Z=50) PCD Ø32(30°+60°k)에 6× Ø4.0×-6.5 홀을 파세요.",
-      "menuPath": "허브 윗면(Z=50) → (13.856, 8.0) Ø4.0 → 6× 패턴 → -6.5 컷",
+      "menuPath": "허브 윗면 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "Output Flange 30-deg M3 Inserts",
       "targetValues": [
         {
-          "label": "볼트원 · 위상",
-          "value": "PCD Ø32.0 · 30°+60°k (시작 13.856, 8)"
+          "label": "원형 배열",
+          "value": "6× Ø4.0 mm @ PCD Ø32.0 mm (30.0° + 60°k)"
         },
         {
           "label": "인서트 홀",
-          "value": "6× Ø4.0 × -6.5 mm + 0.5 모따기"
+          "value": "6× Ø4.0 × -6.5 mm (모따기 C0.5 mm)"
         }
       ],
       "checklist": [
@@ -660,7 +765,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "첫 인서트 홀 (+13.856, +8, 50)",
+        "label": "첫 인서트 홀 (+13.856, +8.0, +50)",
         "point3dMm": [
           13.856,
           8.0,
@@ -669,7 +774,7 @@
       },
       "toolbarHint": {
         "zone": "solid_hole",
-        "label": "PCD Ø32 (30° 위상) → 6× Ø4.0×-6.5"
+        "label": "PCD Ø32 (30°) → 6× Ø4.0×-6.5"
       },
       "verify": {
         "kind": "manual_or_timeline",
@@ -680,19 +785,19 @@
       },
       "operations": [
         {
-          "title": "30° 위상 6× Ø4.0×-6.5 M3 인서트 홀",
-          "tool": "원 + 스케치 원형 패턴 + 돌출(잘라내기)",
-          "toolPath": "허브 윗면(Z=50) → (13.856, 8.0) Ø4.0 → 6× 패턴 → -6.5 컷",
-          "planeOrFace": "Carrier_Output_Hub 윗면 (Z = 50.0 mm)",
+          "title": "30° 위상 6× Ø4.0 × -6.5 mm 인서트 홀",
+          "tool": "중심 지름 원 + 원형 패턴 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Carrier_Output_Hub 윗면 (Z = +50.0 mm)",
           "params": [
             {
-              "label": "첫 홀 좌표",
-              "value": "(+13.856, +8.000) mm · 30° 시작",
+              "label": "원형 배열",
+              "value": "6× Ø4.0 mm @ (+13.856, +8.000) mm (30.0° 시작)",
               "emphasis": "primary"
             },
             {
-              "label": "홀 지름 · 깊이",
-              "value": "6× Ø4.0 mm · -6.5 mm (+0.5 모따기)"
+              "label": "컷 깊이",
+              "value": "-6.5 mm (깊이 6.5 mm · 입구 C0.5 mm)"
             }
           ],
           "shortcut": "C → E",
@@ -700,11 +805,11 @@
           "hardwareRef": "M3 황동 열압 인서트 ×6",
           "toolbarHint": {
             "zone": "solid_hole",
-            "label": "30° 위상 6× Ø4.0×-6.5 M3 인서트 홀"
+            "label": "30° 위상 6× Ø4.0 × -6.5 mm 인서트 홀"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "30° 위상 6× Ø4.0×-6.5 M3 인서트 홀",
+            "label": "30° 위상 6× Ø4.0 × -6.5 mm 인서트 홀",
             "point3dMm": [
               13.856,
               8.0,
@@ -712,14 +817,15 @@
             ]
           },
           "id": "op-7-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "C → E",
       "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    hub = _find_body(root, 'Carrier_Output_Hub')\n    if hub is None:\n        hub = _find_body(root, 'Planet_Carrier')\n    sk = root.sketches.add(_offset_plane(root, 5.00))\n    for k in range(6):\n        a = math.radians(30.0 + 60.0 * k)\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.6 * math.cos(a), 1.6 * math.sin(a), 0), 0.20)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.65))\n    ei.participantBodies = [hub]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
       "tips": [
         "30° 위상 덕분에 캐리어 평행핀(0°/120°/240°)과 볼트 간섭이 원천 차단됩니다."
-      ]
+      ],
+      "verifyCheckNote": "허브 윗면 PCD Ø32.0 mm(30°+60°k)에 6× Ø4.0 × -6.5 mm 인서트 홀이 파졌는지 확인하세요."
     },
     {
       "id": "1b3-8-qa-export",
@@ -727,16 +833,16 @@
       "title": "간섭 0건 검수 & STEP 저장",
       "conceptWhy": "6810-2RS 내측에 수납된 일체형 캐리어·허브(Carrier_Output_Hub)와 베어링 캡 간 간섭 0건, Z_max ≤ +52.0 mm를 확인하고 STEP 파일로 내보냅니다.",
       "actionKorean": "간섭 0건과 Z_max +52 mm 확인 후 STEP 저장하세요.",
-      "menuPath": "검사 > 간섭 / 단면 분석 → 파일 > 내보내기 (.step)",
+      "menuPath": "검사 > 간섭 → 브라우저 > 본체 우클릭 > 내보내기",
       "englishTerm": "Interference QA & Export Hub STEPs",
       "targetValues": [
         {
-          "label": "최대 길이",
-          "value": "Z = +50.0 mm (보스 +52.0 mm)"
+          "label": "검증 기준",
+          "value": "간섭 0.0 mm³ · Z_max = +52.0 mm"
         },
         {
-          "label": "산출물",
-          "value": "carrier_output_hub.step / output_cap.step"
+          "label": "출력 파일",
+          "value": "carrier_output_hub.step · output_cap.step"
         }
       ],
       "checklist": [
@@ -768,19 +874,20 @@
         {
           "title": "간섭 검사 및 STEP 내보내기",
           "tool": "간섭 검사 + 내보내기",
-          "toolPath": "검사 > 간섭 → 브라우저 우클릭 > 내보내기",
-          "planeOrFace": "Carrier_Output_Hub, Output_Bearing_Cap",
+          "toolPath": "브라우저 > 본체 우클릭 > 내보내기",
+          "planeOrFace": "브라우저 [본체] Carrier_Output_Hub 및 Output_Bearing_Cap",
           "params": [
             {
-              "label": "간섭 체적",
-              "value": "0.00 mm³ · Z_max +52.0 mm",
+              "label": "검증 기준",
+              "value": "0.0 mm³ · Z_max = +52.0 mm",
               "emphasis": "primary"
             },
             {
-              "label": "STEP 파일",
+              "label": "출력 파일",
               "value": "carrier_output_hub.step · output_cap.step"
             }
           ],
+          "operationMode": "구동 확인",
           "toolbarHint": {
             "zone": "custom",
             "label": "간섭 검사 및 STEP 내보내기"
@@ -790,10 +897,11 @@
             "label": "간섭 검사 및 STEP 내보내기"
           },
           "id": "op-8-1",
-          "order": 0
+          "order": 1
         }
       ],
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, _root = _init()\n    if app.activeViewport:\n        app.activeViewport.fit()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, _root = _init()\n    if app.activeViewport:\n        app.activeViewport.fit()\n",
+      "verifyCheckNote": "간섭 0.0 mm³ 확인 후 carrier_output_hub.step과 output_cap.step을 저장했는지 확인하세요."
     }
   ],
   "createdAt": 1796570003000

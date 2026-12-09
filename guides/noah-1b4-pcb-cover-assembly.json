@@ -11,7 +11,7 @@
     "depth": 85.0,
     "height": 30.5
   },
-  "summary": "Act-B 50 mm 팬케이크 규격에 맞춰 Ø66.0 mm Board1 v1.1 스탠드오프(+30° CCW, Z=6.5), 직각 XT30PW 30°/210° 포켓(Z=0..11.5), 99.3° USB-C 슬롯, 스테이터 하우징 및 0.80 mm 에어갭 최종 검수를 완료합니다.",
+  "summary": "Act-B 50 mm 팬케이크 규격에 맞춰 Ø66.0 mm Board1 v1.1 스탠드오프(+30° CCW, Z=6.5), 직각 XT30PW 30°/210° 포켓(Z=0..11.5), 99.3° USB-C 슬롯, 경량 스테이터 하우징 및 0.80 mm 에어갭 최종 검수를 완료합니다.",
   "units": "mm",
   "hardwareSpecs": [
     {
@@ -53,16 +53,16 @@
       "title": "후방 PCB 커버 외통 생성",
       "conceptWhy": "액추에이터 후면(Z=0~11.5 mm)에서 Board1 v1.1 (Ø66 mm)을 보호할 Ø85×11.5 mm 외통을 XY 바닥에 만듭니다.",
       "actionKorean": "XY 바닥(Z=0)에 Ø85 원을 +11.5 mm 새 본체로 돌출하세요.",
-      "menuPath": "XY 바닥(Z=0) → 원(C) Ø85 → 돌출(+11.5 mm 새 본체)",
+      "menuPath": "XY 바닥 평면 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "Rear PCB Cover Outer Cylinder",
       "targetValues": [
         {
-          "label": "외경",
+          "label": "원 지름",
           "value": "Ø85.0 mm (ICD-ACT-1B)"
         },
         {
-          "label": "높이",
-          "value": "+11.5 mm (Z=0~11.5)"
+          "label": "돌출 거리",
+          "value": "+11.5 mm (Z = 0.0 → +11.5 mm)"
         }
       ],
       "checklist": [
@@ -77,11 +77,11 @@
       ],
       "spatialTarget": {
         "kind": "xy_plane",
-        "label": "커버 바닥 (Z=0)"
+        "label": "커버 바닥 (Z = 0.0 mm)"
       },
       "toolbarHint": {
         "zone": "sketch_circle",
-        "label": "XY 평면 → Ø85 (+11.5 mm 새 본체)"
+        "label": "XY 평면 → Ø85 (+11.5 mm)"
       },
       "verify": {
         "kind": "body_count",
@@ -95,18 +95,22 @@
       },
       "operations": [
         {
-          "title": "Rear_PCB_Cover Ø85×11.5 외통 돌출",
+          "title": "Rear_PCB_Cover Ø85 × 11.5 외통 돌출",
           "tool": "중심 지름 원 + 돌출",
-          "toolPath": "작성 > 원(C) → 돌출(E, 새 본체)",
-          "planeOrFace": "XY 바닥 평면 (Z = 0 mm)",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "XY 바닥 기준 평면 (Z = 0.0 mm)",
           "params": [
             {
-              "label": "지름",
+              "label": "본체 이름",
+              "value": "Rear_PCB_Cover"
+            },
+            {
+              "label": "원 지름",
               "value": "Ø85.0 mm"
             },
             {
-              "label": "돌출 높이",
-              "value": "+11.5 mm (Z=0~11.5)",
+              "label": "돌출 거리",
+              "value": "+11.5 mm (Z = 0.0 → +11.5 mm)",
               "emphasis": "primary"
             }
           ],
@@ -114,18 +118,19 @@
           "operationMode": "새 본체",
           "toolbarHint": {
             "zone": "sketch_circle",
-            "label": "Rear_PCB_Cover Ø85×11.5 외통 돌출"
+            "label": "Rear_PCB_Cover Ø85 × 11.5 외통 돌출"
           },
           "spatialTarget": {
             "kind": "xy_plane",
-            "label": "Rear_PCB_Cover Ø85×11.5 외통 돌출"
+            "label": "Rear_PCB_Cover Ø85 × 11.5 외통 돌출"
           },
           "id": "op-1-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    sk = root.sketches.add(root.xYConstructionPlane)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 4.25)\n    ext = root.features.extrudeFeatures.addSimple(sk.profiles.item(0), adsk.core.ValueInput.createByReal(1.15), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    ext.bodies.item(0).name = 'Rear_PCB_Cover'\n    if app.activeViewport:\n        app.activeViewport.fit()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    sk = root.sketches.add(root.xYConstructionPlane)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 4.25)\n    ext = root.features.extrudeFeatures.addSimple(sk.profiles.item(0), adsk.core.ValueInput.createByReal(1.15), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    ext.bodies.item(0).name = 'Rear_PCB_Cover'\n    if app.activeViewport:\n        app.activeViewport.fit()\n",
+      "verifyCheckNote": "브라우저 [본체]에 Rear_PCB_Cover(Ø85.0 × 11.5 mm)가 생성되었는지 확인하세요."
     },
     {
       "id": "1b4-2-pcb-chamber",
@@ -133,15 +138,15 @@
       "title": "Ø66.4 mm PCB 챔버 파내기",
       "conceptWhy": "Ø66.0 mm Board1 v1.1이 들어가도록 Ø66.4×-9.5 mm 내부 공간을 파내어 바닥벽 2.0 mm와 외벽 3.10 mm를 남깁니다.",
       "actionKorean": "커버 윗면(Z=11.5)에서 Ø66.4 원을 -9.5 mm 잘라내세요.",
-      "menuPath": "커버 윗면(Z=11.5) → 원(C) Ø66.4 → 돌출 잘라내기(-9.5)",
+      "menuPath": "커버 윗면 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "Ø66.4mm PCB Chamber Cutout",
       "targetValues": [
         {
-          "label": "챔버 내경",
-          "value": "Ø66.4 mm (PCB +0.4 여유)"
+          "label": "포켓 치수",
+          "value": "Ø66.4 mm (여유 +0.4 mm)"
         },
         {
-          "label": "깊이 · 바닥벽",
+          "label": "컷 깊이",
           "value": "-9.5 mm (바닥벽 2.0 mm)"
         }
       ],
@@ -157,7 +162,7 @@
       ],
       "spatialTarget": {
         "kind": "latest_body_top",
-        "label": "커버 윗면 (Z=11.5)"
+        "label": "커버 윗면 (Z = +11.5 mm)"
       },
       "toolbarHint": {
         "zone": "solid_extrude",
@@ -173,16 +178,16 @@
       "operations": [
         {
           "title": "Ø66.4 × -9.5 mm PCB 챔버 컷",
-          "tool": "중심 지름 원 + 돌출(잘라내기)",
-          "toolPath": "커버 윗면(Z=11.5) → 원(C) → 돌출(E, 잘라내기)",
-          "planeOrFace": "Rear_PCB_Cover 윗면 (Z = 11.5 mm)",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Rear_PCB_Cover 윗면 (Z = +11.5 mm)",
           "params": [
             {
-              "label": "챔버 지름",
-              "value": "Ø66.4 mm"
+              "label": "포켓 치수",
+              "value": "Ø66.4 mm @ 원점 (0, 0)"
             },
             {
-              "label": "깊이",
+              "label": "컷 깊이",
               "value": "-9.5 mm (바닥벽 2.0 mm)",
               "emphasis": "primary"
             }
@@ -198,11 +203,12 @@
             "label": "Ø66.4 × -9.5 mm PCB 챔버 컷"
           },
           "id": "op-2-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cov = _find_body(root, 'Rear_PCB_Cover')\n    sk = root.sketches.add(_offset_plane(root, 1.15))\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.32)\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.95))\n    ei.participantBodies = [cov]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cov = _find_body(root, 'Rear_PCB_Cover')\n    sk = root.sketches.add(_offset_plane(root, 1.15))\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.32)\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.95))\n    ei.participantBodies = [cov]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+      "verifyCheckNote": "커버 내부에 Ø66.4 mm PCB 챔버(바닥 두께 2.0 mm)가 파졌는지 확인하세요."
     },
     {
       "id": "1b4-3-standoffs",
@@ -210,16 +216,16 @@
       "title": "4× M3 스탠드오프 보스 접합 (+30°)",
       "conceptWhy": "Board1 v1.1 홀 (±23.0, ±14.0)을 +30° CCW 회전한 위치에 +4.5 mm 스탠드오프를 세워 PCB를 Z=6.5에 맞춥니다.",
       "actionKorean": "챔버 바닥(Z=2.0) +30° 회전 좌표 4곳에 Ø8×+4.5 보스를 붙이세요.",
-      "menuPath": "챔버 바닥(Z=2.0) → +30° 회전 (±23, ±14) → 4× Ø8(+4.5 접합)",
+      "menuPath": "챔버 바닥면 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "4x M3 PCB Standoff Bosses (+30 deg)",
       "targetValues": [
         {
-          "label": "마운팅 좌표 (+30°)",
-          "value": "(±12.92, ±23.62) & (∓26.92, ±0.62) mm"
+          "label": "대칭 4홀",
+          "value": "(±12.92, ±23.62) / (∓26.92, ±0.62) mm"
         },
         {
-          "label": "보스 치수",
-          "value": "4× Ø8.0 × +4.5 mm (Z=6.5)"
+          "label": "보스 · 축",
+          "value": "4× Ø8.0 × +4.5 mm (Z = +6.5 mm)"
         }
       ],
       "checklist": [
@@ -243,7 +249,7 @@
       },
       "toolbarHint": {
         "zone": "sketch_circle",
-        "label": "Z=2.0 → 4× Ø8 (+4.5 mm 접합)"
+        "label": "Z=2.0 → 4× Ø8 (+4.5 mm)"
       },
       "verify": {
         "kind": "manual_or_timeline",
@@ -255,17 +261,21 @@
       "operations": [
         {
           "title": "4× Ø8.0 × +4.5 mm 스탠드오프 보스",
-          "tool": "원 + 돌출(접합)",
-          "toolPath": "챔버 바닥(Z=2.0) → +30° 좌표 4× Ø8 → 돌출(+4.5 접합)",
-          "planeOrFace": "챔버 바닥면 (Z = 2.0 mm)",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "챔버 바닥면 (Z = +2.0 mm)",
           "params": [
             {
-              "label": "좌표 (+30° 회전)",
-              "value": "(+12.92,+23.62) / (-26.92,+0.62) 대칭"
+              "label": "대칭 4홀",
+              "value": "(+12.92, +23.62) / (-26.92, +0.62) mm 대칭"
             },
             {
-              "label": "지름 · 높이",
-              "value": "4× Ø8.0 × +4.5 mm (Z=6.5)",
+              "label": "보스 · 축",
+              "value": "4× Ø8.0 mm"
+            },
+            {
+              "label": "돌출 거리",
+              "value": "+4.5 mm (Z = +2.0 → +6.5 mm)",
               "emphasis": "primary"
             }
           ],
@@ -286,14 +296,15 @@
             ]
           },
           "id": "op-3-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "C → E",
       "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cov = _find_body(root, 'Rear_PCB_Cover')\n    sk = root.sketches.add(_offset_plane(root, 0.20))\n    for sx, sy in ((1.292, 2.362), (-2.692, 0.062), (-1.292, -2.362), (2.692, -0.062)):\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.40)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.45))\n    ei.participantBodies = [cov]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
       "tips": [
         "Board1 v1.1은 PCB 기준 (±23.0, ±14.0) mm를 커버 내부에 +30° CCW 회전 장착합니다."
-      ]
+      ],
+      "verifyCheckNote": "챔버 바닥(+30° 회전 4곳)에 Ø8.0 × 4.5 mm 스탠드오프 4개가 올라왔는지 확인하세요."
     },
     {
       "id": "1b4-4-standoff-inserts",
@@ -301,16 +312,16 @@
       "title": "스탠드오프 M3 인서트 홀",
       "conceptWhy": "Board1을 M3 볼트로 고정할 수 있게 스탠드오프 상단(Z=6.5)에 Ø4.0×-4.5 인서트 홀과 0.5 모따기를 넣습니다.",
       "actionKorean": "스탠드오프(Z=6.5)에 4× Ø4.0×-4.5 홀과 0.5 모따기를 파세요.",
-      "menuPath": "스탠드오프 윗면(Z=6.5) → 4× Ø4.0(-4.5 컷) → 모따기 0.5",
+      "menuPath": "스탠드오프 윗면 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "Standoff M3 Heat-Set Insert Holes",
       "targetValues": [
         {
-          "label": "홀 치수",
+          "label": "인서트 홀",
           "value": "4× Ø4.0 × -4.5 mm"
         },
         {
-          "label": "입구 모따기",
-          "value": "0.5 mm"
+          "label": "모따기 치수",
+          "value": "C0.5 mm"
         }
       ],
       "checklist": [
@@ -334,7 +345,7 @@
       },
       "toolbarHint": {
         "zone": "solid_hole",
-        "label": "Z=6.5 → 4× Ø4.0×-4.5 & 0.5 모따기"
+        "label": "Z=6.5 → 4× Ø4.0×-4.5 홀"
       },
       "verify": {
         "kind": "manual_or_timeline",
@@ -345,30 +356,30 @@
       },
       "operations": [
         {
-          "title": "4× Ø4.0×-4.5 mm 인서트 홀 & 0.5 모따기",
-          "tool": "원 + 돌출(잘라내기) + 모따기",
-          "toolPath": "스탠드오프(Z=6.5) → 4× Ø4.0(-4.5 컷) → 수정 > 모따기 0.5",
-          "planeOrFace": "스탠드오프 상단면 (Z = 6.5 mm)",
+          "title": "4× Ø4.0 × -4.5 mm 인서트 홀 컷",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "스탠드오프 상단면 (Z = +6.5 mm)",
           "params": [
             {
               "label": "인서트 홀",
-              "value": "4× Ø4.0 × -4.5 mm",
-              "emphasis": "primary"
+              "value": "4× Ø4.0 mm"
             },
             {
-              "label": "입구 모따기",
-              "value": "0.5 mm"
+              "label": "컷 깊이",
+              "value": "-4.5 mm (입구 C0.5 mm)",
+              "emphasis": "primary"
             }
           ],
           "shortcut": "C → E",
           "operationMode": "잘라내기",
           "toolbarHint": {
             "zone": "solid_hole",
-            "label": "4× Ø4.0×-4.5 mm 인서트 홀 & 0.5 모따기"
+            "label": "4× Ø4.0 × -4.5 mm 인서트 홀 컷"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "4× Ø4.0×-4.5 mm 인서트 홀 & 0.5 모따기",
+            "label": "4× Ø4.0 × -4.5 mm 인서트 홀 컷",
             "point3dMm": [
               12.92,
               23.62,
@@ -376,11 +387,12 @@
             ]
           },
           "id": "op-4-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cov = _find_body(root, 'Rear_PCB_Cover')\n    sk = root.sketches.add(_offset_plane(root, 0.65))\n    for sx, sy in ((1.292, 2.362), (-2.692, 0.062), (-1.292, -2.362), (2.692, -0.062)):\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.20)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.45))\n    ei.participantBodies = [cov]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cov = _find_body(root, 'Rear_PCB_Cover')\n    sk = root.sketches.add(_offset_plane(root, 0.65))\n    for sx, sy in ((1.292, 2.362), (-2.692, 0.062), (-1.292, -2.362), (2.692, -0.062)):\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.20)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.45))\n    ei.participantBodies = [cov]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+      "verifyCheckNote": "4개 스탠드오프 상단에 Ø4.0 × 4.5 mm M3 인서트 홀이 파졌는지 확인하세요."
     },
     {
       "id": "1b4-5-xt30-pockets",
@@ -388,16 +400,16 @@
       "title": "30°/210° 직각 XT30PW 방사형 포켓",
       "conceptWhy": "CN1/CN2 직각 XT30PW(2+2)-M이 PCD Ø76 볼트와 19 mm 이격해 빠져나오도록 30°/210° 폭 15 mm 포켓(바닥 국소 컷아웃 포함)을 뚫습니다.",
       "actionKorean": "30°/210° 방향에 폭 15 mm 직각 XT30PW 포켓을 파세요.",
-      "menuPath": "Z=11.5 → 30°/210° 폭 15 mm 슬롯 → 바닥 관통 컷(-11.5)",
+      "menuPath": "커버 윗면 → 작성 > 선(L) → 작성 > 돌출(E)",
       "englishTerm": "CN1/CN2 XT30PW Radial Pockets (30/210 deg)",
       "targetValues": [
         {
-          "label": "포켓 방위",
-          "value": "30° & 210° (볼트 간격 19.0 mm)"
+          "label": "기준 위치",
+          "value": "30.0° / 210.0° (볼트 간격 19.0 mm)"
         },
         {
-          "label": "포켓 크기",
-          "value": "폭 15.0 mm · Z = 0.0~11.5 mm (국소 바닥 컷)"
+          "label": "슬롯 치수",
+          "value": "폭 15.0 mm · Z = 0.0 → +11.5 mm"
         }
       ],
       "checklist": [
@@ -421,7 +433,7 @@
       },
       "toolbarHint": {
         "zone": "sketch_rect",
-        "label": "30°/210° → XT30PW 포켓 (폭 15)"
+        "label": "30°/210° → XT30PW 포켓"
       },
       "verify": {
         "kind": "manual_or_timeline",
@@ -433,17 +445,17 @@
       "operations": [
         {
           "title": "30°/210° 직각 XT30PW 방사형 포켓 컷",
-          "tool": "선/직사각형 + 돌출(잘라내기)",
-          "toolPath": "Z=11.5 → 30°/210° r=24~43.5 폭 15 mm → 돌출(-11.5 컷)",
-          "planeOrFace": "Rear_PCB_Cover 윗면 (Z = 11.5 mm)",
+          "tool": "선 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 선(L) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Rear_PCB_Cover 윗면 (Z = +11.5 mm)",
           "params": [
             {
-              "label": "방위 · 이격",
-              "value": "30° / 210° (PCD Ø76 볼트 19.0 mm)"
+              "label": "기준 위치",
+              "value": "30.0° / 210.0° (PCD Ø76 볼트 19.0 mm 이격)"
             },
             {
-              "label": "컷 범위",
-              "value": "폭 15.0 mm · Z = 0.0 ~ 11.5 mm",
+              "label": "슬롯 치수",
+              "value": "폭 15.0 mm · -11.5 mm (전체 관통)",
               "emphasis": "primary"
             }
           ],
@@ -464,11 +476,12 @@
             ]
           },
           "id": "op-5-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "L → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cov = _find_body(root, 'Rear_PCB_Cover')\n    sk = root.sketches.add(_offset_plane(root, 1.15))\n    for ang_deg in (30.0, 210.0):\n        c, s = math.cos(math.radians(ang_deg)), math.sin(math.radians(ang_deg))\n        nx, ny = -s, c\n        pts = [\n            (2.40 * c - 0.75 * nx, 2.40 * s - 0.75 * ny),\n            (4.35 * c - 0.75 * nx, 4.35 * s - 0.75 * ny),\n            (4.35 * c + 0.75 * nx, 4.35 * s + 0.75 * ny),\n            (2.40 * c + 0.75 * nx, 2.40 * s + 0.75 * ny),\n        ]\n        for i in range(4):\n            p0, p1 = pts[i], pts[(i + 1) % 4]\n            sk.sketchCurves.sketchLines.addByTwoPoints(adsk.core.Point3D.create(p0[0], p0[1], 0), adsk.core.Point3D.create(p1[0], p1[1], 0))\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-1.15))\n    ei.participantBodies = [cov]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cov = _find_body(root, 'Rear_PCB_Cover')\n    sk = root.sketches.add(_offset_plane(root, 1.15))\n    for ang_deg in (30.0, 210.0):\n        c, s = math.cos(math.radians(ang_deg)), math.sin(math.radians(ang_deg))\n        nx, ny = -s, c\n        pts = [\n            (2.40 * c - 0.75 * nx, 2.40 * s - 0.75 * ny),\n            (4.35 * c - 0.75 * nx, 4.35 * s - 0.75 * ny),\n            (4.35 * c + 0.75 * nx, 4.35 * s + 0.75 * ny),\n            (2.40 * c + 0.75 * nx, 2.40 * s + 0.75 * ny),\n        ]\n        for i in range(4):\n            p0, p1 = pts[i], pts[(i + 1) % 4]\n            sk.sketchCurves.sketchLines.addByTwoPoints(adsk.core.Point3D.create(p0[0], p0[1], 0), adsk.core.Point3D.create(p1[0], p1[1], 0))\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-1.15))\n    ei.participantBodies = [cov]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+      "verifyCheckNote": "30°/210° 양측 벽면과 국소 바닥에 폭 15.0 mm XT30PW 포켓이 관통되었는지 확인하세요."
     },
     {
       "id": "1b4-6-usbc-antenna",
@@ -476,16 +489,16 @@
       "title": "99.3° USB-C 슬롯 & 120° 안테나",
       "conceptWhy": "커버를 열지 않고 펌웨어를 굽도록 99.3° 출구(-6.89, +41.94)에 12×7 mm USB-C 슬롯을 뚫고 120° 안테나 공간을 확보합니다.",
       "actionKorean": "99.3° 측면(-6.89, +41.94)에 12×7 USB-C 슬롯을 파세요.",
-      "menuPath": "Z=10 평면 → 120° 방향 출구(-6.89, +41.94) 12×7 → -7 컷",
+      "menuPath": "구성 > 간격띄우기 평면 → 작성 > 선(L) → 작성 > 돌출(E)",
       "englishTerm": "USB-C Slot (99.3 deg) & 120 deg Antenna Recess",
       "targetValues": [
         {
-          "label": "USB-C 슬롯",
-          "value": "12.0 × 7.0 mm @ (-6.89, +41.94), 99.3°"
+          "label": "기준 위치",
+          "value": "(-6.89, +41.94) mm · 99.3° (볼트 15.0 mm)"
         },
         {
-          "label": "안테나 리세스",
-          "value": "120° 방향 U3 비금속 여유 (볼트 15 mm)"
+          "label": "슬롯 치수",
+          "value": "12.0 × 7.0 mm (Z = +3.0 → +10.0 mm)"
         }
       ],
       "checklist": [
@@ -509,7 +522,7 @@
       },
       "toolbarHint": {
         "zone": "construct_plane",
-        "label": "99.3° (-6.89,+41.94) → 12×7 USB-C 컷"
+        "label": "99.3° (-6.89,+41.94) → USB-C"
       },
       "verify": {
         "kind": "manual_or_timeline",
@@ -520,18 +533,18 @@
       },
       "operations": [
         {
-          "title": "99.3° USB-C 12×7 mm 슬롯 가공",
-          "tool": "평면 + 경사 직사각형 + 돌출(잘라내기)",
-          "toolPath": "Z=10 → 중심 (-6.89,+41.94) 120° 축 12×7 → -7 mm 컷",
-          "planeOrFace": "Z = 10.0 mm 간격띄우기 평면",
+          "title": "99.3° USB-C 12 × 7 mm 슬롯 가공",
+          "tool": "간격띄우기 평면 + 경사 직사각형 + 돌출",
+          "toolPath": "구성 > 간격띄우기 평면 → 작성 > 스케치 작성 → 작성 > 선(L) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "간격띄우기 평면 (Z = +10.0 mm)",
           "params": [
             {
-              "label": "슬롯 출구",
-              "value": "(-6.89, +41.94) mm · 99.3° (볼트 15 mm)"
+              "label": "기준 위치",
+              "value": "(-6.89, +41.94) mm · 99.3° (볼트 15.0 mm 이격)"
             },
             {
-              "label": "슬롯 크기",
-              "value": "12.0 × 7.0 mm (Z=3..10)",
+              "label": "슬롯 치수",
+              "value": "12.0 × 7.0 mm · -7.0 mm (Z = +3.0 → +10.0 mm)",
               "emphasis": "primary"
             }
           ],
@@ -539,11 +552,11 @@
           "operationMode": "잘라내기",
           "toolbarHint": {
             "zone": "construct_plane",
-            "label": "99.3° USB-C 12×7 mm 슬롯 가공"
+            "label": "99.3° USB-C 12 × 7 mm 슬롯 가공"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "99.3° USB-C 12×7 mm 슬롯 가공",
+            "label": "99.3° USB-C 12 × 7 mm 슬롯 가공",
             "point3dMm": [
               -6.89,
               41.94,
@@ -551,28 +564,29 @@
             ]
           },
           "id": "op-6-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "L → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cov = _find_body(root, 'Rear_PCB_Cover')\n    sk = root.sketches.add(_offset_plane(root, 1.00))\n    c, s = math.cos(math.radians(120.0)), math.sin(math.radians(120.0))\n    nx, ny = -s, c\n    cx, cy = 0.224, 2.612\n    pts = [\n        (cx - 0.60 * nx, cy - 0.60 * ny),\n        (cx + 2.20 * c - 0.60 * nx, cy + 2.20 * s - 0.60 * ny),\n        (cx + 2.20 * c + 0.60 * nx, cy + 2.20 * s + 0.60 * ny),\n        (cx + 0.60 * nx, cy + 0.60 * ny),\n    ]\n    for i in range(4):\n        p0, p1 = pts[i], pts[(i + 1) % 4]\n        sk.sketchCurves.sketchLines.addByTwoPoints(adsk.core.Point3D.create(p0[0], p0[1], 0), adsk.core.Point3D.create(p1[0], p1[1], 0))\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.70))\n    ei.participantBodies = [cov]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cov = _find_body(root, 'Rear_PCB_Cover')\n    sk = root.sketches.add(_offset_plane(root, 1.00))\n    c, s = math.cos(math.radians(120.0)), math.sin(math.radians(120.0))\n    nx, ny = -s, c\n    cx, cy = 0.224, 2.612\n    pts = [\n        (cx - 0.60 * nx, cy - 0.60 * ny),\n        (cx + 2.20 * c - 0.60 * nx, cy + 2.20 * s - 0.60 * ny),\n        (cx + 2.20 * c + 0.60 * nx, cy + 2.20 * s + 0.60 * ny),\n        (cx + 0.60 * nx, cy + 0.60 * ny),\n    ]\n    for i in range(4):\n        p0, p1 = pts[i], pts[(i + 1) % 4]\n        sk.sketchCurves.sketchLines.addByTwoPoints(adsk.core.Point3D.create(p0[0], p0[1], 0), adsk.core.Point3D.create(p1[0], p1[1], 0))\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.70))\n    ei.participantBodies = [cov]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+      "verifyCheckNote": "99.3° 측벽(-6.89, +41.94 mm)에 12.0 × 7.0 mm USB-C 슬롯이 뚫렸는지 확인하세요."
     },
     {
       "id": "1b4-7-stator-housing",
       "index": 6,
-      "title": "경량 스테이터 하우징·격벽 & 볼트/배선",
+      "title": "경량 스테이터 하우징·격벽 & 볼트",
       "conceptWhy": "Ø85/Ø79(3.0 mm 외벽)+6× Ø8.8 볼트 필러 경량 외통으로 48.8 g 감량(88.6→39.8 g) 및 +8.5 mm 방열 여유를 확보하고, 3.0 mm 격벽·모터 홀·270° 3상 슬롯과 PCD Ø76 6× M3 홀을 완성합니다.",
       "actionKorean": "경량 Ø85/Ø79 외통 + 6× Ø8.8 필러에 3 mm 격벽·모터/볼트홀을 가공하세요.",
-      "menuPath": "Z=11.5 Ø85/Ø79(+19) → 6×Ø8.8 필러(+16) → Ø80(+3 격벽) → 모터·3상·PCD Ø76 컷",
+      "menuPath": "구성 > 간격띄우기 평면 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "Lightweight Motor Stator Housing & 3.0mm Bulkhead",
       "targetValues": [
         {
-          "label": "경량 외통 · 필러",
-          "value": "Ø85/Ø79 (3.0 mm 외벽) + 6× Ø8.8 필러 (39.8 g, -48.8 g)"
+          "label": "외경 · 내경",
+          "value": "외경 Ø85.0 / 내경 Ø79.0 mm (벽 3.0 mm) + 6× Ø8.8 mm 필러"
         },
         {
-          "label": "바닥 격벽 · 홀",
-          "value": "Ø80×3 mm · 중앙 Ø12(16×19는 Ø10) · 4×Ø3.2 · 6×M3 @ PCD Ø76"
+          "label": "홀 규격",
+          "value": "중앙 Ø12.0 · 4× Ø3.2 · 6× Ø3.4 mm @ PCD Ø76.0 mm"
         }
       ],
       "checklist": [
@@ -596,7 +610,7 @@
       },
       "toolbarHint": {
         "zone": "solid_extrude",
-        "label": "Z=11.5 → 경량 하우징·필러·격벽·홀"
+        "label": "Z=11.5 → 경량 하우징·필러·격벽"
       },
       "verify": {
         "kind": "body_count",
@@ -604,18 +618,22 @@
       },
       "operations": [
         {
-          "title": "Motor_Stator_Housing 경량 외통 (Ø85/Ø79) 생성",
+          "title": "Motor_Stator_Housing 경량 외통 생성",
           "tool": "간격띄우기 평면 + 원 + 돌출",
-          "toolPath": "Z=11.5 → Ø85/Ø79 원 2개 → 돌출(+19.0 mm 새 본체)",
-          "planeOrFace": "Z = 11.5 mm 간격띄우기 평면",
+          "toolPath": "구성 > 간격띄우기 평면 → 작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "간격띄우기 평면 (Z = +11.5 mm)",
           "params": [
             {
-              "label": "외경 / 내경 (벽두께)",
-              "value": "Ø85.0 mm / Ø79.0 mm (3.0 mm 외벽)"
+              "label": "본체 이름",
+              "value": "Motor_Stator_Housing"
             },
             {
-              "label": "높이",
-              "value": "+19.0 mm (Z=11.5~30.5)",
+              "label": "외경 · 내경",
+              "value": "외경 Ø85.0 / 내경 Ø79.0 mm (벽 3.0 mm)"
+            },
+            {
+              "label": "돌출 거리",
+              "value": "+19.0 mm (Z = +11.5 → +30.5 mm)",
               "emphasis": "primary"
             }
           ],
@@ -623,11 +641,11 @@
           "operationMode": "새 본체",
           "toolbarHint": {
             "zone": "solid_extrude",
-            "label": "Motor_Stator_Housing 경량 외통 (Ø85/Ø79) 생성"
+            "label": "Motor_Stator_Housing 경량 외통 생성"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "Motor_Stator_Housing 경량 외통 (Ø85/Ø79) 생성",
+            "label": "Motor_Stator_Housing 경량 외통 생성",
             "point3dMm": [
               0.0,
               0.0,
@@ -635,21 +653,21 @@
             ]
           },
           "id": "op-7-1",
-          "order": 0
+          "order": 1
         },
         {
           "title": "PCD Ø76 6× Ø8.8 mm 볼트 필러 접합",
-          "tool": "간격띄우기 평면 + 원 + 돌출(접합)",
-          "toolPath": "Z=14.5 → PCD Ø76 6× Ø8.8 원 → 돌출(+16.0 mm 접합)",
-          "planeOrFace": "Z = 14.5 mm 격벽 상면",
+          "tool": "간격띄우기 평면 + 원 + 돌출",
+          "toolPath": "구성 > 간격띄우기 평면 → 작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "간격띄우기 평면 (Z = +14.5 mm)",
           "params": [
             {
-              "label": "필러 규격",
-              "value": "6× Ø8.8 mm @ PCD Ø76.0 (홀 주변 2.7 mm 벽)"
+              "label": "원형 배열",
+              "value": "6× Ø8.8 mm @ PCD Ø76.0 mm (벽 2.7 mm)"
             },
             {
-              "label": "높이",
-              "value": "+16.0 mm (Z=14.5~30.5)",
+              "label": "돌출 거리",
+              "value": "+16.0 mm (Z = +14.5 → +30.5 mm)",
               "emphasis": "primary"
             }
           ],
@@ -669,17 +687,21 @@
             ]
           },
           "id": "op-7-2",
-          "order": 1
+          "order": 2
         },
         {
           "title": "3.0 mm 모터 고정 격벽 접합 (Ø80)",
-          "tool": "원 + 돌출(접합)",
-          "toolPath": "Z=11.5 → Ø80 원 → 돌출(+3.0 mm, 하우징 접합)",
-          "planeOrFace": "Z = 11.5 mm 간격띄우기 평면",
+          "tool": "원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "간격띄우기 평면 (Z = +11.5 mm)",
           "params": [
             {
-              "label": "격벽 외경 / 두께",
-              "value": "Ø80.0 mm · +3.0 mm (Z=11.5~14.5)",
+              "label": "원 지름",
+              "value": "Ø80.0 mm"
+            },
+            {
+              "label": "돌출 거리",
+              "value": "+3.0 mm (Z = +11.5 → +14.5 mm)",
               "emphasis": "primary"
             }
           ],
@@ -699,22 +721,22 @@
             ]
           },
           "id": "op-7-3",
-          "order": 2
+          "order": 3
         },
         {
-          "title": "중앙 홀 · 4× M3 모터 홀 · 270° 3상 슬롯 컷",
-          "tool": "원 + 중심 직사각형 + 돌출(잘라내기)",
-          "toolPath": "Z=11.5 → 중앙 Ø12 + 4×Ø3.2 + (0,-23.5) 10×5 → +3.0 mm 컷",
-          "planeOrFace": "Z = 11.5 mm 격벽 바닥면",
+          "title": "중앙 홀 · 4× M3 · 270° 3상 슬롯 컷",
+          "tool": "원 + 중심 직사각형 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "격벽 바닥면 (Z = +11.5 mm)",
           "params": [
             {
-              "label": "중앙 · 모터 홀",
-              "value": "중앙 Ø12(16×19는 Ø10) · 4×Ø3.2 @ 19×25",
+              "label": "홀 규격",
+              "value": "중앙 Ø12.0 mm (16 × 19 는 Ø10.0) · 4× Ø3.2 mm @ 19.0 × 25.0 mm",
               "emphasis": "primary"
             },
             {
-              "label": "3상 배선 슬롯",
-              "value": "270° (0, -23.5) · 10.0 × 5.0 mm · +3.0 mm"
+              "label": "슬롯 치수",
+              "value": "[270° 3상] 10.0 × 5.0 mm @ (0.0, -23.5) mm · +3.0 mm"
             }
           ],
           "shortcut": "C → E",
@@ -722,11 +744,11 @@
           "hardwareRef": "5010 360KV (19×25 / 16×19 mm 실측 확정)",
           "toolbarHint": {
             "zone": "solid_hole",
-            "label": "중앙 홀 · 4× M3 모터 홀 · 270° 3상 슬롯 컷"
+            "label": "중앙 홀 · 4× M3 · 270° 3상 슬롯 컷"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "중앙 홀 · 4× M3 모터 홀 · 270° 3상 슬롯 컷",
+            "label": "중앙 홀 · 4× M3 · 270° 3상 슬롯 컷",
             "point3dMm": [
               0.0,
               -23.5,
@@ -734,22 +756,22 @@
             ]
           },
           "id": "op-7-4",
-          "order": 3
+          "order": 4
         },
         {
           "title": "PCD Ø76 6× M3 관통홀 & Z=0 카운터보어",
-          "tool": "원 + 원형 패턴 + 돌출(잘라내기)",
-          "toolPath": "Z=0 → 6×Ø3.4(+30.5 관통) + 6×Ø6.0(+3.3 카운터보어)",
+          "tool": "원 + 원형 패턴 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
           "planeOrFace": "Rear_PCB_Cover 바닥면 (Z = 0.0 mm)",
           "params": [
             {
-              "label": "관통 홀",
-              "value": "6× Ø3.4 @ PCD Ø76 (+30.5 mm)",
+              "label": "원형 배열",
+              "value": "6× Ø3.4 mm @ PCD Ø76.0 mm · +30.5 mm (전체 관통)",
               "emphasis": "primary"
             },
             {
-              "label": "커버 카운터보어",
-              "value": "6× Ø6.0 × +3.3 mm (Z=0)"
+              "label": "카운터보어",
+              "value": "6× Ø6.0 mm · +3.3 mm (Z = 0.0 mm)"
             }
           ],
           "shortcut": "C → E",
@@ -768,33 +790,41 @@
             ]
           },
           "id": "op-7-5",
-          "order": 4
+          "order": 5
         }
       ],
       "shortcut": "C → E",
       "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cov = None\n    for i in range(root.bRepBodies.count):\n        if root.bRepBodies.item(i).name.startswith('Rear_PCB_Cover'):\n            cov = root.bRepBodies.item(i)\n            break\n    sk = root.sketches.add(_offset_plane(root, 1.15))\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 4.25)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.95)\n    ext = root.features.extrudeFeatures.addSimple(_ring_profile(sk), adsk.core.ValueInput.createByReal(1.90), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    housing = ext.bodies.item(0)\n    housing.name = 'Motor_Stator_Housing'\n\n    sk_pil = root.sketches.add(_offset_plane(root, 1.45))\n    for k in range(6):\n        a = math.radians(60.0 * k)\n        sk_pil.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.80 * math.cos(a), 3.80 * math.sin(a), 0), 0.44)\n    coll_pil = adsk.core.ObjectCollection.create()\n    for p in sk_pil.profiles:\n        coll_pil.add(p)\n    epil = root.features.extrudeFeatures.createInput(coll_pil, adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    epil.setDistanceExtent(False, adsk.core.ValueInput.createByReal(1.60))\n    epil.participantBodies = [housing]\n    root.features.extrudeFeatures.add(epil)\n\n    sk_bh = root.sketches.add(_offset_plane(root, 1.15))\n    sk_bh.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 4.00)\n    ej = root.features.extrudeFeatures.createInput(sk_bh.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ej.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.30))\n    ej.participantBodies = [housing]\n    root.features.extrudeFeatures.add(ej)\n\n    sk_cut = root.sketches.add(_offset_plane(root, 1.15))\n    sk_cut.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.60)\n    for mx, my in ((-0.95, 0.0), (0.95, 0.0), (0.0, -1.25), (0.0, 1.25)):\n        sk_cut.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(mx, my, 0), 0.16)\n    sk_cut.sketchCurves.sketchLines.addCenterPointRectangle(\n        adsk.core.Point3D.create(0.0, -2.35, 0),\n        adsk.core.Point3D.create(0.50, -2.10, 0),\n    )\n    coll_cut = adsk.core.ObjectCollection.create()\n    for p in sk_cut.profiles:\n        coll_cut.add(p)\n    ec = root.features.extrudeFeatures.createInput(coll_cut, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ec.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.30))\n    ec.participantBodies = [housing]\n    root.features.extrudeFeatures.add(ec)\n\n    if cov is not None and cov != housing:\n        sk_b = root.sketches.add(root.xYConstructionPlane)\n        for k in range(6):\n            a = math.radians(60.0 * k)\n            sk_b.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.80 * math.cos(a), 3.80 * math.sin(a), 0), 0.17)\n        coll_b = adsk.core.ObjectCollection.create()\n        for p in sk_b.profiles:\n            coll_b.add(p)\n        eb = root.features.extrudeFeatures.createInput(coll_b, adsk.fusion.FeatureOperations.CutFeatureOperation)\n        eb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(3.05))\n        eb.participantBodies = [cov, housing]\n        root.features.extrudeFeatures.add(eb)\n\n        sk_cb = root.sketches.add(root.xYConstructionPlane)\n        for k in range(6):\n            a = math.radians(60.0 * k)\n            sk_cb.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.80 * math.cos(a), 3.80 * math.sin(a), 0), 0.30)\n        coll_cb = adsk.core.ObjectCollection.create()\n        for p in sk_cb.profiles:\n            coll_cb.add(p)\n        ecb = root.features.extrudeFeatures.createInput(coll_cb, adsk.fusion.FeatureOperations.CutFeatureOperation)\n        ecb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.33))\n        ecb.participantBodies = [cov]\n        root.features.extrudeFeatures.add(ecb)\n    else:\n        sk_b = root.sketches.add(_offset_plane(root, 1.15))\n        for k in range(6):\n            a = math.radians(60.0 * k)\n            sk_b.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.80 * math.cos(a), 3.80 * math.sin(a), 0), 0.17)\n        coll_b = adsk.core.ObjectCollection.create()\n        for p in sk_b.profiles:\n            coll_b.add(p)\n        eb = root.features.extrudeFeatures.createInput(coll_b, adsk.fusion.FeatureOperations.CutFeatureOperation)\n        eb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(1.90))\n        eb.participantBodies = [housing]\n        root.features.extrudeFeatures.add(eb)\n\n    if app.activeViewport:\n        app.activeViewport.fit()\n",
       "tips": [
-        "5010 실물 마운트가 16×19 mm이면 중앙 홀을 Ø10 mm로 줄여야 볼트홀 사이 살두께(1.4 mm)가 확보됩니다.",
+        "5010 실물 마운트가 16×19 mm이면 중앙 홀을 Ø10.0 mm로 줄여야 볼트홀 사이 살두께(1.4 mm)가 확보됩니다.",
         "270°(-Y) 10×5 mm 슬롯은 +30° 회전 장착된 Board1 v1.1의 SHA/SHB/SHC 패드 바로 위로 연결됩니다.",
         "통짜 Ø85/Ø53 대신 3.0 mm 외벽(Ø79)+6× Ø8.8 볼트 필러를 쓰면 48.8 g 경량화와 +8.5 mm 5010 로터 방열 공간을 동시에 얻습니다."
-      ]
+      ],
+      "visibilityPrep": {
+        "show": [
+          "Motor_Stator_Housing",
+          "Rear_PCB_Cover"
+        ],
+        "reason": "하부 PCB 커버와 함께 PCD Ø76 관통 볼트홀을 정렬 가공합니다."
+      },
+      "verifyCheckNote": "경량 Ø85/Ø79 하우징 + 6× Ø8.8 필러 + 3.0 mm 격벽과 모터·3상·PCD Ø76 홀이 확인되면 완료입니다."
     },
     {
       "id": "1b4-8-airgap-qa",
       "index": 7,
-      "title": "Board1 v1.1 배치 · 0.80 mm 에어갭 QA",
+      "title": "Board1 배치 · 0.80 mm 에어갭 QA",
       "conceptWhy": "Z=6.5에 Ø66×1.6 mm Board1 v1.1 더미를 올려 후방 자석(Z=10.42)과 U4 센서(Z=9.62) 사이 0.80 mm 에어갭을 최종 검증합니다.",
       "actionKorean": "Z=6.5에 Ø66×+1.6 Board1 더미를 만들고 0.8 mm 갭을 확인하세요.",
-      "menuPath": "Z=6.5 평면 → Ø66(+1.6) → 검사 > 단면 분석 → 내보내기",
+      "menuPath": "구성 > 간격띄우기 평면 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "Board1 v1.1 Fit & 0.80mm Airgap QA",
       "targetValues": [
         {
-          "label": "Board1 v1.1",
-          "value": "Ø66.0 × +1.6 mm (Z=6.5~8.1)"
+          "label": "원 지름",
+          "value": "Ø66.0 × +1.6 mm (Z = +6.5 → +8.1 mm)"
         },
         {
-          "label": "MT6701 에어갭",
-          "value": "0.80 mm (허용 0.8 ± 0.3 mm)"
+          "label": "검증 기준",
+          "value": "MT6701 에어갭 0.80 mm (허용 0.8 ± 0.3 mm)"
         }
       ],
       "checklist": [
@@ -804,7 +834,7 @@
         },
         {
           "id": "c2",
-          "label": "rear_pcb_cover.step, motor_housing.step & actuator_asm_v24.step 저장"
+          "label": "rear_pcb_cover.step, motor_stator_housing.step & actuator_asm_v24.step 저장"
         }
       ],
       "spatialTarget": {
@@ -818,7 +848,7 @@
       },
       "toolbarHint": {
         "zone": "custom",
-        "label": "Board1 v1.1 배치 · 0.80 mm 에어갭 QA"
+        "label": "Board1 배치 · 0.80 mm 에어갭 QA"
       },
       "verify": {
         "kind": "body_count",
@@ -826,18 +856,22 @@
       },
       "operations": [
         {
-          "title": "Board1_Ref (Ø66.0) 배치 & 최종 STEP 저장",
-          "tool": "원 + 돌출 + 단면 분석 + 내보내기",
-          "toolPath": "Z=6.5 → Ø66(+1.6 새 본체) → 단면 분석 → STEP 저장",
-          "planeOrFace": "Z = 6.5 mm 스탠드오프 상단",
+          "title": "Board1_Ref (Ø66.0) 더미 배치",
+          "tool": "원 + 돌출",
+          "toolPath": "구성 > 간격띄우기 평면 → 작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "스탠드오프 상단면 (Z = +6.5 mm)",
           "params": [
             {
-              "label": "Board1 더미",
-              "value": "Ø66.0 × +1.6 mm (Z=6.5~8.1)"
+              "label": "본체 이름",
+              "value": "Board1_Ref"
             },
             {
-              "label": "MT6701 에어갭",
-              "value": "0.80 mm · rear_pcb_cover / motor_housing.step",
+              "label": "원 지름",
+              "value": "Ø66.0 mm"
+            },
+            {
+              "label": "돌출 거리",
+              "value": "+1.6 mm (Z = +6.5 → +8.1 mm)",
               "emphasis": "primary"
             }
           ],
@@ -845,11 +879,11 @@
           "operationMode": "새 본체",
           "toolbarHint": {
             "zone": "custom",
-            "label": "Board1_Ref (Ø66.0) 배치 & 최종 STEP 저장"
+            "label": "Board1_Ref (Ø66.0) 더미 배치"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "Board1_Ref (Ø66.0) 배치 & 최종 STEP 저장",
+            "label": "Board1_Ref (Ø66.0) 더미 배치",
             "point3dMm": [
               0.0,
               0.0,
@@ -857,14 +891,48 @@
             ]
           },
           "id": "op-8-1",
-          "order": 0
+          "order": 1
+        },
+        {
+          "title": "0.80 mm 에어갭 검수 & STEP 내보내기",
+          "tool": "단면 분석 + 내보내기",
+          "toolPath": "브라우저 > 본체 우클릭 > 내보내기",
+          "planeOrFace": "브라우저 [본체] 전체 어셈블리",
+          "params": [
+            {
+              "label": "검증 기준",
+              "value": "MT6701 에어갭 0.80 mm · 간섭 0.0 mm³",
+              "emphasis": "primary"
+            },
+            {
+              "label": "출력 파일",
+              "value": "rear_pcb_cover / motor_stator_housing / actuator_asm_v24.step"
+            }
+          ],
+          "operationMode": "구동 확인",
+          "toolbarHint": {
+            "zone": "custom",
+            "label": "0.80 mm 에어갭 검수 & STEP 내보내기"
+          },
+          "spatialTarget": {
+            "kind": "point3d",
+            "label": "0.80 mm 에어갭 검수 & STEP 내보내기",
+            "point3dMm": [
+              0.0,
+              0.0,
+              8.1
+            ]
+          },
+          "id": "op-8-2",
+          "order": 2
         }
       ],
       "shortcut": "C → E",
       "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    sk = root.sketches.add(_offset_plane(root, 0.65))\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.30)\n    ext = root.features.extrudeFeatures.addSimple(sk.profiles.item(0), adsk.core.ValueInput.createByReal(0.16), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    ext.bodies.item(0).name = 'Board1_Ref'\n    if app.activeViewport:\n        app.activeViewport.fit()\n",
       "tips": [
-        "단면 분석으로 자석(Z=10.42) ↔ U4(Z=9.62) 간격 0.80 mm와 총외곽 Ø85×50 mm(≤275 g)를 확인하면 1B 완성입니다!"
-      ]
+        "단면 분석으로 자석(Z=10.42) ↔ U4(Z=9.62) 간격 0.80 mm와 총외곽 Ø85×50 mm를 확인하면 1B 완성입니다!"
+      ],
+      "verifyCheckNote": "단면 분석으로 0.80 mm 에어갭과 간섭 0.0 mm³ 확인 후 3종 STEP을 저장하세요."
     }
   ],
   "createdAt": 1796570004000

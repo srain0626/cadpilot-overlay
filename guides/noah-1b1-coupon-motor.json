@@ -53,16 +53,16 @@
       "title": "하이브리드 문서 & 쿠폰 베이스",
       "conceptWhy": "본체 출력 전 H2D PA6-CF 공차를 실측할 90×90×8 mm 기준 블록을 XY 바닥에 만듭니다.",
       "actionKorean": "XY 바닥에 중심 90×90 사각형을 +8 mm 새 본체로 돌출하세요.",
-      "menuPath": "새 하이브리드 디자인 → 작성 > 직사각형(R) → 돌출(E)",
+      "menuPath": "새 탭 옆 화살표 > 새로운 하이브리드 디자인 → 작성 > 직사각형(R) → 작성 > 돌출(E)",
       "englishTerm": "Create Coupon Base (New Body)",
       "targetValues": [
         {
-          "label": "가로×세로",
+          "label": "외곽 치수",
           "value": "90.0 × 90.0 mm"
         },
         {
-          "label": "두께",
-          "value": "+8.0 mm (새 본체)"
+          "label": "돌출 거리",
+          "value": "+8.0 mm (Z = 0.0 → +8.0 mm)"
         }
       ],
       "checklist": [
@@ -77,8 +77,8 @@
       ],
       "spatialTarget": {
         "kind": "xy_plane",
-        "label": "XY 바닥면 (Z=0)",
-        "sublabel": "90×90×8 mm Coupon_Base"
+        "label": "XY 바닥면 (Z = 0.0 mm)",
+        "sublabel": "90.0 × 90.0 × 8.0 mm Coupon_Base"
       },
       "toolbarHint": {
         "zone": "sketch_rect",
@@ -96,18 +96,46 @@
       },
       "operations": [
         {
-          "title": "90×90×8 mm 쿠폰 베이스 돌출",
-          "tool": "중심 직사각형 + 돌출",
-          "toolPath": "작성 > 직사각형 > 중심 직사각형(R) → 돌출(E)",
-          "planeOrFace": "XY 바닥 평면 (Z = 0 mm)",
+          "title": "새로운 하이브리드 디자인 문서 열기",
+          "tool": "새 하이브리드 디자인",
+          "toolPath": "새 탭 옆 화살표 > 새로운 하이브리드 디자인",
+          "planeOrFace": "문서 탭 및 단위 설정 평면 (mm)",
           "params": [
             {
-              "label": "사각형 크기",
-              "value": "90.0 × 90.0 mm (원점 중심)"
+              "label": "문서 유형",
+              "value": "새로운 하이브리드 디자인 (mm)",
+              "emphasis": "primary"
+            }
+          ],
+          "operationMode": "문서 설정",
+          "toolbarHint": {
+            "zone": "custom",
+            "label": "새로운 하이브리드 디자인 문서 열기"
+          },
+          "spatialTarget": {
+            "kind": "origin",
+            "label": "새로운 하이브리드 디자인 문서 열기"
+          },
+          "id": "op-1-1",
+          "order": 1
+        },
+        {
+          "title": "90×90×8 mm 쿠폰 베이스 돌출",
+          "tool": "중심 직사각형 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 직사각형 > 중심 직사각형(R) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "XY 바닥 기준 평면 (Z = 0.0 mm)",
+          "params": [
+            {
+              "label": "본체 이름",
+              "value": "Coupon_Base"
+            },
+            {
+              "label": "외곽 치수",
+              "value": "90.0 × 90.0 mm @ 원점 (0, 0)"
             },
             {
               "label": "돌출 거리",
-              "value": "+8.0 mm · 새 본체",
+              "value": "+8.0 mm (Z = 0.0 → +8.0 mm)",
               "emphasis": "primary"
             }
           ],
@@ -121,8 +149,8 @@
             "kind": "xy_plane",
             "label": "90×90×8 mm 쿠폰 베이스 돌출"
           },
-          "id": "op-1-1",
-          "order": 0
+          "id": "op-1-2",
+          "order": 2
         }
       ],
       "shortcut": "R → E",
@@ -130,7 +158,8 @@
       "tips": [
         "상단 + 옆 화살표에서 반드시 '새로운 하이브리드 디자인'을 선택하세요.",
         "Alt+G를 누르면 목표 형상 실루엣이 반투명으로 보입니다."
-      ]
+      ],
+      "verifyCheckNote": "브라우저 [본체]에 Coupon_Base(90.0 × 90.0 × 8.0 mm)가 생성되었는지 확인하세요."
     },
     {
       "id": "1b1-2-6810-pocket",
@@ -138,16 +167,16 @@
       "title": "6810 외륜 포켓 & 걸림턱 홀",
       "conceptWhy": "동심 출력 6810-2RS 베어링(외경 65 mm)이 꽉 끼지 않게 Ø65.15 포켓과 Ø62 빠짐 방지 턱을 테스트합니다.",
       "actionKorean": "윗면 중앙에 Ø62 관통홀과 Ø65.15×-7.2 포켓을 파세요.",
-      "menuPath": "쿠폰 윗면(Z=8) → 원(C) 2개 → 돌출 잘라내기(E)",
+      "menuPath": "윗면 선택 → 작성 > 원 > 중심 지름 원(C) → 작성 > 돌출(E)",
       "englishTerm": "6810 Bearing Pocket & Lip",
       "targetValues": [
         {
-          "label": "외륜 포켓",
-          "value": "Ø65.15 × -7.2 mm"
+          "label": "포켓 치수",
+          "value": "Ø65.15 mm · -7.2 mm"
         },
         {
-          "label": "바닥 걸림턱",
-          "value": "Ø62.0 관통 (-8.0)"
+          "label": "단턱 치수",
+          "value": "Ø62.0 mm (전체 관통)"
         }
       ],
       "checklist": [
@@ -162,11 +191,11 @@
       ],
       "spatialTarget": {
         "kind": "latest_body_top",
-        "label": "쿠폰 윗면 중앙 (0, 0, 8)"
+        "label": "쿠폰 윗면 중앙 (0, 0, +8)"
       },
       "toolbarHint": {
         "zone": "solid_extrude",
-        "label": "윗면 → Ø65.15/-7.2 & Ø62 관통"
+        "label": "윗면 → Ø65.15/-7.2 & Ø62"
       },
       "verify": {
         "kind": "manual_or_timeline",
@@ -177,18 +206,18 @@
       },
       "operations": [
         {
-          "title": "Ø62 관통 및 Ø65.15 포켓 컷",
-          "tool": "중심 지름 원 + 돌출(잘라내기)",
-          "toolPath": "작성 > 원 > 중심 지름 원(C) → 돌출(E)",
-          "planeOrFace": "쿠폰 윗면 (Z = 8.0 mm)",
+          "title": "Ø62.0 mm 바닥 걸림턱 관통 컷",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Coupon_Base 윗면 (Z = +8.0 mm)",
           "params": [
             {
-              "label": "관통 홀",
-              "value": "Ø62.0 mm · -8.0 mm 관통"
+              "label": "원 지름",
+              "value": "Ø62.0 mm @ 원점 (0, 0)"
             },
             {
-              "label": "외륜 포켓",
-              "value": "Ø65.15 mm · -7.2 mm",
+              "label": "컷 깊이",
+              "value": "-8.0 mm (전체 관통)",
               "emphasis": "primary"
             }
           ],
@@ -197,11 +226,11 @@
           "hardwareRef": "6810-2RS (50×65×7 mm)",
           "toolbarHint": {
             "zone": "solid_extrude",
-            "label": "Ø62 관통 및 Ø65.15 포켓 컷"
+            "label": "Ø62.0 mm 바닥 걸림턱 관통 컷"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "Ø62 관통 및 Ø65.15 포켓 컷",
+            "label": "Ø62.0 mm 바닥 걸림턱 관통 컷",
             "point3dMm": [
               0.0,
               0.0,
@@ -209,14 +238,50 @@
             ]
           },
           "id": "op-2-1",
-          "order": 0
+          "order": 1
+        },
+        {
+          "title": "Ø65.15 mm 베어링 외륜 포켓 컷",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Coupon_Base 윗면 (Z = +8.0 mm)",
+          "params": [
+            {
+              "label": "포켓 치수",
+              "value": "외경 Ø65.15 / 내경 Ø62.0 mm"
+            },
+            {
+              "label": "컷 깊이",
+              "value": "-7.2 mm (깊이 7.2 mm)",
+              "emphasis": "primary"
+            }
+          ],
+          "shortcut": "C → E",
+          "operationMode": "잘라내기",
+          "hardwareRef": "6810-2RS (50×65×7 mm)",
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "Ø65.15 mm 베어링 외륜 포켓 컷"
+          },
+          "spatialTarget": {
+            "kind": "point3d",
+            "label": "Ø65.15 mm 베어링 외륜 포켓 컷",
+            "point3dMm": [
+              0.0,
+              0.0,
+              8.0
+            ]
+          },
+          "id": "op-2-2",
+          "order": 2
         }
       ],
       "shortcut": "C → E",
       "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    body = _find_body(root, 'Coupon_Base')\n    pl = _offset_plane(root, 0.8)\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.2575)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.10)\n    p_in = min(sk.profiles, key=lambda p: p.areaProperties().area)\n    p_ring = _ring_profile(sk)\n    c_thru = adsk.core.ObjectCollection.create()\n    c_thru.add(p_in)\n    ei1 = root.features.extrudeFeatures.createInput(c_thru, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei1.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.8))\n    ei1.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei1)\n    ei2 = root.features.extrudeFeatures.createInput(p_ring, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei2.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.72))\n    ei2.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei2)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
       "tips": [
-        "원 2개를 먼저 그린 뒤 안쪽 원(-8 mm)과 도넛 링(-7.2 mm)을 따로 잘라내세요."
-      ]
+        "원 2개를 먼저 그린 뒤 안쪽 원(-8.0 mm)과 도넛 링(-7.2 mm)을 따로 잘라내세요."
+      ],
+      "verifyCheckNote": "쿠폰 중앙에 Ø62.0 mm 관통홀과 Ø65.15 mm(0.8 mm 단턱) 포켓이 파졌는지 확인하세요."
     },
     {
       "id": "1b1-3-mr105-holes",
@@ -224,16 +289,16 @@
       "title": "MR105ZZ 3단 공차 포켓",
       "conceptWhy": "유성기어 베어링(외경 10 mm)의 최적 압입 지름을 찾기 위해 0.05 mm 간격 3단 홀을 팝니다.",
       "actionKorean": "Y=+38에 Ø10.10/10.15/10.20×-4.2 포켓 3개를 파세요.",
-      "menuPath": "쿠폰 윗면(Z=8) → 원(C) 3개 → 돌출 잘라내기(-4.2)",
+      "menuPath": "윗면 선택 → 작성 > 원 > 중심 지름 원(C) → 작성 > 돌출(E)",
       "englishTerm": "MR105ZZ 3-Step Tolerance Pockets",
       "targetValues": [
         {
-          "label": "3단 지름",
-          "value": "Ø10.10 / 10.15 / 10.20"
+          "label": "포켓 치수",
+          "value": "Ø10.10 / Ø10.15 / Ø10.20 mm"
         },
         {
-          "label": "위치 · 깊이",
-          "value": "X=-18,0,+18 · Y=+38 · -4.2 mm"
+          "label": "기준 위치",
+          "value": "X = -18.0, 0.0, +18.0 mm · Y = +38.0 mm · -4.2 mm"
         }
       ],
       "checklist": [
@@ -248,7 +313,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "상단 Y=+38 mm",
+        "label": "상단 Y = +38.0 mm",
         "point3dMm": [
           0.0,
           38.0,
@@ -257,7 +322,7 @@
       },
       "toolbarHint": {
         "zone": "sketch_circle",
-        "label": "Y=+38 → 3× MR105 포켓(-4.2)"
+        "label": "Y=+38 → 3× MR105 포켓"
       },
       "verify": {
         "kind": "manual_or_timeline",
@@ -269,18 +334,22 @@
       "operations": [
         {
           "title": "MR105ZZ 3단 포켓 가공",
-          "tool": "중심 지름 원 + 돌출(잘라내기)",
-          "toolPath": "작성 > 원(C) → 돌출(E, 잘라내기)",
-          "planeOrFace": "쿠폰 윗면 (Z = 8.0 mm)",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Coupon_Base 윗면 (Z = +8.0 mm)",
           "params": [
             {
-              "label": "좌/중/우 지름",
-              "value": "Ø10.10 / Ø10.15 / Ø10.20 mm",
+              "label": "포켓 치수",
+              "value": "[좌/중/우] Ø10.10 / Ø10.15 / Ø10.20 mm",
               "emphasis": "primary"
             },
             {
-              "label": "중심 · 깊이",
-              "value": "X=-18, 0, +18 · Y=+38 · -4.2 mm"
+              "label": "기준 위치",
+              "value": "X = -18.0, 0.0, +18.0 mm · Y = +38.0 mm"
+            },
+            {
+              "label": "컷 깊이",
+              "value": "-4.2 mm (깊이 4.2 mm)"
             }
           ],
           "shortcut": "C → E",
@@ -300,14 +369,15 @@
             ]
           },
           "id": "op-3-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "C → E",
       "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    body = _find_body(root, 'Coupon_Base')\n    pl = _offset_plane(root, 0.8)\n    sk = root.sketches.add(pl)\n    for x, d in [(-1.8, 1.010), (0.0, 1.015), (1.8, 1.020)]:\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(x, 3.8, 0), d * 0.5)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.42))\n    ei.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
       "tips": [
         "출력 후 MR105ZZ를 손으로 눌렀을 때 유격 없이 꽉 들어가는 홀이 기준 공차입니다."
-      ]
+      ],
+      "verifyCheckNote": "Y = +38.0 mm 상단에 0.05 mm 간격 포켓 3개(깊이 4.2 mm)가 확인되면 완료입니다."
     },
     {
       "id": "1b1-4-pin-holes",
@@ -315,16 +385,16 @@
       "title": "Ø5 평행핀 3단 공차 홀",
       "conceptWhy": "유성 캐리어 핀(Ø5 mm)이 헐겁거나 깨지지 않는 정확한 압입 공차를 테스트합니다.",
       "actionKorean": "Y=-38에 Ø5.05/5.07/5.10 관통 홀 3개를 뚫으세요.",
-      "menuPath": "쿠폰 윗면(Z=8) → 원(C) 3개 → 돌출 관통(-8.0)",
+      "menuPath": "윗면 선택 → 작성 > 원 > 중심 지름 원(C) → 작성 > 돌출(E)",
       "englishTerm": "5mm Dowel Pin 3-Step Holes",
       "targetValues": [
         {
-          "label": "3단 지름",
-          "value": "Ø5.05 / 5.07 / 5.10"
+          "label": "홀 규격",
+          "value": "Ø5.05 / Ø5.07 / Ø5.10 mm"
         },
         {
-          "label": "위치 · 깊이",
-          "value": "X=-14,0,+14 · Y=-38 · 관통"
+          "label": "기준 위치",
+          "value": "X = -14.0, 0.0, +14.0 mm · Y = -38.0 mm (관통)"
         }
       ],
       "checklist": [
@@ -339,7 +409,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "하단 Y=-38 mm",
+        "label": "하단 Y = -38.0 mm",
         "point3dMm": [
           0.0,
           -38.0,
@@ -359,19 +429,23 @@
       },
       "operations": [
         {
-          "title": "Ø5 평행핀 3단 관통홀",
-          "tool": "중심 지름 원 + 돌출(잘라내기)",
-          "toolPath": "작성 > 원(C) → 돌출(E, 잘라내기)",
-          "planeOrFace": "쿠폰 윗면 (Z = 8.0 mm)",
+          "title": "Ø5.0 mm 평행핀 3단 관통홀",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Coupon_Base 윗면 (Z = +8.0 mm)",
           "params": [
             {
-              "label": "좌/중/우 지름",
-              "value": "Ø5.05 / Ø5.07 / Ø5.10 mm",
+              "label": "홀 규격",
+              "value": "[좌/중/우] Ø5.05 / Ø5.07 / Ø5.10 mm",
               "emphasis": "primary"
             },
             {
-              "label": "중심 · 깊이",
-              "value": "X=-14, 0, +14 · Y=-38 · -8.0 관통"
+              "label": "기준 위치",
+              "value": "X = -14.0, 0.0, +14.0 mm · Y = -38.0 mm"
+            },
+            {
+              "label": "컷 깊이",
+              "value": "-8.0 mm (전체 관통)"
             }
           ],
           "shortcut": "C → E",
@@ -379,11 +453,11 @@
           "hardwareRef": "ISO 2338 Ø5×16 mm 평행핀",
           "toolbarHint": {
             "zone": "solid_hole",
-            "label": "Ø5 평행핀 3단 관통홀"
+            "label": "Ø5.0 mm 평행핀 3단 관통홀"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "Ø5 평행핀 3단 관통홀",
+            "label": "Ø5.0 mm 평행핀 3단 관통홀",
             "point3dMm": [
               0.0,
               -38.0,
@@ -391,11 +465,12 @@
             ]
           },
           "id": "op-4-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    body = _find_body(root, 'Coupon_Base')\n    pl = _offset_plane(root, 0.8)\n    sk = root.sketches.add(pl)\n    for x, d in [(-1.4, 0.505), (0.0, 0.507), (1.4, 0.510)]:\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(x, -3.8, 0), d * 0.5)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.80))\n    ei.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    body = _find_body(root, 'Coupon_Base')\n    pl = _offset_plane(root, 0.8)\n    sk = root.sketches.add(pl)\n    for x, d in [(-1.4, 0.505), (0.0, 0.507), (1.4, 0.510)]:\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(x, -3.8, 0), d * 0.5)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.80))\n    ei.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+      "verifyCheckNote": "Y = -38.0 mm 하단에 Ø5.05 / Ø5.07 / Ø5.10 mm 관통홀 3개가 뚫렸는지 확인하세요."
     },
     {
       "id": "1b1-5-m3-bosses",
@@ -403,12 +478,12 @@
       "title": "M3 열압 인서트 보스 & 홀",
       "conceptWhy": "황동 열압 인서트가 플라스틱을 뚫고 녹아들 수 있도록 Ø9 보스 위에 Ø4.0×-7.0 홀을 만듭니다.",
       "actionKorean": "X=±38에 Ø9×+4 보스를 붙이고 Ø4.0×-7 홀을 파세요.",
-      "menuPath": "쿠폰 윗면 → Ø9(+4 접합) → 보스 윗면 Ø4.0(-7 컷)",
+      "menuPath": "윗면 선택 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "M3 Heat-Set Insert Bosses & Holes",
       "targetValues": [
         {
-          "label": "보스 외경/높이",
-          "value": "Ø9.0 × +4.0 mm @ (±38, 0)"
+          "label": "보스 · 축",
+          "value": "Ø9.0 × +4.0 mm @ (±38.0, 0.0) mm"
         },
         {
           "label": "인서트 홀",
@@ -427,7 +502,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "좌우 보스 X=±38, Y=0",
+        "label": "좌우 보스 X = ±38.0, Y = 0.0",
         "point3dMm": [
           38.0,
           0.0,
@@ -436,7 +511,7 @@
       },
       "toolbarHint": {
         "zone": "solid_extrude",
-        "label": "X=±38 → Ø9(+4) 보스 & Ø4(-7) 홀"
+        "label": "X=±38 → Ø9 보스 & Ø4 홀"
       },
       "verify": {
         "kind": "manual_or_timeline",
@@ -448,17 +523,21 @@
       "operations": [
         {
           "title": "Ø9.0 × +4.0 mm 보스 접합",
-          "tool": "중심 지름 원 + 돌출(접합)",
-          "toolPath": "쿠폰 윗면(Z=8) → 원(C) → 돌출(E, 접합)",
-          "planeOrFace": "쿠폰 윗면 (Z = 8.0 mm)",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Coupon_Base 윗면 (Z = +8.0 mm)",
           "params": [
             {
-              "label": "중심 좌표",
-              "value": "(±38.0, 0) mm"
+              "label": "기준 위치",
+              "value": "(±38.0, 0.0) mm"
             },
             {
-              "label": "외경 · 높이",
-              "value": "Ø9.0 mm · +4.0 mm",
+              "label": "보스 · 축",
+              "value": "Ø9.0 mm (2개)"
+            },
+            {
+              "label": "돌출 거리",
+              "value": "+4.0 mm (Z = +8.0 → +12.0 mm)",
               "emphasis": "primary"
             }
           ],
@@ -478,17 +557,21 @@
             ]
           },
           "id": "op-5-1",
-          "order": 0
+          "order": 1
         },
         {
           "title": "Ø4.0 × -7.0 mm M3 인서트 홀",
-          "tool": "중심 지름 원 + 돌출(잘라내기)",
-          "toolPath": "보스 윗면(Z=12) → 원(C) → 돌출(E, 잘라내기)",
-          "planeOrFace": "보스 윗면 (Z = 12.0 mm)",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "보스 윗면 (Z = +12.0 mm)",
           "params": [
             {
-              "label": "홀 지름 · 깊이",
-              "value": "Ø4.0 mm · -7.0 mm",
+              "label": "인서트 홀",
+              "value": "Ø4.0 mm (2개)"
+            },
+            {
+              "label": "컷 깊이",
+              "value": "-7.0 mm (깊이 7.0 mm)",
               "emphasis": "primary"
             }
           ],
@@ -509,14 +592,15 @@
             ]
           },
           "id": "op-5-2",
-          "order": 1
+          "order": 2
         }
       ],
       "shortcut": "C → E",
       "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    body = _find_body(root, 'Coupon_Base')\n    pl_boss = _offset_plane(root, 0.8)\n    sk_b = root.sketches.add(pl_boss)\n    for x in (-3.8, 3.8):\n        sk_b.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(x, 0, 0), 0.45)\n    cb = adsk.core.ObjectCollection.create()\n    for p in sk_b.profiles:\n        cb.add(p)\n    eb = root.features.extrudeFeatures.createInput(cb, adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    eb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.4))\n    eb.participantBodies = [body]\n    root.features.extrudeFeatures.add(eb)\n    pl_top = _offset_plane(root, 1.2)\n    sk_h = root.sketches.add(pl_top)\n    for x in (-3.8, 3.8):\n        sk_h.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(x, 0, 0), 0.20)\n    ch = adsk.core.ObjectCollection.create()\n    for p in sk_h.profiles:\n        ch.add(p)\n    eh = root.features.extrudeFeatures.createInput(ch, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    eh.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.70))\n    eh.participantBodies = [body]\n    root.features.extrudeFeatures.add(eh)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
       "tips": [
         "인서트 보스 외경은 홀 지름의 2배 이상(≥Ø8.0 mm)이어야 열압 시 갈라지지 않습니다."
-      ]
+      ],
+      "verifyCheckNote": "좌우 보스(Ø9.0 mm, Z = +12.0 mm) 중앙에 Ø4.0 mm 인서트 홀이 파졌는지 확인하세요."
     },
     {
       "id": "1b1-6-chamfers",
@@ -524,16 +608,16 @@
       "title": "인서트 입구 & 바닥 모따기",
       "conceptWhy": "인서트 입구 0.5 mm 모따기로 인두기 정렬을 쉽게 하고 바닥 0.4 mm 모따기로 코끼리발을 막습니다.",
       "actionKorean": "인서트 입구에 0.5 mm, 바닥 테두리에 0.4 mm 모따기하세요.",
-      "menuPath": "수정 > 모따기 (인서트 0.5 mm / 바닥 0.4 mm)",
+      "menuPath": "수정 > 모따기",
       "englishTerm": "Insert & Elephant-Foot Chamfers",
       "targetValues": [
         {
-          "label": "인서트 입구",
-          "value": "0.5 mm 모따기"
+          "label": "모따기 치수 1",
+          "value": "[인서트 입구] C0.5 mm"
         },
         {
-          "label": "바닥 테두리",
-          "value": "0.4 mm 모따기"
+          "label": "모따기 치수 2",
+          "value": "[바닥 테두리] C0.4 mm"
         }
       ],
       "checklist": [
@@ -572,14 +656,15 @@
           "title": "인서트 입구 0.5 mm 모따기",
           "tool": "모따기",
           "toolPath": "수정 > 모따기",
-          "planeOrFace": "인서트 홀 상단 원형 모서리 (Z = 12 mm)",
+          "planeOrFace": "인서트 홀 상단 원형 모서리 (Z = +12.0 mm)",
           "params": [
             {
-              "label": "거리",
-              "value": "0.5 mm",
+              "label": "모따기 치수",
+              "value": "C0.5 mm",
               "emphasis": "primary"
             }
           ],
+          "operationMode": "목깎기/모따기",
           "toolbarHint": {
             "zone": "solid_chamfer",
             "label": "인서트 입구 0.5 mm 모따기"
@@ -594,20 +679,21 @@
             ]
           },
           "id": "op-6-1",
-          "order": 0
+          "order": 1
         },
         {
           "title": "바닥 코끼리발 방지 0.4 mm 모따기",
           "tool": "모따기",
           "toolPath": "수정 > 모따기",
-          "planeOrFace": "쿠폰 바닥(Z=0) 4변 모서리",
+          "planeOrFace": "쿠폰 바닥 4변 모서리 (Z = 0.0 mm)",
           "params": [
             {
-              "label": "거리",
-              "value": "0.4 mm",
+              "label": "모따기 치수",
+              "value": "C0.4 mm",
               "emphasis": "primary"
             }
           ],
+          "operationMode": "목깎기/모따기",
           "toolbarHint": {
             "zone": "solid_chamfer",
             "label": "바닥 코끼리발 방지 0.4 mm 모따기"
@@ -617,10 +703,11 @@
             "label": "바닥 코끼리발 방지 0.4 mm 모따기"
           },
           "id": "op-6-2",
-          "order": 1
+          "order": 2
         }
       ],
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    body = _find_body(root, 'Coupon_Base')\n    edges = adsk.core.ObjectCollection.create()\n    for e in body.edges:\n        p0, p1 = e.startVertex.geometry, e.endVertex.geometry\n        if abs(p0.z - 1.2) < 1e-3 and abs(p1.z - 1.2) < 1e-3 and abs(e.length - 2.0 * math.pi * 0.20) < 0.05:\n            edges.add(e)\n    if edges.count > 0:\n        ci = root.features.chamferFeatures.createInput2()\n        ci.chamferEdgeSets.addEqualDistanceChamferEdgeSet(edges, adsk.core.ValueInput.createByReal(0.05), False)\n        root.features.chamferFeatures.add(ci)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n"
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    body = _find_body(root, 'Coupon_Base')\n    edges = adsk.core.ObjectCollection.create()\n    for e in body.edges:\n        p0, p1 = e.startVertex.geometry, e.endVertex.geometry\n        if abs(p0.z - 1.2) < 1e-3 and abs(p1.z - 1.2) < 1e-3 and abs(e.length - 2.0 * math.pi * 0.20) < 0.05:\n            edges.add(e)\n    if edges.count > 0:\n        ci = root.features.chamferFeatures.createInput2()\n        ci.chamferEdgeSets.addEqualDistanceChamferEdgeSet(edges, adsk.core.ValueInput.createByReal(0.05), False)\n        root.features.chamferFeatures.add(ci)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+      "verifyCheckNote": "인서트 입구 C0.5 mm 및 바닥 외곽 C0.4 mm 모따기가 들어갔는지 확인하세요."
     },
     {
       "id": "1b1-7-motor-dummy",
@@ -628,16 +715,16 @@
       "title": "5010 360KV 기준 모터 더미",
       "conceptWhy": "실제 하우징 조립 시 간섭을 미리 확인하기 위해 쿠폰 옆 X=+105에 5010 모터 더미를 만듭니다.",
       "actionKorean": "XY 바닥 X=+105에 Ø50×+20 모터와 전후 Ø5 샤프트를 만드세요.",
-      "menuPath": "XY 바닥(Z=0) → X=+105에 Ø50(+20 새 본체) → Ø5 샤프트",
+      "menuPath": "XY 바닥 평면 → 작성 > 원(C) → 작성 > 돌출(E)",
       "englishTerm": "5010 360KV Motor Reference Dummy",
       "targetValues": [
         {
-          "label": "스테이터 외경",
-          "value": "Ø50.0 × +20.0 mm @ (105,0)"
+          "label": "원 지름",
+          "value": "Ø50.0 mm @ (+105.0, 0.0) mm"
         },
         {
-          "label": "전/후방 샤프트",
-          "value": "Ø5.0 (+36 / -4 mm)"
+          "label": "돌출 거리",
+          "value": "+20.0 mm (Z = 0.0 → +20.0 mm)"
         }
       ],
       "checklist": [
@@ -652,7 +739,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "우측 X=+105 mm",
+        "label": "우측 X = +105.0 mm",
         "point3dMm": [
           105.0,
           0.0,
@@ -661,7 +748,7 @@
       },
       "toolbarHint": {
         "zone": "solid_extrude",
-        "label": "X=+105 → 5010 모터 더미 (새 본체)"
+        "label": "X=+105 → 5010 모터 더미"
       },
       "verify": {
         "kind": "body_count",
@@ -669,31 +756,35 @@
       },
       "operations": [
         {
-          "title": "Ø50×20 모터 본체 & Ø5 샤프트",
+          "title": "Ø50×20 mm 모터 스테이터 더미 돌출",
           "tool": "중심 지름 원 + 돌출",
-          "toolPath": "작성 > 원(C) → 돌출(E)",
-          "planeOrFace": "XY 바닥 (Z = 0 mm) · 중심 (105, 0)",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "XY 바닥 기준 평면 (Z = 0.0 mm)",
           "params": [
             {
-              "label": "스테이터",
-              "value": "Ø50.0 × +20.0 mm (새 본체)",
-              "emphasis": "primary"
+              "label": "본체 이름",
+              "value": "Motor_5010_Ref"
             },
             {
-              "label": "전/후방 축",
-              "value": "Ø5.0 · +36.0 / -4.0 mm (접합)"
+              "label": "원 지름",
+              "value": "Ø50.0 mm @ (+105.0, 0.0) mm"
+            },
+            {
+              "label": "돌출 거리",
+              "value": "+20.0 mm (Z = 0.0 → +20.0 mm)",
+              "emphasis": "primary"
             }
           ],
           "shortcut": "C → E",
-          "operationMode": "새 본체 → 접합",
+          "operationMode": "새 본체",
           "hardwareRef": "5010 360KV 후방 샤프트 모터",
           "toolbarHint": {
             "zone": "solid_extrude",
-            "label": "Ø50×20 모터 본체 & Ø5 샤프트"
+            "label": "Ø50×20 mm 모터 스테이터 더미 돌출"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "Ø50×20 모터 본체 & Ø5 샤프트",
+            "label": "Ø50×20 mm 모터 스테이터 더미 돌출",
             "point3dMm": [
               105.0,
               0.0,
@@ -701,14 +792,50 @@
             ]
           },
           "id": "op-7-1",
-          "order": 0
+          "order": 1
+        },
+        {
+          "title": "전·후방 Ø5.0 mm 모터 샤프트 접합",
+          "tool": "중심 지름 원 + 돌출",
+          "toolPath": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+          "planeOrFace": "Motor_5010_Ref 바닥면 (Z = 0.0 mm)",
+          "params": [
+            {
+              "label": "보스 · 축",
+              "value": "Ø5.0 mm @ (+105.0, 0.0) mm"
+            },
+            {
+              "label": "돌출 거리",
+              "value": "Z = -4.0 → +36.0 mm",
+              "emphasis": "primary"
+            }
+          ],
+          "shortcut": "C → E",
+          "operationMode": "접합",
+          "hardwareRef": "5010 360KV 후방 샤프트 모터",
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "전·후방 Ø5.0 mm 모터 샤프트 접합"
+          },
+          "spatialTarget": {
+            "kind": "point3d",
+            "label": "전·후방 Ø5.0 mm 모터 샤프트 접합",
+            "point3dMm": [
+              105.0,
+              0.0,
+              20.0
+            ]
+          },
+          "id": "op-7-2",
+          "order": 2
         }
       ],
       "shortcut": "C → E",
       "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    sk = root.sketches.add(root.xYConstructionPlane)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(10.5, 0, 0), 2.5)\n    ext = root.features.extrudeFeatures.addSimple(sk.profiles.item(0), adsk.core.ValueInput.createByReal(2.0), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    motor = ext.bodies.item(0)\n    motor.name = 'Motor_5010_Ref'\n    sk_s = root.sketches.add(root.xYConstructionPlane)\n    sk_s.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(10.5, 0, 0), 0.25)\n    ei_f = root.features.extrudeFeatures.createInput(sk_s.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei_f.setDistanceExtent(False, adsk.core.ValueInput.createByReal(3.6))\n    ei_f.participantBodies = [motor]\n    root.features.extrudeFeatures.add(ei_f)\n    ei_r = root.features.extrudeFeatures.createInput(sk_s.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ei_r.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.4))\n    ei_r.participantBodies = [motor]\n    root.features.extrudeFeatures.add(ei_r)\n    if app.activeViewport:\n        app.activeViewport.fit()\n",
       "tips": [
-        "모터 더미는 본체와 겹치지 않도록 X=+105 mm 옆에 따로 띄워 만듭니다."
-      ]
+        "모터 더미는 본체와 겹치지 않도록 X = +105.0 mm 옆에 따로 띄워 만듭니다."
+      ],
+      "verifyCheckNote": "X = +105.0 mm 위치에 Motor_5010_Ref(Ø50.0 mm + 전후 Ø5.0 mm 축)가 확인되면 완료입니다."
     },
     {
       "id": "1b1-8-export-qa",
@@ -716,15 +843,15 @@
       "title": "치수 검수 & STEP 내보내기",
       "conceptWhy": "3D 프린터 슬라이서(Bambu Studio)로 넘길 수 있도록 두 본체를 각각 STEP으로 내보냅니다.",
       "actionKorean": "본체 2개 치수를 확인하고 각각 STEP으로 내보내세요.",
-      "menuPath": "검사 > 측정(I) → 파일 > 내보내기 (.step)",
+      "menuPath": "검사 > 측정(I) → 브라우저 > 본체 우클릭 > 내보내기",
       "englishTerm": "Inspect & Export STEP Files",
       "targetValues": [
         {
-          "label": "쿠폰 파일",
+          "label": "출력 파일 1",
           "value": "h2d_tolerance_coupon.step"
         },
         {
-          "label": "모터 파일",
+          "label": "출력 파일 2",
           "value": "motor_5010_ref.step"
         }
       ],
@@ -757,20 +884,21 @@
       "operations": [
         {
           "title": "STEP 파일 내보내기",
-          "tool": "내보내기 (Export)",
-          "toolPath": "브라우저 본체 우클릭 > 내보내기 > STEP",
-          "planeOrFace": "Coupon_Base & Motor_5010_Ref",
+          "tool": "측정 + 내보내기",
+          "toolPath": "브라우저 > 본체 우클릭 > 내보내기",
+          "planeOrFace": "브라우저 [본체] Coupon_Base 및 Motor_5010_Ref",
           "params": [
             {
-              "label": "쿠폰",
+              "label": "출력 파일 1",
               "value": "h2d_tolerance_coupon.step",
               "emphasis": "primary"
             },
             {
-              "label": "모터 더미",
+              "label": "출력 파일 2",
               "value": "motor_5010_ref.step"
             }
           ],
+          "operationMode": "구동 확인",
           "toolbarHint": {
             "zone": "custom",
             "label": "STEP 파일 내보내기"
@@ -780,14 +908,15 @@
             "label": "STEP 파일 내보내기"
           },
           "id": "op-8-1",
-          "order": 0
+          "order": 1
         }
       ],
       "shortcut": "I",
       "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, _root = _init()\n    if app.activeViewport:\n        app.activeViewport.fit()\n",
       "tips": [
         "각 본체를 우클릭 → '내보내기'로 STEP(.stp/.step) 형식을 선택하면 바로 슬라이싱할 수 있습니다."
-      ]
+      ],
+      "verifyCheckNote": "h2d_tolerance_coupon.step과 motor_5010_ref.step 2종이 저장되었는지 확인하세요."
     }
   ],
   "createdAt": 1796570001000
