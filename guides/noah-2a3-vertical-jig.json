@@ -1,7 +1,7 @@
 {
   "id": "noah-2a3-vertical-jig",
   "title": "2A-3 · 2020 + MGN12H 수직 테스트 지그",
-  "subtitle": "500 mm 리니어 레일 · 92×92 어댑터 · 10 cm 낙하 검증",
+  "subtitle": "500 mm 리니어 레일 · 92×92 카운터보어 어댑터 · 10 cm 낙하 검증",
   "difficulty": "beginner",
   "buildMode": "production",
   "estimatedMinutes": 18,
@@ -11,7 +11,7 @@
     "depth": 120.0,
     "height": 600.0
   },
-  "summary": "3-DOF 다리 단품의 10 cm 자유낙하 착지 및 점프 이륙 검증을 위한 2020+MGN12H 수직 지그와 어댑터를 제작합니다.",
+  "summary": "3-DOF 다리 단품의 10 cm 자유낙하 착지 및 점프 이륙 검증을 위한 2020+MGN12H 수직 지그와 M3 카운터보어 어댑터를 제작합니다.",
   "units": "mm",
   "hardwareSpecs": [
     {
@@ -30,7 +30,7 @@
       "part": "M3 열압 인서트 & 볼트",
       "spec": "M3 (Ø4.6×5.7) ×6 + M3×10 ×10",
       "qty": "1식",
-      "fitNote": "PCD Ø76 0°+60°k"
+      "fitNote": "PCD Ø76 0°+60°k · Ø6×3.3 카운터보어"
     }
   ],
   "ghostScript": "import adsk.core, adsk.fusion\n\ndef _ghost_init(root):\n    cgs = root.customGraphicsGroups\n    for i in range(cgs.count - 1, -1, -1):\n        if cgs.item(i).id == '__CADPILOT_GHOST__':\n            cgs.item(i).deleteMe()\n    cg = cgs.add()\n    cg.id = '__CADPILOT_GHOST__'\n    return cg, adsk.fusion.TemporaryBRepManager.get()\n\ndef _box(tb, cx, cy, z0, z1, w, d):\n    return tb.createBox(\n        adsk.core.OrientedBoundingBox3D.create(\n            adsk.core.Point3D.create(cx, cy, (z0 + z1) * 0.5),\n            adsk.core.Vector3D.create(1, 0, 0),\n            adsk.core.Vector3D.create(0, 1, 0),\n            w, d, abs(z1 - z0),\n        )\n    )\n\ndef _cyl_z(tb, cx, cy, z0, z1, r):\n    return tb.createCylinderOrCone(\n        adsk.core.Point3D.create(cx, cy, z0), r,\n        adsk.core.Point3D.create(cx, cy, z1), r,\n    )\n\ndef _cyl_x(tb, x0, x1, cy, cz, r):\n    return tb.createCylinderOrCone(\n        adsk.core.Point3D.create(x0, cy, cz), r,\n        adsk.core.Point3D.create(x1, cy, cz), r,\n    )\n\ndef _cyl_y(tb, cx, y0, y1, cz, r):\n    return tb.createCylinderOrCone(\n        adsk.core.Point3D.create(cx, y0, cz), r,\n        adsk.core.Point3D.create(cx, y1, cz), r,\n    )\n\ndef _add_ghost(cg, body, rgba=(105, 165, 225, 42)):\n    c = adsk.core.Color.create(*rgba)\n    ent = cg.addBRepBody(body)\n    ent.color = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c, c, c, c, 0.2, 0.22)\n    ent.isSelectable = False\n    return ent\n\ndef run(_context: str):\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    cg, tb = _ghost_init(design.rootComponent)\n\n    prof = _box(tb, 0.0, 0.0, 0.0, 60.0, 2.0, 2.0)\n    rail = _box(tb, 0.0, 1.4, 5.0, 55.0, 1.2, 0.8)\n    plate = _box(tb, 0.0, 3.0, 25.0, 34.2, 9.2, 0.8)\n    _add_ghost(cg, prof, (140, 150, 165, 36))\n    _add_ghost(cg, rail, (100, 170, 225, 45))\n    _add_ghost(cg, plate, (120, 205, 155, 52))\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
@@ -374,19 +374,19 @@
     {
       "id": "2a3-5-carriage-holes",
       "index": 4,
-      "title": "캐리지 결합 20×15 mm 4×M3 홀",
-      "conceptWhy": "어댑터 플레이트 중앙에 MGN12H 캐리지(20×15 mm)와 결합할 4× M3 관통홀과 카운터보어를 뚫습니다.",
-      "actionKorean": "어댑터 전면(Y=33.5) 중앙에 20×15 mm 4× Ø3.4 홀을 파세요.",
-      "menuPath": "어댑터 전면(Y=33.5) → 20×15(X) → 4× Ø3.4(-8 컷)",
-      "englishTerm": "MGN12H 20x15mm 4x M3 Holes",
+      "title": "캐리지 4× M3 홀 & Ø6×3.3 카운터보어",
+      "conceptWhy": "M3 볼트 머리가 Hip_AA 액추에이터 바닥(Y=33.5)과 충돌하지 않도록 20×15 mm 4× Ø3.4 관통홀 전면에 Ø6.0×3.3 mm 카운터보어를 팝니다.",
+      "actionKorean": "어댑터 전면(Y=33.5)에 20×15 4×Ø3.4 & Ø6×3.3 카운터보어를 파세요.",
+      "menuPath": "어댑터 전면(Y=33.5) → 20×15 4×Ø3.4(-8) → 4×Ø6.0(-3.3 카운터보어)",
+      "englishTerm": "MGN12H 20x15mm 4x M3 & Counterbore",
       "targetValues": [
         {
-          "label": "홀 패턴",
-          "value": "20.0 × 15.0 mm (±10, ±7.5)"
+          "label": "홀 패턴 · 관통",
+          "value": "20.0 × 15.0 mm · 4× Ø3.4 (-8.0 mm)"
         },
         {
-          "label": "홀 지름",
-          "value": "4× Ø3.4 mm 관통 (-8 mm)"
+          "label": "전면 카운터보어",
+          "value": "4× Ø6.0 × -3.3 mm (볼트 머리 수납)"
         }
       ],
       "checklist": [
@@ -396,12 +396,12 @@
         },
         {
           "id": "c2",
-          "label": "20×15 mm 꼭짓점 4× Ø3.4 관통 컷"
+          "label": "20×15 mm 4× Ø3.4 관통 + 전면 Ø6.0 × 3.3 mm 카운터보어 컷"
         }
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "캐리지 4× M3 패턴",
+        "label": "캐리지 4× M3 + 카운터보어",
         "point3dMm": [
           0.0,
           33.5,
@@ -410,30 +410,30 @@
       },
       "toolbarHint": {
         "zone": "solid_hole",
-        "label": "Y=33.5 → 20×15 4× Ø3.4"
+        "label": "Y=33.5 → 4×Ø3.4 & Ø6.0×3.3 카운터보어"
       },
       "verify": {
         "kind": "manual_or_timeline",
         "featureKeywords": [
           "Extrude"
         ],
-        "minTimelineCount": 5
+        "minTimelineCount": 6
       },
       "operations": [
         {
-          "title": "20×15 mm 4× Ø3.4 mm 관통 홀",
+          "title": "20×15 mm 4× Ø3.4 관통 & Ø6.0×3.3 카운터보어",
           "tool": "중심 직사각형(X) + 원 + 돌출(잘라내기)",
-          "toolPath": "어댑터 전면(Y=33.5) → 20×15(X) → 4× Ø3.4(-8 컷)",
+          "toolPath": "Y=33.5 → 20×15 4×Ø3.4(-8 컷) → 4×Ø6.0(-3.3 컷)",
           "planeOrFace": "Hip_Carriage_Plate 전면 (Y = 33.5 mm)",
           "params": [
             {
-              "label": "간격 (X×Z)",
-              "value": "20.0 × 15.0 mm",
-              "emphasis": "primary"
+              "label": "관통 홀 (X×Z)",
+              "value": "20.0 × 15.0 mm · 4× Ø3.4 × -8.0"
             },
             {
-              "label": "지름 · 깊이",
-              "value": "4× Ø3.4 × -8.0 mm"
+              "label": "전면 카운터보어",
+              "value": "4× Ø6.0 × -3.3 mm",
+              "emphasis": "primary"
             }
           ],
           "shortcut": "R → X → C → E",
@@ -441,11 +441,11 @@
           "hardwareRef": "M3×10 소켓볼트 4EA + Ø6.0×3.3 카운터보어",
           "toolbarHint": {
             "zone": "solid_hole",
-            "label": "20×15 mm 4× Ø3.4 mm 관통 홀"
+            "label": "20×15 mm 4× Ø3.4 관통 & Ø6.0×3.3 카운터보어"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "20×15 mm 4× Ø3.4 mm 관통 홀",
+            "label": "20×15 mm 4× Ø3.4 관통 & Ø6.0×3.3 카운터보어",
             "point3dMm": [
               0.0,
               33.5,
@@ -457,7 +457,10 @@
         }
       ],
       "shortcut": "R → X → C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_xz(root, y_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_yz(root, x_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _pt(sk, wx, wy, wz):\n    return sk.modelToSketchSpace(adsk.core.Point3D.create(wx, wy, wz))\n\ndef _plane_at_x(root, x_cm):\n    if abs(x_cm) <= 1e-6:\n        return root.yZConstructionPlane\n    n = root.yZConstructionPlane.geometry.normal\n    sign = 1.0 if n.x >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(sign * x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _plane_at_y(root, y_cm):\n    if abs(y_cm) <= 1e-6:\n        return root.xZConstructionPlane\n    n = root.xZConstructionPlane.geometry.normal\n    sign = 1.0 if n.y >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(sign * y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _extrude_dir(root, sk, prof_or_coll, dist_cm, world_dir, op, body=None):\n    n = sk.xDirection.crossProduct(sk.yDirection)\n    dot = n.x * world_dir[0] + n.y * world_dir[1] + n.z * world_dir[2]\n    signed_dist = dist_cm if dot >= 0 else -dist_cm\n    ei = root.features.extrudeFeatures.createInput(prof_or_coll, op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(signed_dist))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    return root.features.extrudeFeatures.add(ei)\n\ndef _box_body(root, cx, cy, z_cm, w_cm, d_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchLines.addCenterPointRectangle(\n        adsk.core.Point3D.create(cx, cy, 0),\n        adsk.core.Point3D.create(cx + w_cm * 0.5, cy + d_cm * 0.5, 0),\n    )\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cyl_body(root, cx, cy, z_cm, r_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r_cm)\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cut_circles(root, body, z_cm, centers_radii, depth_cm):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    for cx, cy, r in centers_radii:\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(depth_cm))\n    if body is not None:\n        ei.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    b = _find_body(root, 'Hip_Carriage_Plate')\n    pl = _plane_at_y(root, 3.35)\n    sk = root.sketches.add(pl)\n    for dx in (-1.0, 1.0):\n        for dz in (-0.75, 0.75):\n            sk.sketchCurves.sketchCircles.addByCenterRadius(_pt(sk, dx, 3.35, 29.6 + dz), 0.17)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    _extrude_dir(root, sk, coll, 0.8, (0, -1, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, b)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_xz(root, y_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _offset_yz(root, x_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _pt(sk, wx, wy, wz):\n    return sk.modelToSketchSpace(adsk.core.Point3D.create(wx, wy, wz))\n\ndef _plane_at_x(root, x_cm):\n    if abs(x_cm) <= 1e-6:\n        return root.yZConstructionPlane\n    n = root.yZConstructionPlane.geometry.normal\n    sign = 1.0 if n.x >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(sign * x_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _plane_at_y(root, y_cm):\n    if abs(y_cm) <= 1e-6:\n        return root.xZConstructionPlane\n    n = root.xZConstructionPlane.geometry.normal\n    sign = 1.0 if n.y >= 0 else -1.0\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(sign * y_cm))\n    return root.constructionPlanes.add(pi)\n\ndef _extrude_dir(root, sk, prof_or_coll, dist_cm, world_dir, op, body=None):\n    n = sk.xDirection.crossProduct(sk.yDirection)\n    dot = n.x * world_dir[0] + n.y * world_dir[1] + n.z * world_dir[2]\n    signed_dist = dist_cm if dot >= 0 else -dist_cm\n    ei = root.features.extrudeFeatures.createInput(prof_or_coll, op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(signed_dist))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    return root.features.extrudeFeatures.add(ei)\n\ndef _box_body(root, cx, cy, z_cm, w_cm, d_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchLines.addCenterPointRectangle(\n        adsk.core.Point3D.create(cx, cy, 0),\n        adsk.core.Point3D.create(cx + w_cm * 0.5, cy + d_cm * 0.5, 0),\n    )\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cyl_body(root, cx, cy, z_cm, r_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r_cm)\n    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), op)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(h_cm))\n    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:\n        ei.participantBodies = [body]\n    ext = root.features.extrudeFeatures.add(ei)\n    if name and ext.bodies.count > 0:\n        ext.bodies.item(0).name = name\n    return ext.bodies.item(0) if ext.bodies.count > 0 else body\n\ndef _cut_circles(root, body, z_cm, centers_radii, depth_cm):\n    pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane\n    sk = root.sketches.add(pl)\n    for cx, cy, r in centers_radii:\n        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(cx, cy, 0), r)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(depth_cm))\n    if body is not None:\n        ei.participantBodies = [body]\n    root.features.extrudeFeatures.add(ei)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    b = _find_body(root, 'Hip_Carriage_Plate')\n    pl = _plane_at_y(root, 3.35)\n    sk = root.sketches.add(pl)\n    for dx in (-1.0, 1.0):\n        for dz in (-0.75, 0.75):\n            sk.sketchCurves.sketchCircles.addByCenterRadius(_pt(sk, dx, 3.35, 29.6 + dz), 0.17)\n    coll = adsk.core.ObjectCollection.create()\n    for p in sk.profiles:\n        coll.add(p)\n    _extrude_dir(root, sk, coll, 0.8, (0, -1, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, b)\n    sk_cb = root.sketches.add(pl)\n    for dx in (-1.0, 1.0):\n        for dz in (-0.75, 0.75):\n            sk_cb.sketchCurves.sketchCircles.addByCenterRadius(_pt(sk_cb, dx, 3.35, 29.6 + dz), 0.30)\n    coll_cb = adsk.core.ObjectCollection.create()\n    for p in sk_cb.profiles:\n        coll_cb.add(p)\n    _extrude_dir(root, sk_cb, coll_cb, 0.33, (0, -1, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, b)\n    if app.activeViewport:\n        app.activeViewport.refresh()\n",
+      "tips": [
+        "Ø6.0×3.3 mm 카운터보어를 파야 M3×10 소켓볼트 머리가 Y=33.5 면 밖으로 튀어나오지 않아 Hip_AA 액추에이터 바닥과 0 mm 밀착됩니다."
+      ],
       "visibilityPrep": {
         "show": [
           "Hip_Carriage_Plate"
@@ -515,7 +518,7 @@
         "featureKeywords": [
           "Extrude"
         ],
-        "minTimelineCount": 6
+        "minTimelineCount": 7
       },
       "operations": [
         {
