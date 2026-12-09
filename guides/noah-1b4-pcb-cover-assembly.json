@@ -22,9 +22,9 @@
     },
     {
       "part": "5010 모터 격벽 & 체결",
-      "spec": "3.0 mm 격벽(Z=11.5..14.5), 중앙 Ø12(16×19는 Ø10), 4×M3(19×25/16×19), 270° 10×5 3상 슬롯, PCD Ø76 6×M3",
+      "spec": "경량 Ø85/Ø79 외벽 + 6× Ø8.8 볼트 필러, 3.0 mm 격벽(Z=11.5..14.5), 중앙 Ø12(16×19는 Ø10), 4×M3(19×25/16×19), 270° 10×5 3상 슬롯, PCD Ø76 6×M3",
       "qty": "1식",
-      "fitNote": "하부 Z=11.5에서 M3×6 볼트로 모터 고정"
+      "fitNote": "하부 Z=11.5에서 M3×6 볼트로 모터 고정 (88.6→39.8 g 경량화)"
     },
     {
       "part": "XT30PW(2+2)-M.G.B",
@@ -560,25 +560,25 @@
     {
       "id": "1b4-7-stator-housing",
       "index": 6,
-      "title": "스테이터 하우징·격벽 & 볼트/배선",
-      "conceptWhy": "5010 모터가 고정될 3.0 mm 바닥 격벽(Z=11.5..14.5), 중앙 자석 홀, 4× M3 모터 홀, 270° 3상 슬롯과 PCD Ø76 6× M3 관통/카운터보어를 완성합니다.",
-      "actionKorean": "Ø85/Ø53 하우징에 3 mm 격벽·모터/볼트홀·3상 슬롯을 가공하세요.",
-      "menuPath": "Z=11.5 Ø85/Ø53(+19) → Ø55(+3 격벽) → 모터·3상·PCD Ø76 홀 컷",
-      "englishTerm": "Motor Stator Housing & 3.0mm Bulkhead",
+      "title": "경량 스테이터 하우징·격벽 & 볼트/배선",
+      "conceptWhy": "Ø85/Ø79(3.0 mm 외벽)+6× Ø8.8 볼트 필러 경량 외통으로 48.8 g 감량(88.6→39.8 g) 및 +8.5 mm 방열 여유를 확보하고, 3.0 mm 격벽·모터 홀·270° 3상 슬롯과 PCD Ø76 6× M3 홀을 완성합니다.",
+      "actionKorean": "경량 Ø85/Ø79 외통 + 6× Ø8.8 필러에 3 mm 격벽·모터/볼트홀을 가공하세요.",
+      "menuPath": "Z=11.5 Ø85/Ø79(+19) → 6×Ø8.8 필러(+16) → Ø80(+3 격벽) → 모터·3상·PCD Ø76 컷",
+      "englishTerm": "Lightweight Motor Stator Housing & 3.0mm Bulkhead",
       "targetValues": [
         {
-          "label": "외통 · 바닥 격벽",
-          "value": "Ø85/Ø53 × +19 mm · 격벽 3.0 mm (Z=11.5~14.5)"
+          "label": "경량 외통 · 필러",
+          "value": "Ø85/Ø79 (3.0 mm 외벽) + 6× Ø8.8 필러 (39.8 g, -48.8 g)"
         },
         {
-          "label": "모터 · 외곽 홀",
-          "value": "중앙 Ø12(16×19는 Ø10) · 4×Ø3.2 · 6×M3 @ PCD Ø76"
+          "label": "바닥 격벽 · 홀",
+          "value": "Ø80×3 mm · 중앙 Ø12(16×19는 Ø10) · 4×Ø3.2 · 6×M3 @ PCD Ø76"
         }
       ],
       "checklist": [
         {
           "id": "c1",
-          "label": "Motor_Stator_Housing 외통(Z=11.5~30.5) + 3.0 mm 격벽 접합"
+          "label": "Motor_Stator_Housing 경량 외통(Ø85/Ø79) + 6× Ø8.8 필러 + 3.0 mm 격벽 접합"
         },
         {
           "id": "c2",
@@ -587,7 +587,7 @@
       ],
       "spatialTarget": {
         "kind": "point3d",
-        "label": "스테이터 하우징 & 3 mm 격벽",
+        "label": "경량 스테이터 하우징 & 3 mm 격벽",
         "point3dMm": [
           0.0,
           0.0,
@@ -596,7 +596,7 @@
       },
       "toolbarHint": {
         "zone": "solid_extrude",
-        "label": "Z=11.5 → 하우징·격벽·모터/볼트홀"
+        "label": "Z=11.5 → 경량 하우징·필러·격벽·홀"
       },
       "verify": {
         "kind": "body_count",
@@ -604,14 +604,14 @@
       },
       "operations": [
         {
-          "title": "Motor_Stator_Housing 외통 생성",
+          "title": "Motor_Stator_Housing 경량 외통 (Ø85/Ø79) 생성",
           "tool": "간격띄우기 평면 + 원 + 돌출",
-          "toolPath": "Z=11.5 → Ø85/Ø53 원 2개 → 돌출(+19.0 mm 새 본체)",
+          "toolPath": "Z=11.5 → Ø85/Ø79 원 2개 → 돌출(+19.0 mm 새 본체)",
           "planeOrFace": "Z = 11.5 mm 간격띄우기 평면",
           "params": [
             {
-              "label": "외경 / 내경",
-              "value": "Ø85.0 mm / Ø53.0 mm"
+              "label": "외경 / 내경 (벽두께)",
+              "value": "Ø85.0 mm / Ø79.0 mm (3.0 mm 외벽)"
             },
             {
               "label": "높이",
@@ -623,11 +623,11 @@
           "operationMode": "새 본체",
           "toolbarHint": {
             "zone": "solid_extrude",
-            "label": "Motor_Stator_Housing 외통 생성"
+            "label": "Motor_Stator_Housing 경량 외통 (Ø85/Ø79) 생성"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "Motor_Stator_Housing 외통 생성",
+            "label": "Motor_Stator_Housing 경량 외통 (Ø85/Ø79) 생성",
             "point3dMm": [
               0.0,
               0.0,
@@ -638,14 +638,18 @@
           "order": 0
         },
         {
-          "title": "3.0 mm 모터 고정 격벽 접합",
-          "tool": "원 + 돌출(접합)",
-          "toolPath": "Z=11.5 → Ø55 원 → 돌출(+3.0 mm, 하우징 접합)",
-          "planeOrFace": "Z = 11.5 mm 간격띄우기 평면",
+          "title": "PCD Ø76 6× Ø8.8 mm 볼트 필러 접합",
+          "tool": "간격띄우기 평면 + 원 + 돌출(접합)",
+          "toolPath": "Z=14.5 → PCD Ø76 6× Ø8.8 원 → 돌출(+16.0 mm 접합)",
+          "planeOrFace": "Z = 14.5 mm 격벽 상면",
           "params": [
             {
-              "label": "격벽 외경 / 두께",
-              "value": "Ø55.0 mm · +3.0 mm (Z=11.5~14.5)",
+              "label": "필러 규격",
+              "value": "6× Ø8.8 mm @ PCD Ø76.0 (홀 주변 2.7 mm 벽)"
+            },
+            {
+              "label": "높이",
+              "value": "+16.0 mm (Z=14.5~30.5)",
               "emphasis": "primary"
             }
           ],
@@ -653,19 +657,49 @@
           "operationMode": "접합",
           "toolbarHint": {
             "zone": "solid_extrude",
-            "label": "3.0 mm 모터 고정 격벽 접합"
+            "label": "PCD Ø76 6× Ø8.8 mm 볼트 필러 접합"
           },
           "spatialTarget": {
             "kind": "point3d",
-            "label": "3.0 mm 모터 고정 격벽 접합",
+            "label": "PCD Ø76 6× Ø8.8 mm 볼트 필러 접합",
+            "point3dMm": [
+              38.0,
+              0.0,
+              22.5
+            ]
+          },
+          "id": "op-7-2",
+          "order": 1
+        },
+        {
+          "title": "3.0 mm 모터 고정 격벽 접합 (Ø80)",
+          "tool": "원 + 돌출(접합)",
+          "toolPath": "Z=11.5 → Ø80 원 → 돌출(+3.0 mm, 하우징 접합)",
+          "planeOrFace": "Z = 11.5 mm 간격띄우기 평면",
+          "params": [
+            {
+              "label": "격벽 외경 / 두께",
+              "value": "Ø80.0 mm · +3.0 mm (Z=11.5~14.5)",
+              "emphasis": "primary"
+            }
+          ],
+          "shortcut": "C → E",
+          "operationMode": "접합",
+          "toolbarHint": {
+            "zone": "solid_extrude",
+            "label": "3.0 mm 모터 고정 격벽 접합 (Ø80)"
+          },
+          "spatialTarget": {
+            "kind": "point3d",
+            "label": "3.0 mm 모터 고정 격벽 접합 (Ø80)",
             "point3dMm": [
               0.0,
               0.0,
               13.0
             ]
           },
-          "id": "op-7-2",
-          "order": 1
+          "id": "op-7-3",
+          "order": 2
         },
         {
           "title": "중앙 홀 · 4× M3 모터 홀 · 270° 3상 슬롯 컷",
@@ -699,8 +733,8 @@
               11.5
             ]
           },
-          "id": "op-7-3",
-          "order": 2
+          "id": "op-7-4",
+          "order": 3
         },
         {
           "title": "PCD Ø76 6× M3 관통홀 & Z=0 카운터보어",
@@ -733,15 +767,16 @@
               0.0
             ]
           },
-          "id": "op-7-4",
-          "order": 3
+          "id": "op-7-5",
+          "order": 4
         }
       ],
       "shortcut": "C → E",
-      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cov = None\n    for i in range(root.bRepBodies.count):\n        if root.bRepBodies.item(i).name.startswith('Rear_PCB_Cover'):\n            cov = root.bRepBodies.item(i)\n            break\n    sk = root.sketches.add(_offset_plane(root, 1.15))\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 4.25)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.65)\n    ext = root.features.extrudeFeatures.addSimple(_ring_profile(sk), adsk.core.ValueInput.createByReal(1.90), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    housing = ext.bodies.item(0)\n    housing.name = 'Motor_Stator_Housing'\n\n    sk_bh = root.sketches.add(_offset_plane(root, 1.15))\n    sk_bh.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.75)\n    ej = root.features.extrudeFeatures.createInput(sk_bh.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ej.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.30))\n    ej.participantBodies = [housing]\n    root.features.extrudeFeatures.add(ej)\n\n    sk_cut = root.sketches.add(_offset_plane(root, 1.15))\n    sk_cut.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.60)\n    for mx, my in ((-0.95, 0.0), (0.95, 0.0), (0.0, -1.25), (0.0, 1.25)):\n        sk_cut.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(mx, my, 0), 0.16)\n    sk_cut.sketchCurves.sketchLines.addCenterPointRectangle(\n        adsk.core.Point3D.create(0.0, -2.35, 0),\n        adsk.core.Point3D.create(0.50, -2.10, 0),\n    )\n    coll_cut = adsk.core.ObjectCollection.create()\n    for p in sk_cut.profiles:\n        coll_cut.add(p)\n    ec = root.features.extrudeFeatures.createInput(coll_cut, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ec.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.30))\n    ec.participantBodies = [housing]\n    root.features.extrudeFeatures.add(ec)\n\n    if cov is not None and cov != housing:\n        sk_b = root.sketches.add(root.xYConstructionPlane)\n        for k in range(6):\n            a = math.radians(60.0 * k)\n            sk_b.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.80 * math.cos(a), 3.80 * math.sin(a), 0), 0.17)\n        coll_b = adsk.core.ObjectCollection.create()\n        for p in sk_b.profiles:\n            coll_b.add(p)\n        eb = root.features.extrudeFeatures.createInput(coll_b, adsk.fusion.FeatureOperations.CutFeatureOperation)\n        eb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(3.05))\n        eb.participantBodies = [cov, housing]\n        root.features.extrudeFeatures.add(eb)\n\n        sk_cb = root.sketches.add(root.xYConstructionPlane)\n        for k in range(6):\n            a = math.radians(60.0 * k)\n            sk_cb.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.80 * math.cos(a), 3.80 * math.sin(a), 0), 0.30)\n        coll_cb = adsk.core.ObjectCollection.create()\n        for p in sk_cb.profiles:\n            coll_cb.add(p)\n        ecb = root.features.extrudeFeatures.createInput(coll_cb, adsk.fusion.FeatureOperations.CutFeatureOperation)\n        ecb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.33))\n        ecb.participantBodies = [cov]\n        root.features.extrudeFeatures.add(ecb)\n    else:\n        sk_b = root.sketches.add(_offset_plane(root, 1.15))\n        for k in range(6):\n            a = math.radians(60.0 * k)\n            sk_b.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.80 * math.cos(a), 3.80 * math.sin(a), 0), 0.17)\n        coll_b = adsk.core.ObjectCollection.create()\n        for p in sk_b.profiles:\n            coll_b.add(p)\n        eb = root.features.extrudeFeatures.createInput(coll_b, adsk.fusion.FeatureOperations.CutFeatureOperation)\n        eb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(1.90))\n        eb.participantBodies = [housing]\n        root.features.extrudeFeatures.add(eb)\n\n    if app.activeViewport:\n        app.activeViewport.fit()\n",
+      "showMeScript": "import adsk.core, adsk.fusion, math\n\ndef _init():\n    app = adsk.core.Application.get()\n    design = adsk.fusion.Design.cast(app.activeProduct)\n    try:\n        design.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType\n    except Exception:\n        pass\n    return app, design, design.rootComponent\n\ndef _find_body(root, prefix):\n    for i in range(root.bRepBodies.count):\n        b = root.bRepBodies.item(i)\n        if b.name.startswith(prefix):\n            return b\n    return root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None\n\ndef _ring_profile(sk):\n    return max(sk.profiles, key=lambda p: p.boundingBox.maxPoint.x - p.boundingBox.minPoint.x)\n\ndef _offset_plane(root, z_cm):\n    pi = root.constructionPlanes.createInput()\n    pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z_cm))\n    return root.constructionPlanes.add(pi)\n\ndef run(_context: str):\n    app, _d, root = _init()\n    cov = None\n    for i in range(root.bRepBodies.count):\n        if root.bRepBodies.item(i).name.startswith('Rear_PCB_Cover'):\n            cov = root.bRepBodies.item(i)\n            break\n    sk = root.sketches.add(_offset_plane(root, 1.15))\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 4.25)\n    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.95)\n    ext = root.features.extrudeFeatures.addSimple(_ring_profile(sk), adsk.core.ValueInput.createByReal(1.90), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)\n    housing = ext.bodies.item(0)\n    housing.name = 'Motor_Stator_Housing'\n\n    sk_pil = root.sketches.add(_offset_plane(root, 1.45))\n    for k in range(6):\n        a = math.radians(60.0 * k)\n        sk_pil.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.80 * math.cos(a), 3.80 * math.sin(a), 0), 0.44)\n    coll_pil = adsk.core.ObjectCollection.create()\n    for p in sk_pil.profiles:\n        coll_pil.add(p)\n    epil = root.features.extrudeFeatures.createInput(coll_pil, adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    epil.setDistanceExtent(False, adsk.core.ValueInput.createByReal(1.60))\n    epil.participantBodies = [housing]\n    root.features.extrudeFeatures.add(epil)\n\n    sk_bh = root.sketches.add(_offset_plane(root, 1.15))\n    sk_bh.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 4.00)\n    ej = root.features.extrudeFeatures.createInput(sk_bh.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)\n    ej.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.30))\n    ej.participantBodies = [housing]\n    root.features.extrudeFeatures.add(ej)\n\n    sk_cut = root.sketches.add(_offset_plane(root, 1.15))\n    sk_cut.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.60)\n    for mx, my in ((-0.95, 0.0), (0.95, 0.0), (0.0, -1.25), (0.0, 1.25)):\n        sk_cut.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(mx, my, 0), 0.16)\n    sk_cut.sketchCurves.sketchLines.addCenterPointRectangle(\n        adsk.core.Point3D.create(0.0, -2.35, 0),\n        adsk.core.Point3D.create(0.50, -2.10, 0),\n    )\n    coll_cut = adsk.core.ObjectCollection.create()\n    for p in sk_cut.profiles:\n        coll_cut.add(p)\n    ec = root.features.extrudeFeatures.createInput(coll_cut, adsk.fusion.FeatureOperations.CutFeatureOperation)\n    ec.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.30))\n    ec.participantBodies = [housing]\n    root.features.extrudeFeatures.add(ec)\n\n    if cov is not None and cov != housing:\n        sk_b = root.sketches.add(root.xYConstructionPlane)\n        for k in range(6):\n            a = math.radians(60.0 * k)\n            sk_b.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.80 * math.cos(a), 3.80 * math.sin(a), 0), 0.17)\n        coll_b = adsk.core.ObjectCollection.create()\n        for p in sk_b.profiles:\n            coll_b.add(p)\n        eb = root.features.extrudeFeatures.createInput(coll_b, adsk.fusion.FeatureOperations.CutFeatureOperation)\n        eb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(3.05))\n        eb.participantBodies = [cov, housing]\n        root.features.extrudeFeatures.add(eb)\n\n        sk_cb = root.sketches.add(root.xYConstructionPlane)\n        for k in range(6):\n            a = math.radians(60.0 * k)\n            sk_cb.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.80 * math.cos(a), 3.80 * math.sin(a), 0), 0.30)\n        coll_cb = adsk.core.ObjectCollection.create()\n        for p in sk_cb.profiles:\n            coll_cb.add(p)\n        ecb = root.features.extrudeFeatures.createInput(coll_cb, adsk.fusion.FeatureOperations.CutFeatureOperation)\n        ecb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.33))\n        ecb.participantBodies = [cov]\n        root.features.extrudeFeatures.add(ecb)\n    else:\n        sk_b = root.sketches.add(_offset_plane(root, 1.15))\n        for k in range(6):\n            a = math.radians(60.0 * k)\n            sk_b.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.80 * math.cos(a), 3.80 * math.sin(a), 0), 0.17)\n        coll_b = adsk.core.ObjectCollection.create()\n        for p in sk_b.profiles:\n            coll_b.add(p)\n        eb = root.features.extrudeFeatures.createInput(coll_b, adsk.fusion.FeatureOperations.CutFeatureOperation)\n        eb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(1.90))\n        eb.participantBodies = [housing]\n        root.features.extrudeFeatures.add(eb)\n\n    if app.activeViewport:\n        app.activeViewport.fit()\n",
       "tips": [
         "5010 실물 마운트가 16×19 mm이면 중앙 홀을 Ø10 mm로 줄여야 볼트홀 사이 살두께(1.4 mm)가 확보됩니다.",
-        "270°(-Y) 10×5 mm 슬롯은 +30° 회전 장착된 Board1 v1.1의 SHA/SHB/SHC 패드 바로 위로 연결됩니다."
+        "270°(-Y) 10×5 mm 슬롯은 +30° 회전 장착된 Board1 v1.1의 SHA/SHB/SHC 패드 바로 위로 연결됩니다.",
+        "통짜 Ø85/Ø53 대신 3.0 mm 외벽(Ø79)+6× Ø8.8 볼트 필러를 쓰면 48.8 g 경량화와 +8.5 mm 5010 로터 방열 공간을 동시에 얻습니다."
       ]
     },
     {
